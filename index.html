@@ -107,7 +107,7 @@
 <section id="page-cards" class="page hub category-page"><div class="hub-wrap"><header class="category-header"><div><h1 id="cardsHeading">Карточки персонажей</h1><p id="cardsIntro">Выберите коллекцию</p></div></header><div class="hub-cards category-tiles"><a class="hcard hc-art" data-beach-bg style="--tile:url('img/d37dcd82b9.webp')" href="#/art"><span class="hc-ai">✦ AI</span><div class="hc-t">Special Arts</div><div class="hc-s">Genshin · ZZZ · NTE</div><div class="hc-cta" id="artCategoryOpen">Открыть</div></a></div></div></section>
 <section id="page-art" class="page"></section>
 <div id="art-overlay" class="art-overlay" hidden></div>
-<div id="quick-overlay" class="qo" hidden><div class="qo-backdrop" data-qclose></div><div class="qo-card" role="dialog" aria-modal="true" aria-label="Настройки и статистика"><div class="qo-top"><div class="qo-tabs"><button type="button" class="qo-tab on" data-qtab="stats" data-i="hubStats">Глобальная статистика</button><button type="button" class="qo-tab" data-qtab="settings" data-i="settings">Настройки</button></div><button type="button" class="qo-x" data-qclose aria-label="Закрыть">✕</button></div><div class="qo-scroll"><div class="qo-page" data-qpage="stats">
+<div id="quick-overlay" class="qo" hidden><div class="qo-backdrop" data-qclose></div><div class="qo-card" role="dialog" aria-modal="true" aria-label="Настройки и статистика"><div class="qo-top"><div class="qo-tabs"><button type="button" class="qo-tab on" data-qtab="stats" data-i="hubStats">Глобальная статистика</button><button type="button" class="qo-tab" data-qtab="settings" data-i="settings">Настройки</button><button type="button" class="qo-tab" data-qtab="account">Аккаунт</button></div><button type="button" class="qo-x" data-qclose aria-label="Закрыть">✕</button></div><div class="qo-scroll"><div class="qo-page" data-qpage="stats">
       <details class="hub-accordion"><summary data-i="hubStats"></summary><div class="panel">
         <div id="hub-stats" class="stat-grid"></div><div id="hub-charts" class="st-charts"></div>
         <p class="small-note" data-i="srcNote" style="margin-top:12px"></p>
@@ -168,7 +168,28 @@
     </div>
   </div>
   <div class="qo-links"><b id="hub-tools-label">Дополнительно</b><button class="btn small ghost" id="open-planner">Планировщик</button><button class="btn small ghost" id="open-achievements">Достижения</button></div>
-</div></div></div></div></div><script src="js/01-quick-overlay.js"></script>
+</div></div>
+<div class="qo-page" data-qpage="account" hidden>
+  <div class="qo-rows" id="acc-guest">
+    <div class="qo-row" style="display:block"><b>Вход в аккаунт</b><br><small>Прогресс сохраняется в облаке и открывается с любого устройства</small></div>
+    <label class="qo-row"><span>Ник</span><input type="text" id="acc-nick" placeholder="например, arow" autocomplete="username" maxlength="20"></label>
+    <label class="qo-row"><span>Пароль</span><input type="password" id="acc-pass" placeholder="минимум 6 символов" autocomplete="current-password"></label>
+    <div class="qo-row" style="justify-content:flex-end;gap:8px">
+      <button type="button" class="btn small ghost" id="acc-login">Войти</button>
+      <button type="button" class="btn small" id="acc-register">Создать аккаунт</button>
+    </div>
+    <div class="qo-row" id="acc-status" style="display:block"><small>Не вошли — всё работает и без аккаунта, локально</small></div>
+  </div>
+  <div class="qo-rows" id="acc-member" hidden>
+    <div class="qo-row" style="display:block"><b id="acc-name">—</b><br><small id="acc-sync">синхронизация…</small></div>
+    <label class="qo-row"><span>Привязать почту</span><input type="email" id="acc-email" placeholder="you@mail.com" autocomplete="email"></label>
+    <div class="qo-row" style="justify-content:flex-end;gap:8px">
+      <button type="button" class="btn small ghost" id="acc-email-btn">Привязать</button>
+      <button type="button" class="btn small ghost" id="acc-logout">Выйти</button>
+    </div>
+    <div class="qo-row" id="acc-hint" style="display:block"><small></small></div>
+  </div>
+</div></div></div></div><script src="js/01-quick-overlay.js"></script>
 
 
 <script src="js/02-site-assets.js"></script>
@@ -180,5 +201,7 @@
 <script src="js/08-settings-defaults.js"></script>
 <script src="js/09-gacha-core.js"></script>
 <script src="js/10-sw-register.js"></script>
+<script src="js/supabase.js"></script>
+<script src="js/11-account.js"></script>
 </body>
 </html>
