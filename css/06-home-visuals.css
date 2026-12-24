@@ -1,0 +1,558 @@
+/* GACHA-HUB-FILE: главная: визуальные фоны (hub-new) | вынесено split_site.py из монолита; правьте этот файл */
+
+#page-home{--hub-new-image:url("../img/74a98ed6a8.webp")}
+:root{--gi-bg:url('../img/d37dcd82b9.webp');--zz-bg:url('../img/5fc94c6d1c.webp');--nte-bg:url('../img/819a128120.webp')}
+/* Immersive and legible: each world keeps its own language, art and effects. */
+body:has(#page-nte.active #fair-screen:not([hidden])) .site-nav,
+body:has(.page.active .modal:not([hidden])) .site-nav,
+body:has(.page.active .ov.show) .site-nav{visibility:hidden}
+.page:focus{outline:none}
+/* Home: cinematic image, clear destinations, one link per destination. */
+#page-home .hub-v2-header{height:76px!important;margin-bottom:20px!important}
+#page-home .hub-v2-brandmark{width:36px;height:36px}
+#page-home .hub-v2-hero{min-height:300px!important;border-radius:16px!important}
+#page-home .hub-v2-copy{padding:54px clamp(28px,5vw,64px) 72px!important;max-width:720px}
+#page-home .hub-v2-title{font-size:clamp(38px,4.7vw,65px)!important}
+#page-home .hub-v2-description{max-width:470px;margin-top:15px!important}
+#page-home .hub-v2-hero-art{background-image:linear-gradient(90deg,#0d1320ef 0%,#101626c9 28%,#1016261a 73%),var(--hub-new-image)!important;background-position:center 52%!important}
+#page-home .hub-v2-sectionhead{margin:28px 0 16px!important}
+#page-home .hub-v2-card{height:220px!important;min-height:220px!important}
+#page-home .hub-v2-card-copy{bottom:22px!important}
+#page-home .hub-v2-card:hover{border-color:#e1cfafaa!important}
+#page-home .hub-v2-card-index{color:#e4e5ea!important}
+#page-home .hub-v2-card-glow{opacity:.65}
+#page-home .hub-v2-card-copy small{color:#f1f1f1!important}
+#page-home .hub-v2-utility-heading{margin-top:33px!important}
+/* A compact header and tabs keep the play area and actions in view. */
+:is(#page-genshin,#page-zzz,#page-nte) .wrap{padding-top:23px!important}
+:is(#page-genshin,#page-zzz,#page-nte) .ghead{min-height:42px!important;margin-bottom:14px!important;gap:12px!important}
+:is(#page-genshin,#page-zzz,#page-nte) .balbox{flex:0 1 auto!important;min-width:0!important;padding:8px 12px!important}
+:is(#page-genshin,#page-zzz,#page-nte) .gtabs{margin-bottom:18px!important;padding-bottom:9px!important}
+:is(#page-genshin,#page-zzz,#page-nte) .chapter-title{margin-bottom:13px!important}
+:is(#page-genshin,#page-zzz,#page-nte) .chapter-title h2{font-size:clamp(25px,3vw,35px)!important}
+:is(#page-genshin,#page-zzz,#page-nte) .chapter-title small{font-size:9px!important}
+:is(#page-genshin,#page-zzz,#page-nte) .btabs{margin-bottom:10px!important}
+:is(#page-genshin,#page-zzz,#page-nte) .btabs .bt{min-height:38px!important;padding-block:8px!important}
+/* Player selection is a single compact control. The context remains available. */
+:is(#page-genshin,#page-zzz,#page-nte) .event-selector{padding:8px 11px!important;gap:8px 12px!important;margin-top:0!important;margin-bottom:10px!important;border-radius:9px!important}
+:is(#page-genshin,#page-zzz,#page-nte) .event-selector select{min-height:36px;min-width:min(240px,100%);padding:7px 10px}
+.event-selector .event-info{margin-left:auto;position:relative;color:#d6d0d2;font-size:11px;line-height:1.35}
+.event-selector .event-info summary{cursor:pointer;list-style:none;border:1px solid #ffffff3d;border-radius:7px;padding:7px 10px;white-space:nowrap;color:#eee6e2;font-weight:650}
+.event-selector .event-info summary::-webkit-details-marker{display:none}
+.event-selector .event-info[open]{flex-basis:100%;margin:3px 0 0}
+.event-selector .event-info[open] summary{display:inline-block;margin-bottom:7px}
+.event-selector .event-info small{display:block;opacity:.85;line-height:1.5;max-width:78ch}
+#page-genshin .event-selector{background:#f8f7f2!important;border-color:#c6bdab!important;color:#42566a!important}
+#page-genshin .event-selector select{background:#fff!important;color:#31465b!important;border-color:#b6c3ca!important}
+#page-genshin .event-info{color:#516678}#page-genshin .event-info summary{color:#4e6172;border-color:#b8c6cb}
+#page-zzz .event-selector{background:#1b2219!important;border-color:#7f9146!important;color:#f2f6df!important}
+#page-zzz .event-selector select{background:#111710!important;border-color:#788945!important;color:#eff6d9!important;border-radius:3px!important}
+#page-nte .event-selector{background:#142d2d!important;border-color:#62948c!important;color:#e5f5ef!important}
+#page-nte .event-selector select{background:#102326!important;border-color:#649a91!important;color:#e6f7f1!important;border-radius:3px!important}
+/* The banner is the focal point, while the pull dock is adjacent, not buried. */
+@media(min-width:801px){
+ :is(#page-genshin,#page-zzz,#page-nte) .bstage{height:300px!important;min-height:300px!important}
+ #page-genshin .bstage{padding:35px 46px!important}
+ #page-zzz .bstage{padding:30px 36px!important}
+ #page-nte .bstage{padding:32px 38px!important}
+ :is(#page-genshin,#page-zzz,#page-nte) .bstage .bs-title{font-size:clamp(35px,4vw,56px)!important}
+ :is(#page-genshin,#page-zzz,#page-nte) .pull-dock{min-height:76px!important}
+ #page-zzz .pull-dock,#page-genshin .pull-dock{padding:10px 18px!important}
+ #page-nte .pull-dock{padding:18px 23px!important;gap:15px!important}
+ #page-nte .pull-dock:before{padding-bottom:12px!important}
+ #page-nte .pull-dock:after{margin-top:3px!important;padding-top:10px!important}
+ #page-zzz .btabs{gap:6px!important}
+ #page-zzz .btabs:after{padding-top:10px!important;line-height:1.7!important}
+ #page-zzz .btabs .bt{min-height:45px!important}
+}
+:is(#page-genshin,#page-zzz,#page-nte) .pity-brief small{letter-spacing:.08em}
+:is(#page-genshin,#page-zzz,#page-nte) .pity-brief span{line-height:1.35!important}
+/* Planners and libraries are tools, not competing primary actions. */
+#page-zzz .nav-planner{background:#26341f!important;color:#ecf7cc!important;border:1px solid #98ad54!important;box-shadow:none!important}
+#page-nte .nav-planner{background:#1c4140!important;color:#e1f5ed!important;border:1px solid #76ada3!important;box-shadow:none!important}
+:is(#page-zzz,#page-nte) :is(.nav-planner,.nav-library){filter:none!important}
+/* Art section: retain images and motion, improve reading and controls. */
+#page-art .artwrap{padding-top:22px}
+#page-art .art-tabs{margin:18px 0}
+#page-art .art-hero{border-radius:16px;min-height:370px}
+#page-art .art-copy{gap:10px}
+#page-art .art-card{border-radius:12px}
+/* Workshop has a quiet dedicated tool area and distinct creative colour. */
+#page-custom .workshop-inline{box-shadow:0 16px 45px #05051144!important}
+#page-custom .ws-tool.primary{box-shadow:0 5px 18px #c596e43d!important}
+#page-custom .ws-tool:focus-visible,#page-art button:focus-visible{outline:2px solid #f0d9ff;outline-offset:3px}
+/* Narrow layouts: tabs become a two-column navigation; controls stay reachable. */
+@media(max-width:800px){
+ #page-home .hub-v2-header{height:68px!important;margin-bottom:15px!important}
+ #page-home .hub-v2-hero{min-height:290px!important}
+ #page-home .hub-v2-copy{padding:44px 26px 68px!important}
+ #page-home .hub-v2-title{font-size:clamp(36px,7vw,53px)!important}
+ :is(#page-genshin,#page-zzz,#page-nte) .event-selector{margin:0 0 10px!important}
+ :is(#page-genshin,#page-zzz,#page-nte) .chapter-title{margin:0 0 12px!important}
+ :is(#page-genshin,#page-zzz,#page-nte) .chapter-title h2{font-size:28px!important}
+ :is(#page-genshin,#page-zzz,#page-nte) .bstage{min-height:265px!important;height:265px!important}
+ :is(#page-genshin,#page-zzz,#page-nte) .pull-dock{padding:12px!important}
+}
+@media(max-width:500px){
+ #page-home .hub-v2-hero{min-height:280px!important}
+ #page-home .hub-v2-copy{padding:35px 22px 62px!important}
+ #page-home .hub-v2-title{font-size:clamp(32px,8.4vw,42px)!important}
+ #page-home .hub-v2-description{font-size:12px!important;line-height:1.5!important}
+ #page-home .hub-v2-card{height:170px!important;min-height:170px!important}
+ #page-home .hub-v2-card-copy{bottom:16px!important}
+ :is(#page-genshin,#page-zzz,#page-nte) .wrap{padding:16px 15px 58px!important}
+ :is(#page-genshin,#page-zzz,#page-nte) .ghead{margin-bottom:12px!important}
+ :is(#page-genshin,#page-zzz,#page-nte) .gtabs{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important;overflow:visible!important}
+ :is(#page-genshin,#page-zzz,#page-nte) .gtabs>*{grid-column:auto!important;grid-row:auto!important;min-width:0!important;width:100%!important;margin:0!important}
+ :is(#page-genshin,#page-zzz,#page-nte) .gtabs .tb{min-height:38px!important;padding:8px!important;text-align:center!important;white-space:normal!important}
+ :is(#page-genshin,#page-zzz,#page-nte) .nav-planner,:is(#page-genshin,#page-zzz,#page-nte) .nav-library{min-height:38px!important;justify-content:center!important}
+ :is(#page-genshin,#page-zzz,#page-nte) .event-selector{display:grid!important;grid-template-columns:1fr auto!important;align-items:center!important}
+ :is(#page-genshin,#page-zzz,#page-nte) .event-selector label{grid-column:1/-1}
+ :is(#page-genshin,#page-zzz,#page-nte) .event-selector select{width:100%!important;min-width:0!important;grid-column:1}
+ :is(#page-genshin,#page-zzz,#page-nte) .event-info{grid-column:2;grid-row:2;margin:0}
+ :is(#page-genshin,#page-zzz,#page-nte) .event-info summary{padding:8px}
+ :is(#page-genshin,#page-zzz,#page-nte) .event-info[open]{grid-column:1/-1;grid-row:auto}
+ :is(#page-genshin,#page-zzz,#page-nte) .bstage{min-height:235px!important;height:235px!important}
+ :is(#page-genshin,#page-zzz,#page-nte) .bstage .bs-title{font-size:clamp(28px,8vw,40px)!important;max-width:56%}
+ :is(#page-genshin,#page-zzz,#page-nte) .bstage .bs-art{max-width:55%!important}
+ #page-art .artwrap{padding:18px 15px 50px}
+}
+/* Collection filters share one balanced row on desktop; all remain available on mobile. */
+@media(min-width:901px){
+ :is(#page-genshin,#page-zzz,#page-nte) .collection-filters{display:grid!important;grid-template-columns:minmax(145px,1.05fr) minmax(180px,1.45fr) repeat(3,minmax(135px,1fr))!important;gap:8px!important}
+ :is(#page-genshin,#page-zzz,#page-nte) .collection-filters>*{width:100%!important;min-width:0!important;grid-column:auto!important}
+}
+@media(max-width:500px){
+ #page-home .hub-v2-hero-art{background-image:linear-gradient(90deg,#0c1220ed 0%,#111a2bd6 48%,#12192975 100%),var(--hub-new-image)!important}
+ #page-home .hub-v2-sideword{display:none!important}
+ :is(#page-genshin,#page-zzz,#page-nte) .gtabs{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+ :is(#page-genshin,#page-zzz,#page-nte) .gtabs .tb{grid-row:1!important;font-size:clamp(9px,2.6vw,10.5px)!important;white-space:nowrap!important;letter-spacing:0!important;transform:none!important;padding-inline:2px!important}
+ :is(#page-genshin,#page-zzz,#page-nte) .gtabs .nav-planner{grid-column:1/3!important;grid-row:2!important}
+ :is(#page-genshin,#page-zzz,#page-nte) .gtabs .nav-library{grid-column:3/5!important;grid-row:2!important}
+ :is(#page-genshin,#page-zzz,#page-nte) .collection-filters{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+ :is(#page-genshin,#page-zzz,#page-nte) .collection-filters>*{width:100%!important;min-width:0!important;grid-column:auto!important}
+ :is(#page-genshin,#page-zzz,#page-nte) .collection-filters input[data-col="query"]{grid-column:1/-1!important}
+}
+/* Builder dialogs inherit workshop styling rather than the generic gold form. */
+#page-custom .modal .mbox{background:#171322!important;border:1px solid #8a6ba1!important;border-radius:14px!important;box-shadow:0 22px 70px #08040dd9!important}
+#page-custom .modal .mbox label{color:#d4c7de!important}
+#page-custom .modal .mbox :is(input:not([type=color]):not([type=checkbox]):not([type=range]),select,textarea){background:#241d2d!important;color:#f7f1fa!important;border:1px solid #655372!important;border-radius:7px!important;min-height:34px}
+#page-custom .modal .mbox .btn{background:#d7b8eb!important;border-color:#d7b8eb!important;color:#271b30!important;border-radius:7px!important;box-shadow:none!important}
+#page-custom .modal .mbox .btn.ghost{background:transparent!important;color:#e6d6ef!important;border:1px solid #856b93!important}
+#page-custom .modal .ce-nav button.on{background:#d2b4e0!important;color:#271b30!important;border-color:#d2b4e0!important}
+@media(min-width:901px){:is(#page-genshin,#page-zzz,#page-nte) .collection-filters{grid-template-columns:minmax(190px,1.45fr) minmax(145px,1.05fr) repeat(3,minmax(135px,1fr))!important}}
+
+/* ===================== v12 · Правки по обратной связи (1–11) ===================== */
+
+/* --- 1.1/1.5 Шапка: новый логотип, подпись вместо YOUR PERSONAL UNIVERSE --- */
+#page-home .hub-v2-brandmark{width:47px;height:47px}
+#page-home .hub-v2-brand small{letter-spacing:.15em;color:#98a2b6;font-size:8px}
+#page-home .hub-v2-brand strong i{color:#e2c893}
+
+/* --- 1.4 Кнопки «Настройки» и «Статистика» — общий стиль, везде --- */
+.site-nav-actions{display:flex;align-items:center;gap:8px;flex:none}
+.site-nav-quick{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:36px;padding:0 13px;border:1px solid var(--sn-edge,#ffffff26);border-radius:11px;background:#ffffff10;color:var(--sn-fg,#e9eef6);font:700 11px/1 system-ui,sans-serif;letter-spacing:.05em;cursor:pointer;transition:border-color .18s,background .18s,color .18s;white-space:nowrap}
+.site-nav-quick svg{flex:none;opacity:.9}
+.site-nav-quick:hover{border-color:var(--sn-accent,#d9b877);background:#ffffff1a;color:#fff}
+#page-home .site-nav-quick{background:#ffffff14;border-color:#ffffff2e;color:#eef2f8}
+#page-home .site-nav-quick:hover{border-color:#d9b877;background:#ffffff20}
+.hub-v2-space.home-quick{display:flex!important;gap:8px;align-items:center;text-align:right}
+.site-nav-inner{align-items:center}
+#site-nav-back{display:inline-flex;align-items:center;gap:7px;min-width:104px}
+.site-nav-location{justify-content:center;flex:1;min-width:0}
+
+/* --- 2.2 ← Главная выровнена; 2.1 «Разделы» скрыты (кнопки стат/настр) --- */
+#site-nav-switch[hidden]{display:none!important}
+
+/* --- 1.7 Стрелка карточки — правый нижний угол --- */
+#page-home .hub-v2-card-arrow{top:auto!important;left:auto!important;right:16px!important;bottom:16px!important;z-index:3;font-size:20px;width:34px;height:34px;display:grid;place-items:center;border:1px solid #ffffff33;border-radius:50%;background:#0b101d66;backdrop-filter:blur(4px)}
+
+/* --- 1.8 Блок «ВАШ ХАБ» убран; панели живут в оверлее (см. build) --- */
+.hub-v2-utility-heading{display:none!important}
+
+/* --- Оверлей «Настройки / Статистика» (вкладки поверх интерфейса) --- */
+body.qo-lock{overflow:hidden}
+.qo{position:fixed;inset:0;z-index:340;display:grid;place-items:center;padding:20px}
+.qo[hidden]{display:none!important}
+.qo-backdrop{position:absolute;inset:0;background:#05070bb8;backdrop-filter:blur(7px)}
+.qo-card{position:relative;width:min(940px,100%);max-height:min(86vh,860px);display:flex;flex-direction:column;border:1px solid #ffffff24;border-radius:20px;background:linear-gradient(180deg,#141a26,#0e131d);box-shadow:0 30px 90px #000a;overflow:hidden}
+.qo-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-bottom:1px solid #ffffff14}
+.qo-tabs{display:flex;gap:8px}
+.qo-tab{border:1px solid #ffffff22;background:#ffffff0a;color:#cfd8e6;border-radius:11px;padding:10px 16px;font:700 12px system-ui,sans-serif;letter-spacing:.05em;cursor:pointer;transition:.18s}
+.qo-tab.on{background:linear-gradient(180deg,#ecd9a8,#caa763);border-color:#e6cf9a;color:#2c2412}
+.qo-x{border:1px solid #ffffff22;background:#ffffff0a;color:#dbe3ef;width:36px;height:36px;border-radius:11px;font-size:15px;cursor:pointer}
+.qo-x:hover{background:#ffffff18}
+.qo-scroll{overflow:auto;padding:18px}
+.qo-page details{border:0!important;background:none!important;box-shadow:none!important;padding:0!important}
+.qo-page details>summary{display:none!important}
+.qo-page .panel{border:1px solid #ffffff17;border-radius:16px;background:#10151f;padding:16px}
+.qo-page .stat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:11px}
+.qo-page .stat{display:flex;flex-direction:column;gap:6px;align-items:flex-start;justify-content:space-between;min-height:86px;padding:15px 16px;border:1px solid #ffffff16;border-radius:14px;background:linear-gradient(160deg,#161d2b,#111621)}
+.qo-page .stat span{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#8e9bb0}
+.qo-page .stat b{font-size:26px;letter-spacing:-.02em;color:#f2f5fa}
+.qo-page .small-note{color:#7f8ba0;font-size:11px}
+
+/* --- 2. Тайлы игр/коллекций: баннер-задник, логотип в кружке, крупный заголовок --- */
+.category-page .category-tiles .hcard{position:relative;overflow:hidden;min-height:280px;border-radius:18px;border:1px solid #ffffff21;isolation:isolate;background-image:linear-gradient(165deg,rgba(7,9,14,.80) 0%,rgba(7,9,14,.30) 52%,rgba(7,9,14,.74) 100%),var(--tile,none)!important;background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important;box-shadow:0 18px 44px #00000059;transition:transform .22s,border-color .22s}
+.category-page .category-tiles .hcard:hover{transform:translateY(-4px);border-color:#ffffff38}
+.category-page .hc-glyph.hc-glyph-logo{width:82px;height:82px;padding:0;border-radius:50%;background:#fbfcfe;display:grid;place-items:center;box-shadow:0 8px 22px #00000066,0 0 0 1px #ffffff30;overflow:hidden}
+.category-page .hc-glyph-logo img{width:78%;height:66%;object-fit:contain}
+.category-page .hc-t{font-size:clamp(24px,2.7vw,34px)!important;line-height:1.06!important;letter-spacing:-.015em;text-shadow:0 2px 14px #0000008c}
+.category-page .hc-s{color:#c9d2e0!important;text-shadow:0 1px 8px #000000b3}
+.category-page .hc-cta{background:#0c111bd9!important;border:1px solid #ffffff2e!important;color:#f4f7fb!important;border-radius:11px!important;letter-spacing:.06em}
+.category-page .hc-ai{z-index:2}
+/* фон страниц «Игры» и «Карточки» */
+#page-games{background-image:linear-gradient(rgba(8,10,15,.90),rgba(8,10,15,.94)),var(--zz-bg)!important;background-size:cover!important;background-position:center!important;background-attachment:fixed!important}
+#page-cards{background-image:linear-gradient(rgba(9,10,16,.90),rgba(9,10,15,.94)),var(--nte-bg)!important;background-size:cover!important;background-position:center!important;background-attachment:fixed!important}
+
+/* --- 3.2 Заголовок игры крупнее; 4.2 Планировщик/Баннеры в верхнюю зону --- */
+.gpage .ghead{align-items:center;gap:18px}
+.gtitle{font-size:clamp(30px,4.6vw,54px)!important;letter-spacing:-.02em;line-height:1.02}
+.gtools{display:flex;gap:9px;align-self:center;margin-left:auto}
+.gtools .tool-btn{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 17px;border:1px solid #ffffff2b;border-radius:12px;background:#ffffff10;color:#eef2f8;font:750 12px/1 system-ui,sans-serif;letter-spacing:.05em;cursor:pointer;transition:.18s;white-space:nowrap}
+.gtools .tool-btn:hover{border-color:#d9b877;background:#ffffff1a}
+.genshin .gtools .tool-btn{background:#ffffffd9;border-color:#c9cfd9;color:#33404f}
+.genshin .gtools .tool-btn:hover{background:#fff;border-color:#b89a5e;color:#6b5424}
+.gpage .balbox{margin-left:0}
+/* старые кнопки в табах убраны из разметки — CSS безвреден */
+
+/* --- 3.3/3.4/4.3/5.1 Перегруженная крутка: счётчик — отдельная зона, имя крупнее --- */
+.gpage [data-p="pull"] .chapter-title{opacity:.6;margin-bottom:10px}
+.gpage [data-p="pull"] .chapter-title h2{font-size:14px;letter-spacing:.24em}
+.gpage .bstage{min-height:430px!important;border-radius:20px 20px 0 0;padding:46px 44px!important}
+.gpage .bstage .bs-title{max-width:62%;font-size:clamp(42px,5.6vw,76px)!important;line-height:1.02}
+.gpage .bstage .bs-sub{font-size:14px;letter-spacing:.14em}
+.gpage .pull-dock{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:-86px;margin-left:14px;margin-right:14px;position:relative;z-index:5;padding:16px 20px!important;border:1px solid #ffffff26;border-radius:0 0 20px 20px;background:#0d121ae8;backdrop-filter:blur(10px);box-shadow:0 18px 40px #00000059}
+.gpage .pity-brief{position:relative;display:flex;flex-direction:column;gap:3px;min-width:190px;padding:12px 16px;border:1px solid #ffffff24;border-radius:14px;background:linear-gradient(160deg,#ffffff17,#ffffff09);backdrop-filter:blur(6px)}
+.gpage .pity-brief small{font-size:10px;letter-spacing:.14em;text-transform:uppercase;opacity:.75}
+.gpage .pity-brief strong{font-size:26px;letter-spacing:-.02em}
+.gpage .pity-brief span{font-size:11.5px;opacity:.75}
+.gpage .dock-actions{margin-left:auto}
+.gpage .pull-dock .pullbtns .btn.big{min-width:150px!important;min-height:52px!important;border-radius:14px!important}
+.gpage .sel50{margin-top:14px;border-radius:14px}
+.gpage details.advanced{border:1px solid #ffffff16;border-radius:14px;background:#ffffff07;margin-top:14px}
+.gpage details.advanced>summary{padding:13px 16px;font-weight:700;cursor:pointer}
+.gpage .advanced-content{padding:4px 16px 16px}
+
+/* GI — приятная светлая палитра */
+.genshin{background-image:linear-gradient(rgba(243,246,250,.88),rgba(238,242,247,.93)),var(--gi-bg)!important;background-size:cover!important;background-position:center!important;background-attachment:fixed!important}
+.genshin .bstage{background:linear-gradient(180deg,#1d2c46 0%,#101a2c 100%)!important;border:1px solid #d6bc8155}
+.genshin .pull-dock{background:#fbfaf4ef!important;border-color:#d5cdba!important;box-shadow:0 18px 40px #26364d33}
+.genshin .pity-brief{background:linear-gradient(160deg,#ffffff,#f4efe2)!important;border-color:#cfc4a6!important;color:#33404f}
+.genshin .pity-brief strong{color:#7a5f28}
+.genshin .pull-dock .btn.big:not(.gold){background:#ffffff!important;color:#37485c!important;border:1px solid #c8d0da!important}
+.genshin .pull-dock .btn.big.gold{background:linear-gradient(180deg,#efe0b6,#d2b06e)!important;color:#40331a!important;border:1px solid #b89a5e!important}
+.genshin .btabs .tb{background:#ffffffcc;color:#41506280;border:1px solid #cfd6e0;border-radius:999px}
+.genshin .btabs .tb.on{background:linear-gradient(180deg,#efe1b9,#d3b271);border-color:#b89a5e;color:#40331a}
+.genshin details.advanced{background:#ffffff9c!important;border-color:#d4dae2!important;color:#33404f}
+.genshin [data-p="pull"]{color:#33404f}
+.genshin .chapter-title h2,.genshin .chapter-title small{color:#5b6b80}
+
+/* ZZZ — тёмный неон, наложения элементов (4.3) */
+.zzz{background-image:linear-gradient(rgba(9,10,12,.87),rgba(9,10,12,.92)),var(--zz-bg)!important;background-size:cover!important;background-position:center!important;background-attachment:fixed!important}
+.zzz .btabs{margin-right:-30px;position:relative;z-index:3}
+.zzz .bstage{padding-left:56px!important;border:1px solid #c9f24a33;border-radius:4px 4px 0 0}
+.zzz .pull-dock{margin-top:-96px;background:#0e1014f2!important;border-color:#c9f24a4d!important;box-shadow:0 22px 50px #00000080}
+.zzz .pity-brief{border-color:#c9f24a59!important;background:linear-gradient(160deg,#c9f24a1f,#ffffff0a)!important}
+.zzz .pity-brief strong{color:#c9f24a}
+.zzz .pull-dock .btn.big.gold{background:linear-gradient(180deg,#d7ff62,#a8d92f)!important;color:#141a05!important;border:1px solid #d7ff62!important}
+.zzz .bstage .bs-title{font-family:Impact,'Arial Black',sans-serif!important;letter-spacing:.02em;text-transform:uppercase}
+
+/* NTE — свой стиль: кремовые билеты, шрифт-антиква (5.1) */
+.nte{background-image:linear-gradient(rgba(13,12,20,.88),rgba(10,13,19,.93)),var(--nte-bg)!important;background-size:cover!important;background-position:center!important;background-attachment:fixed!important}
+.nte [data-p="pull"]{color:#efe7d6}
+.nte .chapter-title h2,.nte .chapter-title small{color:#d9c9a6;font-family:Georgia,'Times New Roman',serif}
+.nte .btabs{gap:10px}
+.nte .btabs .tb{background:#f2e9d6;color:#2b2433;border:1px solid #b7a377;border-radius:6px;font-family:Georgia,serif;font-weight:700;letter-spacing:.04em;box-shadow:0 3px 0 #b7a37755}
+.nte .btabs .tb.on{background:#2b2433;color:#f2e9d6;border-color:#8a7448;box-shadow:0 3px 0 #00000066}
+.nte .bstage{border:2px solid #d9c79a!important;border-radius:6px;outline:1px solid #8a7448;outline-offset:4px;background:linear-gradient(180deg,#191426f2,#12101af2)!important}
+.nte .bstage .bs-title{font-family:Georgia,'Times New Roman',serif!important;font-weight:700;letter-spacing:.01em}
+.nte .pull-dock{background:#f2e9d6f5!important;border:1px dashed #a08c5e!important;border-radius:0 0 8px 8px;color:#2b2433;box-shadow:0 14px 34px #00000066;
+  background-image:radial-gradient(circle at 8px 50%,#0e0d16 5px,transparent 5.5px),radial-gradient(circle at calc(100% - 8px) 50%,#0e0d16 5px,transparent 5.5px)}
+.nte .pity-brief{background:#fffdf6!important;border:1px solid #cbb98d!important;color:#2b2433}
+.nte .pity-brief strong{font-family:Georgia,serif;font-size:30px;color:#6d5526}
+.nte .pull-dock .btn.big:not(.gold){background:#fffdf6!important;color:#2b2433!important;border:1px solid #b7a377!important}
+.nte .pull-dock .btn.big.gold{background:linear-gradient(180deg,#3a3149,#241d31)!important;color:#f2e9d6!important;border:1px solid #8a7448!important}
+.nte details.advanced{background:#f2e9d614!important;border-color:#d9c79a59!important}
+.nte .sel50{background:#f2e9d6f2!important;color:#2b2433}
+
+/* 9.1 Результат крутки — компактнее по размерам */
+.ov-stage{max-width:660px!important;padding:16px 18px 18px!important;border-radius:20px!important}
+.ov-grid{gap:7px!important;grid-template-columns:repeat(auto-fill,minmax(74px,1fr))!important}
+.ov-grid>div{min-height:74px;border-radius:10px}
+.ov-skip{padding:9px 16px!important;font-size:12px!important;min-height:38px!important;border-radius:11px!important}
+
+/* 9.2 Поле NTE — яснее */
+.board{gap:7px!important}
+.board .cell,.board-cell{border:1px solid #ffffff2b;border-radius:10px;background:#141a26;transition:.15s}
+.board .cell:hover,.board-cell:hover{border-color:#d9c79a;background:#1b2231}
+.board-center{letter-spacing:.1em;font-weight:800}
+
+/* 3.1 Статистика визуально шире (в оверлее) + новые строки — в build */
+#hub-stats{gap:11px}
+
+/* 7.2 Страница Special Arts: компактнее, заголовок крупнее */
+.art-hero h2{font-size:clamp(44px,6vw,76px)!important}
+.art-copy .art-note{opacity:.75;font-size:12px}
+
+/* 8.2 Мастерская — минималистично и понятно (без планировщика) */
+#page-custom{background-image:linear-gradient(rgba(13,12,20,.94),rgba(10,11,16,.97)),var(--nte-bg)!important;background-size:cover!important;background-position:center!important;background-attachment:fixed!important}
+#page-custom .panel{border:1px solid #ffffff17!important;border-radius:16px!important;box-shadow:none!important;background:#10141dd9!important}
+#page-custom .custom-note{border:1px solid #ffffff17!important;border-radius:14px!important;box-shadow:none!important;background:#10141dd9!important}
+#page-custom .btn.primary,#page-custom .btn.gold{box-shadow:none}
+#page-custom h1,#page-custom h2,#page-custom h3{letter-spacing:-.01em}
+
+/* 10. Мобильный — под правки ПК, без перегруза */
+@media(max-width:860px){
+  .site-nav-quick span{display:none}
+  .site-nav-quick{padding:0 11px;min-height:34px}
+  #site-nav-back{min-width:0}
+  .gtitle{font-size:clamp(24px,7vw,34px)!important}
+  .ghead{flex-wrap:wrap;gap:10px}
+  .gtools{width:100%;order:3;margin-left:0}
+  .gtools .tool-btn{flex:1;justify-content:center;min-height:44px}
+  .gpage .bstage{min-height:330px!important;padding:26px 20px!important}
+  .gpage .bstage .bs-title{max-width:100%;font-size:clamp(30px,9vw,44px)!important}
+  .gpage .bstage .bs-art{opacity:.4!important;max-width:60%!important}
+  .gpage .pull-dock{margin-top:0;margin-left:0;margin-right:0;border-radius:0 0 20px 20px;flex-direction:column;align-items:stretch}
+  .gpage .pity-brief{min-width:0}
+  .gpage .dock-actions{margin-left:0}
+  .gpage .pull-dock .pullbtns{width:100%}
+  .gpage .pull-dock .pullbtns .btn.big{flex:1;min-width:0!important}
+  .zzz .btabs{margin-right:0}
+  .nte .pull-dock{background-image:none}
+  #page-games,#page-cards,#page-genshin,#page-zzz,#page-nte,#page-custom{background-attachment:scroll!important}
+  .qo{padding:10px}
+  .qo-card{max-height:92vh;border-radius:16px}
+  .qo-scroll{padding:13px}
+  .qo-page .stat-grid{grid-template-columns:1fr 1fr}
+  .qo-page .stat{min-height:74px;padding:12px}
+  .qo-page .stat b{font-size:21px}
+  #page-home .hub-v2-card-arrow{width:30px;height:30px;right:12px;bottom:12px;font-size:16px}
+  .category-page .category-tiles .hcard{min-height:230px}
+  .category-page .hc-glyph.hc-glyph-logo{width:66px;height:66px}
+  .ov-stage{max-width:100%!important;padding:12px!important}
+  .ov-grid{grid-template-columns:repeat(auto-fill,minmax(62px,1fr))!important}
+}
+@media(max-width:420px){
+  .qo-page .stat-grid{grid-template-columns:1fr}
+  .site-nav-location{display:none}
+}
+
+/* --- 9.3 Инлайн-панель «Пайти / Пул / Настройки» вместо модалки --- */
+.gpage .inline-info{margin-bottom:14px;border:1px solid #ffffff24;border-radius:14px;background:#0f141df5;overflow:hidden;box-shadow:0 12px 30px #0000004d}
+.gpage .inline-info[hidden]{display:none}
+.gpage .inline-info-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 15px;border-bottom:1px solid #ffffff14;background:#ffffff0a}
+.gpage .inline-info-head b{font-size:14px;letter-spacing:.03em;color:#f0f4fa}
+.inline-x{flex:none;border:1px solid #ffffff28;background:#ffffff10;color:#e8edf5;width:30px;height:30px;border-radius:9px;cursor:pointer;font-size:13px}
+.inline-x:hover{background:#ffffff1f}
+.gpage .inline-info-body{padding:13px 15px;color:#dfe6f0;font-size:13.5px;line-height:1.6}
+.gpage .inline-info-body p{margin:7px 0}
+.gpage .inline-info-body .pick-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px}
+.gpage .inline-info-body .pick-list button{border:1px solid #ffffff2b;background:#ffffff10;color:#e9eef6;border-radius:10px;padding:8px 13px;font-size:12.5px;cursor:pointer}
+.gpage .inline-info-body .pick-list button.on{background:linear-gradient(180deg,#ecd9a8,#caa763);border-color:#e6cf9a;color:#2c2412;font-weight:700}
+.genshin .inline-info{background:#ffffffef;color:#33404f;border-color:#d4dae2;box-shadow:0 12px 30px #26364d2e}
+.genshin .inline-info-head{background:#f4efe2;border-bottom-color:#e2dac6}
+.genshin .inline-info-head b{color:#40331a}
+.genshin .inline-x{background:#ffffffcc;border-color:#c9cfd9;color:#33404f}
+.genshin .inline-info-body .pick-list button{background:#fff;border-color:#cfd6e0;color:#37485c}
+.genshin .inline-info-body .pick-list button.on{background:linear-gradient(180deg,#efe0b6,#d2b06e);border-color:#b89a5e;color:#40331a}
+.nte .inline-info{background:#f2e9d6f7;color:#2b2433;border:1px dashed #a08c5e}
+.nte .inline-info-head{background:#e9dfc8;border-bottom:1px solid #cbb98d}
+.nte .inline-info-head b{color:#2b2433;font-family:Georgia,serif}
+.nte .inline-x{background:#fffdf6;border-color:#b7a377;color:#2b2433}
+.nte .inline-info-body .pick-list button{background:#fffdf6;border-color:#b7a377;color:#2b2433}
+.nte .inline-info-body .pick-list button.on{background:#2b2433;color:#f2e9d6;border-color:#2b2433}
+.zzz .inline-info{border-color:#c9f24a4d;background:#0e1014f7}
+
+/* --- Доработки после первого прогона --- */
+.category-page .hc-glyph.hc-glyph-logo{position:relative!important;inset:auto!important;opacity:1!important;order:-1;margin-bottom:16px;color:#0c111b!important;font-size:inherit!important}
+.category-page .hc-glyph.hc-glyph-logo img{width:78%;height:64%}
+.category-page .category-header{margin-bottom:26px}
+.category-page .category-header h1{margin-top:0}
+.gpage .balbox{flex:0 0 auto}
+.hc-cta{align-self:flex-start;padding:9px 15px!important;border-radius:11px!important}
+
+/* --- Приоритет: база держит фон/высоту/отступы на ID-правилах с !important, перекрываем их на том же уровне --- */
+html body #page-genshin{background-image:linear-gradient(rgba(243,246,250,.88),rgba(238,242,247,.93)),var(--gi-bg)!important;background-size:cover!important;background-position:center!important;background-attachment:fixed!important}
+html body #page-zzz{background-image:linear-gradient(rgba(9,10,12,.87),rgba(9,10,12,.92)),var(--zz-bg)!important;background-size:cover!important;background-position:center!important;background-attachment:fixed!important}
+html body #page-nte{background-image:linear-gradient(rgba(13,12,20,.88),rgba(10,13,19,.93)),var(--nte-bg)!important;background-size:cover!important;background-position:center!important;background-attachment:fixed!important}
+html body #page-genshin .pull-dock,html body #page-zzz .pull-dock{margin-top:-86px!important}
+html body #page-genshin .bstage{min-height:440px!important}
+html body #page-zzz .bstage{min-height:420px!important}
+html body #page-nte .bstage{min-height:360px!important}
+@media(max-width:860px){
+  html body #page-genshin,html body #page-zzz,html body #page-nte{background-attachment:scroll!important}
+  html body #page-genshin .pull-dock,html body #page-zzz .pull-dock{margin-top:0!important}
+  html body #page-genshin .bstage,html body #page-zzz .bstage,html body #page-nte .bstage{min-height:330px!important}
+}
+
+/* --- 9.1 Компактный результат: сетка и карточки через ID-приоритет --- */
+html body #ov-genshin .ov-grid,html body #ov-zzz .ov-grid,html body #ov-nte .ov-grid{grid-template-columns:repeat(auto-fill,minmax(74px,1fr))!important;gap:7px!important;max-width:730px!important;margin:0 auto!important;padding:0!important}
+html body #ov-genshin .ov-grid .gcard,html body #ov-zzz .ov-grid .gcard,html body #ov-nte .ov-grid .gcard{width:100%!important;height:auto!important;min-height:0!important;aspect-ratio:5/7}
+html body #ov-genshin .ov-stage,html body #ov-zzz .ov-stage,html body #ov-nte .ov-stage{max-width:730px!important}
+@media(max-width:860px){
+  html body #ov-genshin .ov-grid,html body #ov-zzz .ov-grid,html body #ov-nte .ov-grid{grid-template-columns:repeat(auto-fill,minmax(62px,1fr))!important;gap:5px!important}
+}
+
+/* --- Стабильность: fixed-фон мешал прорисовке оверлея результата (blur поверх fixed) --- */
+html body #page-genshin,html body #page-zzz,html body #page-nte{background-attachment:scroll!important}
+
+/* --- 9.1 Компактный результат: GI/ZZZ — flex-лента, NTE — сетка --- */
+html body #ov-genshin .ov-grid,html body #ov-zzz .ov-grid{gap:7px!important;padding:18px 12px 64px!important;justify-content:center!important;align-content:center!important}
+html body #ov-genshin .ov-grid .gcard,html body #ov-zzz .ov-grid .gcard{width:84px!important;height:118px!important;min-width:0!important;flex:0 0 auto!important;border-radius:10px!important}
+html body #ov-genshin .ov-grid .gcard .gc-name,html body #ov-zzz .ov-grid .gcard .gc-name{font-size:9.5px!important;line-height:1.15!important}
+html body #ov-nte .ov-grid .gcard{width:100%!important;height:auto!important;min-height:0!important;aspect-ratio:5/7}
+@media(max-width:860px){
+  html body #ov-genshin .ov-grid .gcard,html body #ov-zzz .ov-grid .gcard{width:66px!important;height:94px!important}
+}
+
+/* ============ v13 · анимационные переходы между окнами ============ */
+@keyframes hubWinIn{from{opacity:0;transform:translateY(14px) scale(.99)}to{opacity:1;transform:none}}
+@keyframes hubWinDrop{from{opacity:0;transform:translateY(-14px) scale(.985)}to{opacity:1;transform:none}}
+html body .page.active,html body[data-hub-route] .page.active{animation:hubWinIn calc(.42s * var(--tr,1)) cubic-bezier(.2,.8,.25,1) both}
+#quick-overlay:not([hidden]),.modal:not([hidden]),.fair-screen:not([hidden]){animation:hubWinDrop calc(.26s * var(--tr,1)) cubic-bezier(.2,.8,.3,1) both}
+html[data-motion="off"] body .page.active,
+html[data-motion="off"] #quick-overlay:not([hidden]),
+html[data-motion="off"] .modal:not([hidden]),
+html[data-motion="off"] .fair-screen:not([hidden]){animation:none!important}
+@media(prefers-reduced-motion:reduce){html body .page.active,#quick-overlay:not([hidden]),.modal:not([hidden]),.fair-screen:not([hidden]){animation:none!important}}
+
+/* ============ v15 · переработанное окно настроек + предпросмотр ============ */
+html[data-anim-speed="fast"]{--tr:.55}
+html[data-anim-speed="slow"]{--tr:1.7}
+html[data-ambient="off"] .ambient-world,html[data-ambient="off"] .pb-scene,html[data-ambient="off"] .hero-rays,html[data-ambient="off"] .ambient-rare{display:none!important}
+html[data-bgs="off"] #page-genshin,html[data-bgs="off"] #page-zzz,html[data-bgs="off"] #page-nte,html[data-bgs="off"] #page-custom,html[data-bgs="off"] #page-art,html[data-bgs="off"] #page-home,html[data-bgs="off"] .hcard,html[data-bgs="off"] .qo-pv-hero{background-image:none!important}
+.qo-settings{display:grid;gap:14px}
+.qo-pills{display:flex;gap:6px;flex-wrap:wrap}
+.qo-pill{border:1px solid #ffffff26;background:#ffffff10;color:inherit;border-radius:999px;padding:7px 14px;font:600 12px/1.2 inherit;letter-spacing:.04em;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
+.qo-pill:hover{background:#ffffff1a}
+.qo-pill.on{background:linear-gradient(180deg,#ecd9a8,#caa763);border-color:#e6cf9a;color:#2c2412}
+html[data-theme="light"] .qo-pill{background:#00000010;border-color:#00000024}
+html[data-theme="light"] .qo-pill.on{background:linear-gradient(180deg,#f2e2b4,#d9b971);color:#2c2412}
+.qo-rows{display:grid;gap:5px;align-content:start}
+.qo-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 12px;border:1px solid #ffffff14;border-radius:10px;background:#ffffff08;min-height:42px}
+.qo-row>span{font-size:13px;font-weight:600;line-height:1.3}
+.qo-row select{min-width:132px;max-width:52%}
+.qo-row input[type=range]{width:150px;accent-color:#e8c877}
+.qo-row input[type=checkbox]{width:18px;height:18px;accent-color:#caa763;cursor:pointer;flex:0 0 auto}
+.qo-rows .small-note,.qo-rows .extra-note{margin:1px 6px 6px}
+.qo-row-btns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.qo-links{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding-top:10px;border-top:1px dashed #ffffff1f}
+.qo-links b{font-size:10px;letter-spacing:.1em;text-transform:uppercase;opacity:.6}
+.qo-preview{border:1px solid #ffffff1f;border-radius:14px;overflow:hidden;background:#0d0f16}
+.qo-pv-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 12px;font-size:10px;letter-spacing:.12em;text-transform:uppercase;opacity:.85;background:#ffffff08}
+.qo-pv-scene{position:relative;padding:14px;display:grid;gap:10px;min-height:186px;overflow:hidden;align-content:start}
+.qo-pv-hero{position:relative;z-index:1;border-radius:10px;padding:14px 16px;min-height:92px;display:grid;gap:6px;align-content:center;color:#f4efe6;background-color:#14161d;background-image:linear-gradient(90deg,#0b0d13f2,#0b0d1355),var(--gi-bg);background-size:cover,cover;background-position:center,center}
+.qo-pv-hero small{font-size:9px;letter-spacing:.16em;opacity:.7}
+.qo-pv-hero b{font-size:17px;font-weight:800;line-height:1.15}
+.qo-pv-btn{justify-self:start;margin-top:4px;background:#e8c877;color:#1b1408;font-weight:700;font-size:11px;padding:5px 13px;border-radius:999px}
+.qo-pv-card{position:relative;z-index:1;display:flex;gap:10px;align-items:center;padding:9px 12px;border-radius:10px;background:#171a24ee;border:1px solid #ffffff1a}
+.qo-pv-logo{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:#e8c87726;color:#e8c877;font-style:normal;font-size:15px;flex:0 0 auto}
+.qo-pv-card>div{display:grid;gap:1px;min-width:0}
+.qo-pv-card b{font-size:14px}
+.qo-pv-card small{font-size:10px;opacity:.65}
+.qo-pv-arrow{margin-left:auto;width:26px;height:26px;border-radius:50%;background:#ffffff14;display:grid;place-items:center;font-style:normal;font-size:12px;flex:0 0 auto}
+.qo-pv-scene .ambient-world{z-index:0}
+html[data-look="glass"] .qo-pv-card{background:#171a2499;backdrop-filter:blur(8px);border-color:#ffffff2e}
+html[data-look="arcade"] .qo-pv-card{border-color:#ff2bd6;background:linear-gradient(120deg,#1a1024,#241233)}
+html[data-theme="light"] .qo-preview{background:#f4f1ea;border-color:#00000026}
+html[data-theme="light"] .qo-pv-head{background:#00000010}
+html[data-theme="light"] .qo-pv-hero{color:#201c15;background-image:linear-gradient(90deg,#f6f3ecf5,#f6f3ec77),var(--gi-bg)}
+html[data-theme="light"] .qo-pv-card{background:#fffffff2;border-color:#00000018;color:#222}
+html[data-theme="light"] .qo-pv-arrow{background:#00000012}
+html[data-theme="light"][data-look="arcade"] .qo-pv-card{background:linear-gradient(120deg,#fff,#ffe9fb);border-color:#d61bb6}
+html[data-theme="light"] .qo-links{border-top-color:#00000026}
+.qo-pv-scene.qo-pv-go .qo-pv-card,.qo-pv-scene.qo-pv-go .qo-pv-hero{animation:hubWinIn calc(.5s * var(--tr,1)) cubic-bezier(.2,.8,.25,1) both}
+
+/* ===== v18 · Статистика: графики ===== */
+.st-charts{display:grid;gap:14px;margin-top:14px}
+.st-card{background:rgba(255,255,255,.04);border:1px solid rgba(216,182,112,.18);border-radius:14px;padding:14px}
+.st-card h4{margin:0 0 3px;font:700 12px/1.3 system-ui;letter-spacing:.14em;text-transform:uppercase;color:#c9a45f}
+.st-card .st-sub{margin:0 0 10px;color:#8b8fa3;font:400 11px/1.45 system-ui}
+.st-dry{display:grid;gap:9px}
+.st-row{display:grid;grid-template-columns:74px 1fr 74px;gap:10px;align-items:center;font:600 12px/1 system-ui;color:#dfe2ee}
+.st-bar{height:9px;background:#23242f;border-radius:6px;overflow:hidden;border:1px solid rgba(255,255,255,.06)}
+.st-bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#c9954f,#f0dcae);transition:width .6s}
+.st-bar.hot i{background:linear-gradient(90deg,#c9564f,#f0a48c)}
+.st-row b{font:700 12px/1 system-ui;color:#f0e1bb;text-align:right}
+.st-legend{display:flex;gap:14px;flex-wrap:wrap;margin:0 0 8px;font:600 11px/1 system-ui;color:#c9cddd}
+.st-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.st-chart svg{width:100%;height:auto;display:block}
+.st-weeks-wrap{padding-bottom:17px}
+.st-weeks{display:flex;gap:6px;align-items:flex-end;height:104px}
+.st-week{flex:1;max-width:46px;height:100%;display:flex;flex-direction:column;justify-content:flex-end;position:relative}
+.st-week .w-fill{display:flex;flex-direction:column;width:100%}
+.st-week .w-rest{background:rgba(255,255,255,.10);border-radius:4px 4px 0 0}
+.st-week .w-top{background:linear-gradient(180deg,#ffd46b,#c9954f);border-radius:0 0 3px 3px}
+.st-week .w-lbl{position:absolute;bottom:-16px;left:0;right:0;text-align:center;color:#7d8299;font:600 9px/1 system-ui}
+
+/* ===== v19 · Статистика: новый вид + топ-3 + CSV ===== */
+.st-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.st-metric{background:linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,.02));border:1px solid rgba(216,182,112,.20);border-radius:14px;padding:13px 15px;position:relative;overflow:hidden}
+.st-metric::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,#c9954f,transparent70%)}
+.st-metric span{display:block;font:600 10px/1.35 system-ui;letter-spacing:.12em;text-transform:uppercase;color:#8b8fa3;margin-bottom:7px}
+.st-metric b{font:800 26px/1 system-ui;color:#f4e8cd}
+.st-metric b i{font:700 13px/1 system-ui;font-style:normal;color:#c9a45f;margin-left:8px}
+.st-chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.st-chip{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.10);border-radius:99px;padding:6px 12px;font:600 11px/1 system-ui;color:#c9cddd}
+.st-csv{margin-left:auto;background:linear-gradient(160deg,rgba(233,201,139,.20),rgba(233,201,139,.07));border:1px solid rgba(216,182,112,.5);border-radius:10px;padding:9px 15px;font:700 11px/1 system-ui;letter-spacing:.06em;color:#f0e1bb;cursor:pointer;transition:.2s}
+.st-csv:hover{background:rgba(233,201,139,.30);transform:translateY(-1px)}
+.st-hist{display:flex;gap:6px;align-items:flex-end;height:116px}
+.st-hcol{flex:1;max-width:64px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;position:relative;border-radius:5px}
+.st-hcol.hardcol{background:rgba(201,86,79,.13)}
+.st-hcol .hb{width:100%;background:linear-gradient(180deg,#ffd46b,#c9954f);border-radius:4px 4px 0 0;min-height:3px;position:relative}
+.st-hcol .hb em{position:absolute;top:-15px;left:0;right:0;text-align:center;font:700 10px/1 system-ui;color:#f0e1bb;font-style:normal}
+.st-hcol>span{position:absolute;bottom:-16px;left:0;right:0;text-align:center;color:#7d8299;font:600 9px/1 system-ui}
+.st-frow{display:grid;grid-template-columns:74px 1fr 66px 96px;gap:10px;align-items:center;font:600 12px/1 system-ui;color:#dfe2ee}
+.st-frow b{font:700 12px/1 system-ui;color:#f0e1bb;text-align:right}
+.st-fstreak{font:600 10px/1 system-ui;color:#8b8fa3;justify-self:end;padding:4px 9px;border-radius:99px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.10)}
+.st-fstreak.win{color:#8fe3d8;border-color:rgba(111,209,199,.4)}
+.st-fstreak.lose{color:#f0a48c;border-color:rgba(201,86,79,.4)}
+.st-luck{display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+.st-luck .ln{display:flex;flex-direction:column;gap:5px}
+.st-luck .ln span{font:600 10px/1 system-ui;letter-spacing:.1em;text-transform:uppercase;color:#8b8fa3}
+.st-luck .ln b{font:800 26px/1 system-ui;color:#f4e8cd}
+.st-verdict{padding:9px 16px;border-radius:99px;font:700 12px/1 system-ui;border:1px solid}
+.st-verdict.good{background:rgba(111,209,199,.12);border-color:#6fd3c7;color:#8fe3d8}
+.st-verdict.bad{background:rgba(201,86,79,.12);border-color:#c9564f;color:#f0a48c}
+.st-verdict.mid{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.2);color:#c9cddd}
+.st-empty{color:#7d8299;font:400 12px/1.5 system-ui;padding:4px 0}
+.st-2col{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:720px){.st-2col{grid-template-columns:1fr}.st-frow{grid-template-columns:64px 1fr 56px 84px}}
+
+/* ============ v20 · Мобильная версия: результаты крутки, история, PWA-аккуратность ============ */
+@media(max-width:860px){
+  html body #ov-genshin .ov-grid .gcard,
+  html body #ov-zzz .ov-grid .gcard{
+    width:min(150px, calc((100% - 24px) / 5))!important;
+    height:auto!important;min-width:0!important;
+    aspect-ratio:5 / 7;flex:0 0 auto!important;border-radius:10px!important}
+}
+@media(max-width:560px){
+  html body #ov-genshin .ov-grid,
+  html body #ov-zzz .ov-grid,
+  html body #ov-nte .ov-grid{
+    grid-template-columns:repeat(auto-fill,minmax(100px,1fr))!important;
+    gap:8px!important;
+    padding:58px 10px 98px!important;
+    align-content:safe center;
+    justify-content:safe center}
+  html body #ov-genshin .ov-grid .gcard,
+  html body #ov-zzz .ov-grid .gcard{
+    width:min(130px, calc((100% - 16px) / 3))!important;
+    height:auto!important;aspect-ratio:5 / 7}
+  html body #ov-genshin .ov-grid .gcard .gc-name,
+  html body #ov-zzz .ov-grid .gcard .gc-name,
+  html body #ov-nte .ov-grid .gcard .gc-name{font-size:11px!important;line-height:1.2!important}
+  html body #ov-genshin .ov-grid .gcard .gc-meta,
+  html body #ov-zzz .ov-grid .gcard .gc-meta,
+  html body #ov-nte .ov-grid .gcard .gc-meta{font-size:9.5px!important}
+  .fair-reward-cards,.fair-reward-cards.with-bonus{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+  .fair-reward-cards.with-bonus .arranged{grid-column:auto!important;grid-row:auto!important}
+}
+div[id^="hist-"]{overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+div[id^="hist-"] table{min-width:600px}
+div[id^="hist-"]::-webkit-scrollbar{height:6px}
+div[id^="hist-"]::-webkit-scrollbar-thumb{background:rgba(127,127,127,.5);border-radius:3px}
+

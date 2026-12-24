@@ -1,0 +1,778 @@
+/* GACHA-HUB-FILE: палитры персонажей + панель истории (renderPanel) | вынесено split_site.py из монолита; правьте этот файл */
+
+
+/* Palette is extracted from the character art, with a deterministic motif. */
+const PERSONAL_PALETTES={"genshin:Venti":{"h":165,"shape":2,"angle":-13,"shift":-1},"genshin:Klee":{"h":5,"shape":3,"angle":-24,"shift":5},"genshin:Tartaglia":{"h":5,"shape":3,"angle":9,"shift":6},"genshin:Zhongli":{"h":35,"shape":2,"angle":23,"shift":6},"genshin:Albedo":{"h":235,"shape":0,"angle":-6,"shift":8},"genshin:Ganyu":{"h":225,"shape":0,"angle":22,"shift":-3},"genshin:Xiao":{"h":245,"shape":0,"angle":23,"shift":-8},"genshin:Keqing":{"h":245,"shape":2,"angle":-10,"shift":-8},"genshin:Hu Tao":{"h":5,"shape":2,"angle":1,"shift":4},"genshin:Eula":{"h":215,"shape":0,"angle":-18,"shift":-4},"genshin:Kazuha":{"h":5,"shape":1,"angle":13,"shift":5},"genshin:Ayaka":{"h":235,"shape":3,"angle":13,"shift":-8},"genshin:Yoimiya":{"h":5,"shape":0,"angle":-21,"shift":6},"genshin:Raiden Shogun":{"h":255,"shape":1,"angle":27,"shift":-9},"genshin:Kokomi":{"h":205,"shape":1,"angle":-4,"shift":-7},"genshin:Arataki Itto":{"h":25,"shape":3,"angle":-24,"shift":-1},"genshin:Shenhe":{"h":205,"shape":0,"angle":19,"shift":-6},"genshin:Yae Miko":{"h":355,"shape":1,"angle":19,"shift":-8},"genshin:Ayato":{"h":245,"shape":3,"angle":0,"shift":-10},"genshin:Yelan":{"h":235,"shape":2,"angle":-27,"shift":-3},"genshin:Tighnari":{"h":215,"shape":3,"angle":6,"shift":-9},"genshin:Cyno":{"h":25,"shape":0,"angle":-9,"shift":-1},"genshin:Nilou":{"h":205,"shape":1,"angle":-1,"shift":-10},"genshin:Nahida":{"h":75,"shape":1,"angle":-7,"shift":0},"genshin:Wanderer":{"h":195,"shape":3,"angle":-16,"shift":1},"genshin:Alhaitham":{"h":185,"shape":1,"angle":-21,"shift":4},"genshin:Dehya":{"h":5,"shape":3,"angle":5,"shift":-2},"genshin:Baizhu":{"h":185,"shape":0,"angle":3,"shift":2},"genshin:Lyney":{"h":345,"shape":2,"angle":-27,"shift":0},"genshin:Neuvillette":{"h":225,"shape":0,"angle":0,"shift":10},"genshin:Wriothesley":{"h":335,"shape":1,"angle":10,"shift":7},"genshin:Furina":{"h":225,"shape":3,"angle":3,"shift":-8},"genshin:Navia":{"h":35,"shape":3,"angle":-11,"shift":-5},"genshin:Xianyun":{"h":185,"shape":1,"angle":-10,"shift":-5},"genshin:Chiori":{"h":15,"shape":2,"angle":-20,"shift":-8},"genshin:Arlecchino":{"h":355,"shape":0,"angle":-3,"shift":-2},"genshin:Clorinde":{"h":235,"shape":2,"angle":0,"shift":5},"genshin:Sigewinne":{"h":205,"shape":1,"angle":-20,"shift":-1},"genshin:Emilie":{"h":165,"shape":2,"angle":-10,"shift":7},"genshin:Mualani":{"h":225,"shape":3,"angle":6,"shift":-10},"genshin:Kinich":{"h":185,"shape":3,"angle":20,"shift":-5},"genshin:Xilonen":{"h":25,"shape":3,"angle":-26,"shift":-9},"genshin:Chasca":{"h":345,"shape":2,"angle":3,"shift":1},"genshin:Mavuika":{"h":5,"shape":3,"angle":2,"shift":2},"genshin:Citlali":{"h":245,"shape":2,"angle":-13,"shift":10},"genshin:Mizuki":{"h":265,"shape":3,"angle":-10,"shift":7},"genshin:Varesa":{"h":355,"shape":1,"angle":4,"shift":8},"genshin:Escoffier":{"h":335,"shape":3,"angle":-12,"shift":7},"genshin:Skirk":{"h":235,"shape":1,"angle":7,"shift":-9},"genshin:Ineffa":{"h":285,"shape":0,"angle":-19,"shift":-8},"genshin:Lauma":{"h":175,"shape":3,"angle":-5,"shift":-2},"genshin:Flins":{"h":235,"shape":1,"angle":4,"shift":-5},"genshin:Nefer":{"h":145,"shape":0,"angle":2,"shift":-9},"genshin:Durin":{"h":345,"shape":3,"angle":-12,"shift":-8},"genshin:Columbina":{"h":235,"shape":2,"angle":19,"shift":-9},"genshin:Zibai":{"h":55,"shape":3,"angle":-20,"shift":-9},"genshin:Varka":{"h":185,"shape":2,"angle":3,"shift":-10},"genshin:Linnea":{"h":35,"shape":2,"angle":27,"shift":-10},"genshin:Nicole":{"h":245,"shape":0,"angle":26,"shift":5},"genshin:Lohen":{"h":225,"shape":1,"angle":4,"shift":-7},"genshin:Sandrone":{"h":225,"shape":2,"angle":14,"shift":-9},"genshin:Odette":{"h":225,"shape":2,"angle":-17,"shift":3},"genshin:Vesna":{"h":185,"shape":2,"angle":6,"shift":9},"genshin:Vodyanitsa":{"h":195,"shape":1,"angle":-11,"shift":8},"genshin:Mitya":{"h":245,"shape":0,"angle":15,"shift":10},"genshin:Anastasya":{"h":225,"shape":2,"angle":-16,"shift":2},"genshin:Danica":{"h":245,"shape":3,"angle":4,"shift":-9},"zzz:Ellen Joe":{"h":5,"shape":2,"angle":-19,"shift":-8},"zzz:Zhu Yuan":{"h":215,"shape":2,"angle":-22,"shift":-6},"zzz:Qingyi":{"h":225,"shape":2,"angle":3,"shift":4},"zzz:Jane Doe":{"h":345,"shape":3,"angle":-4,"shift":8},"zzz:Caesar King":{"h":45,"shape":3,"angle":4,"shift":6},"zzz:Burnice White":{"h":355,"shape":1,"angle":14,"shift":-7},"zzz:Tsukishiro Yanagi":{"h":185,"shape":2,"angle":9,"shift":-6},"zzz:Lighter":{"h":5,"shape":3,"angle":-10,"shift":-10},"zzz:Hoshimi Miyabi":{"h":185,"shape":2,"angle":-6,"shift":1},"zzz:Asaba Harumasa":{"h":195,"shape":1,"angle":6,"shift":-3},"zzz:Astra Yao":{"h":355,"shape":2,"angle":-8,"shift":4},"zzz:Evelyn Chevalier":{"h":355,"shape":3,"angle":-12,"shift":0},"zzz:Soldier 0 - Anby":{"h":25,"shape":3,"angle":11,"shift":-4},"zzz:Trigger":{"h":35,"shape":3,"angle":-18,"shift":-9},"zzz:Vivian Banshee":{"h":245,"shape":3,"angle":23,"shift":5},"zzz:Hugo Vlad":{"h":235,"shape":1,"angle":-23,"shift":2},"zzz:Yixuan":{"h":35,"shape":0,"angle":13,"shift":-7},"zzz:Ju Fufu":{"h":35,"shape":0,"angle":-27,"shift":-6},"zzz:Ukinami Yuzuha":{"h":355,"shape":2,"angle":-22,"shift":-3},"zzz:Alice Thymefield":{"h":345,"shape":2,"angle":-10,"shift":-5},"zzz:Seed":{"h":35,"shape":0,"angle":20,"shift":-8},"zzz:Orphie Magnusson and Magus":{"h":15,"shape":0,"angle":-23,"shift":5},"zzz:Lucia Elowen":{"h":185,"shape":2,"angle":20,"shift":7},"zzz:Yidhari Murphy":{"h":285,"shape":2,"angle":9,"shift":-9},"zzz:Dialyn":{"h":45,"shape":2,"angle":17,"shift":9},"zzz:Banyue":{"h":35,"shape":1,"angle":-11,"shift":7},"zzz:Ye Shunguang":{"h":25,"shape":2,"angle":22,"shift":-8},"zzz:Zhao":{"h":15,"shape":2,"angle":21,"shift":0},"zzz:Sunna":{"h":335,"shape":2,"angle":-4,"shift":1},"zzz:Aria":{"h":175,"shape":1,"angle":-17,"shift":-4},"zzz:Nangong Yu":{"h":355,"shape":2,"angle":12,"shift":7},"zzz:Cissia":{"h":345,"shape":2,"angle":14,"shift":2},"zzz:Promeia":{"h":235,"shape":3,"angle":-23,"shift":4},"zzz:Starlight - Billy Kid":{"h":355,"shape":1,"angle":27,"shift":0},"zzz:Velina Airgid":{"h":225,"shape":2,"angle":15,"shift":1},"zzz:Norma Hollowell":{"h":215,"shape":1,"angle":13,"shift":6},"zzz:Remielle Dan":{"h":345,"shape":0,"angle":13,"shift":8},"zzz:Sigrid de L'Azur":{"h":215,"shape":1,"angle":-17,"shift":5},"zzz:Claret Flint":{"h":345,"shape":0,"angle":5,"shift":10},"zzz:Roxy Ifrita Pryce":{"h":335,"shape":3,"angle":-8,"shift":-9},"zzz:Phoenix":{"h":355,"shape":0,"angle":-16,"shift":10},"zzz:Severian Lowell":{"h":215,"shape":3,"angle":3,"shift":-1},"zzz:Sunbringer":{"h":225,"shape":2,"angle":3,"shift":-2},"zzz:Robin":{"h":245,"shape":0,"angle":7,"shift":2},"nte:Nanally":{"h":345,"shape":3,"angle":0,"shift":-7},"nte:Hotori":{"h":345,"shape":0,"angle":-15,"shift":-2},"nte:Lacrimosa":{"h":345,"shape":2,"angle":27,"shift":-5},"nte:Chaos":{"h":225,"shape":3,"angle":27,"shift":-4},"nte:Shinku":{"h":335,"shape":3,"angle":19,"shift":4},"nte:Iroi":{"h":335,"shape":3,"angle":7,"shift":-3},"nte:Zankou":{"h":355,"shape":1,"angle":-8,"shift":1},"nte:Linko":{"h":185,"shape":1,"angle":21,"shift":3},"nte:Blackbird":{"h":45,"shape":0,"angle":-10,"shift":-6},"nte:Akane Rin":{"h":5,"shape":2,"angle":-10,"shift":2},"nte:Elyms":{"h":225,"shape":2,"angle":-19,"shift":-6},"nte:Exe":{"h":235,"shape":1,"angle":6,"shift":-3},"nte:Nitsa":{"h":205,"shape":0,"angle":-13,"shift":-9}};
+EVENT_ART['nte:Chaos']="img/6ab7db6d56.webp";
+function personalBanner(g,bn,art,bs){
+ const isEvent=bn.id===EVENT_KIND[g.key]&&art;
+ bs.classList.toggle('pb-active',!!isEvent);
+ if(!isEvent){delete bs.dataset.pbName;delete bs.dataset.pbShape;return '';}
+ const p=PERSONAL_PALETTES[g.key+':'+art.n]||{h:210,shape:0,angle:0,shift:0};
+ bs.style.setProperty('--pb-h',p.h);bs.style.setProperty('--pb-angle',p.angle+'deg');bs.style.setProperty('--pb-shift',p.shift+'%');
+ bs.dataset.pbName=art.n;bs.dataset.pbShape=String(p.shape);
+ const list=EVENT_CATALOG[g.key],index=list.findIndex(x=>x.n===art.n)+1;
+ const idx=String(index).padStart(2,'0');
+ return `<div class="pb-scene" aria-hidden="true"><i class="pb-rays"></i><i class="pb-mark"></i><i class="pb-orbit"></i><i class="pb-sparks"></i></div><div class="pb-signature" aria-hidden="true">${g.key==='genshin'?'WISH':g.key==='zzz'?'SIGNAL':'SCARBOROUGH FAIR'} · ${idx} / ${list.length}</div>`;
+}
+
+function renderPanel(g) {
+  if (g.key === 'custom') { renderCustomPanel(); return; }
+  const k = g.key, S = getS(k), U = ui(k), bn = bannerOf(g, U.b); U.b = bn.id;
+  const B = getB(S, bn.id);
+  const bt = $('#bt-' + k);
+  if (!bt) return;
+  bt.innerHTML = g.banners.map(b => `<button class="bt ${b.id === bn.id ? 'on' : ''}" style="--g:${b.grad}" data-act="b" data-v="${b.id}"><span>${esc(bnName(b))}</span></button>`).join('');
+  eventSelectDraw(g,bn,bt);
+  const bs = $('#bs-' + k);
+  bs.style.setProperty('--g', bn.grad);
+  let art = null;
+  if (bn.mode === 'none') art = poolOf(g, bn, 'top', [])[0] || null;
+  else art = byNames(g, bn.feat5(S))[0] || null;
+  const aim = art ? (k==='genshin' && art.t==='char' ? (GAME_BANNER_ART[art.n] || EVENT_ART[k+':'+art.n] ? {card:GAME_BANNER_ART[art.n] || EVENT_ART[k+':'+art.n]} : null) : (EVENT_ART[k+':'+art.n] ? {card:EVENT_ART[k+':'+art.n]} : imgOf(g, art))) : null;
+  bs.classList.toggle('has-art', !!(aim && aim.card));
+  const featured=bn.mode==='none'?'':byNames(g,bn.feat5(S)).map(x=>G.lang==='ru'&&bn.id===EVENT_KIND[k]?(EVENT_CATALOG[k].find(c=>c.n===x.n)?.ru||nm(x)):nm(x)).join(' · ');
+  const primary=featured||bnName(bn);
+  bs.innerHTML = `${personalBanner(g,bn,art,bs)}<div class="ambient-world" aria-hidden="true"><i class="ambient-a"></i><i class="ambient-b"></i><i class="ambient-c"></i></div><div class="scene-kicker">${k==='genshin'?'WISH UPON THE STARS':k==='zzz'?'SIGNAL SEARCH / NEW ERIDU':'SCARBOROUGH FAIR / HETHEREAU'}</div><div class="example-chip">${bn.id==='std' ? (G.lang==='ru'?'ПОСТОЯННЫЙ БАННЕР':'PERMANENT') : (G.lang==='ru'?'ПРИМЕР · НЕ ТЕКУЩАЯ РОТАЦИЯ':'EXAMPLE · NOT LIVE')}</div><div class="bs-title">${esc(primary)}</div>
+    <div class="bs-sub">${featured?esc(bnName(bn)):(G.lang==='ru'?'Без повышенного шанса':'No rate-up')}</div>
+    ${aim && aim.card ? `<img class="bs-art" src="${esc(aim.card)}" alt="" onerror="this.style.display='none'">` : ''}`;
+  $('#rates-'+k).textContent=t('rates')+': '+g.rateLine(bn);
+  const brief=$('#brief-'+k),isArc=k==='nte'&&bn.id==='arc';
+  const until=isArc?Math.max(0,6-Math.floor(B.c5/10)):Math.max(0,bn.hard-B.c5);
+  const nextText=isArc?(G.lang==='ru'?'До S не более '+until+' открытий':'S within '+until+' multis'):(G.lang==='ru'?'До TOP не более '+until+' круток':'TOP within '+until+' pulls');
+  const status=isArc?(G.lang==='ru'?'UP не позднее 8-й десятки':'Featured within 8 multis'):(k==='nte'&&bn.id!=='arc'?(G.lang==='ru'?'Поле и шансы приближённые':'Approximate board and rates'):guaranteeText(g,bn,B));
+  const meterMax=isArc?6:bn.hard, meterNow=Math.max(0,Math.min(meterMax,isArc?Math.floor(B.c5/10):B.c5));
+  brief.innerHTML=`<small>${isArc?'S · '+(G.lang==='ru'?'ОТКРЫТИЯ':'MULTIS'):rarLabel(g,'top')+' · '+(G.lang==='ru'?'СЧЁТЧИК':'PITY')}</small><strong>${meterNow} / ${meterMax}</strong><div class="pity-bar" role="progressbar" aria-label="${G.lang==='ru'?'Счётчик до редкой награды':'Rare reward counter'}" aria-valuemin="0" aria-valuemax="${meterMax}" aria-valuenow="${meterNow}"><i style="width:${Math.round(meterNow/meterMax*10000)/100}%"></i></div><span>${esc(nextText)} · ${esc(status)}</span>`;
+  const fateLine = bn.fate ? `<div class="row"><span>${t('fate')}</span><div class="bar"><i style="width:${Math.min(100, (S.fp || 0) * 100)}%"></i></div><span>${Math.min(1,S.fp || 0)} / 1${S.fpDesired ? ' · ' + esc(S.fpDesired) : ''}</span></div>` : '';
+  const nv = g.key === 'nte' ? nteInit(S) : null;
+  const warpLine = nv ? `<div class="row"><span>Warp / Lost</span><span>${fmt(S.warp||0)} / ${fmt(nv.lost)}</span></div><div class="row"><span>${bn.id === 'arc' ? 'UP / 8 ×10' : 'Dice / кубики'}</span><span>${bn.id === 'arc' ? (nv.arcFeatured/10) + ' / 8' : fmt(nv.dice[bn.id]||0)}</span></div>${bn.id === 'arc' ? `<div class="row"><span>Tri-Key</span><span>${fmt(nv.triKeys)}</span></div>` : ''}${bn.id === 'std' ? `<div class="row"><span>Скидка x10 / Discount</span><span>${nv.discounts} / 5</span></div>` : ''}${bn.id === 'limited' ? `<div class="row"><span>Cosmetics 50 / 120 / 200</span><span>${nv.milestones.limited?.rolls||0}</span></div>` : ''}` : '';
+  $('#pt-' + k).innerHTML = `
+    <div class="row"><span>${rarLabel(g, 'top')} ${t('pityLbl')}</span><div class="bar"><i style="width:${Math.min(100, B.c5 / bn.hard * 100)}%"></i></div><span>${B.c5} / ${bn.hard}</span></div>
+    <div class="row"><span>${g.key === 'nte' && bn.id !== 'arc' ? (G.lang === 'ru' ? 'Бонус A' : 'A bonus') : rarLabel(g, 'mid') + ' ' + t('pityLbl')}</span><div class="bar"><i style="width:${Math.min(100, B.c4 / 10 * 100)}%"></i></div><span>${B.c4} / 10</span></div>
+    ${fateLine}${warpLine}
+    <div class="guar">${esc(g.key === 'nte' && bn.id === 'arc' ? (G.lang === 'ru' ? 'Arc: S не позднее 6-й десятки, UP не позднее 8-й' : 'Arc: S within 6 multis, featured within 8') : guaranteeText(g, bn, B)).replace(esc(t('boardMod')), '<span class="hot">' + esc(t('boardMod')) + '</span>')}</div>
+    <div class="foot">${g.key==='nte' && bn.id==='arc' ? '10 Tri-Key за открытие; недостающие ключи — по 160 аннулита. Анимация стилизована, вероятности и A-гарант приближённые.' : bn.mode5 === 'jump'
+      ? (g.key === 'nte' ? (G.lang === 'ru' ? 'Приблизительная модель; бонус A — дополнительно каждые 10 бросков. Скидка стандартной доски: первые пять x10 по 8 кубиков.' : 'Approximate model; an extra A reward every 10 rolls. First five standard multis cost 8 dice.') : '')
+      : (G.lang === 'ru' ? `Софт-пайти с ${bn.soft}-й крутки, хард-пайти на ${bn.hard}-й. 4★/A гарантирован каждые 10 круток.` : `Soft pity from pull ${bn.soft}, hard pity at ${bn.hard}. 4★/A guaranteed every 10 pulls.`)}</div>`;
+  const x1 = $(`#page-${k} [data-act="pull"][data-v="1"]`);
+  if (x1) x1.style.display = bn.only10 ? 'none' : '';
+  if (g.key === 'nte') { const arcBtn=$('#page-nte [data-act="pull"][data-v="10"]');if(arcBtn && bn.id==='arc')arcBtn.textContent='Открыть Arc Research →'; const btn = $('#pullbuttons-nte'); if(btn) btn.style.display=bn.id==='arc'?'':'none'; const enter=$('#page-nte [data-act="fair-open"]'); if(enter) enter.parentElement.style.display=bn.id==='arc'?'none':''; }
+  if(g.key==='zzz'){const ten=$('#page-zzz [data-act="pull"][data-v="10"] small');if(ten)ten.textContent=(bn.id==='std'&&(S.zzzDiscounts??Math.min(5,Math.floor(S.hist.filter(x=>x.b==='std').length/10)))<5?'1 280 · скидка новичка':'1 600')+' '+curLabel(g);}
+  const sel = $('#sel-' + k);
+  if (sel) {
+    if (g.key === 'nte' && bn.id === 'std') {
+      sel.style.display = '';
+      const n50 = Math.min(50, S.sel50 || 0);
+      sel.innerHTML = `<div><b>${t('sel50')}</b><br><span style="opacity:.75">${t('selProg')}: ${n50}/50${S.selClaimed ? ' · ' + t('selClaimed') : ''}</span>
+        <div class="bar" style="margin-top:6px"><i style="width:${n50 * 2}%"></i></div></div>
+        ${(!S.selClaimed && (S.sel50 || 0) >= 50) ? `<button class="btn small" data-act="open" data-v="sel50">${t('claim')}</button>` : ''}`;
+    } else if(g.key==='zzz'&&bn.id==='std'){
+      const n=S.hist.filter(x=>x.b==='std').length;sel.style.display='';
+      sel.innerHTML=`<div><b>Выбор S-агента</b><br><span>Стандартный канал: ${Math.min(300,n)} / 300 ${S.zzzSelClaimed?'· получено':''}</span></div>${n>=300&&!S.zzzSelClaimed?'<button class="btn small" data-act="open" data-v="zzsel">Выбрать</button>':''}`;
+    } else sel.style.display = 'none';
+  }
+}
+
+/* ---------- History ---------- */
+function renderFilters(g) {
+  const k = g.key, S = getS(k);
+  const fb = $('#fb-' + k);
+  if (fb) {
+    const cur = fb.value || 'all';
+    fb.innerHTML = `<option value="all">${t('all')}</option>` + g.banners.map(b => `<option value="${b.id}">${esc(bnName(b))}</option>`).join('');
+    fb.value = [...fb.options].some(o => o.value === cur) ? cur : 'all';
+  }
+  const fc = $('#fc-' + k);
+  if (fc) {
+    const names = [...new Set(S.hist.map(r => r.n))];
+    const cur = fc.value || 'all';
+    fc.innerHTML = `<option value="all">${t('all')}</option>` + names.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('');
+    fc.value = [...fc.options].some(o => o.value === cur) ? cur : 'all';
+  }
+}
+function renderHist(g) {
+  const k = g.key, S = getS(k), root = $('#page-' + k), wrap = $('#hist-' + k);
+  if (!wrap) return;
+  renderFilters(g);
+  const fv = name => { const el = root.querySelector(`[data-f="${name}"]`); return el ? el.value : ''; };
+  let rows = S.hist.slice();
+  if(fv('q')){const q=fv('q').trim().toLocaleLowerCase();rows=rows.filter(r=>((r.n||'')+' '+(r.ru||'')).toLocaleLowerCase().includes(q));}
+  if (fv('b') !== 'all' && fv('b')) rows = rows.filter(r => r.b === fv('b'));
+  if (fv('r') !== 'all' && fv('r')) rows = rows.filter(r => r.r === fv('r'));
+  if (fv('d')) rows = rows.filter(r => dstr(r.ts) === fv('d'));
+  if (fv('c') !== 'all' && fv('c')) rows = rows.filter(r => r.n === fv('c'));
+  const s = fv('s');
+  if (s === 'desc') rows.sort((a, b) => b.ts - a.ts);
+  else if (s === 'asc') rows.sort((a, b) => a.ts - b.ts);
+  else rows.sort((a, b) => (b.p || 0) - (a.p || 0) || b.ts - a.ts);
+  if (!rows.length) { wrap.innerHTML = `<p>${t('noHist')}</p>`; return; }
+  const bmap = Object.fromEntries(g.banners.map(b => [b.id, bnName(b)]));
+  const shown = rows.slice(0, 500);
+  wrap.innerHTML = `<table>
+    <tr><th>#</th><th>${t('date')}</th><th>${t('banner')}</th><th>${t('char')}</th><th>${t('rar')}</th><th>${t('pityLbl')}</th><th>${t('res')}</th></tr>
+    ${shown.map(r => `<tr class="rowR-${r.r}">
+      <td>${r.i}</td><td>${tstr(r.ts)}</td><td>${esc(bmap[r.b] || r.b)}</td>
+      <td>${esc(nm(r))}${r.r==='top'&&isChar(r)?`<button type="button" class="btn small history-poster-btn" data-history-poster="${r.i}" data-game="${k}">✦ ${G.lang==='ru'?'Плакат':'Poster'}</button>`:''}<div style="font-size:10px;opacity:.5">${esc(r.n)}</div></td>
+      <td>${rarLabel(g, r.r)}</td><td>${r.r === 'top' && r.p ? r.p : '—'}</td>
+      <td>${r.f ? t('featY') : (r.r==='top'&&g.banners.find(b=>b.id===r.b)?.mode==='5050'?(G.lang==='ru'?'Не UP':'Non-featured'):'')}${r.bo ? ' +1' : ''}</td></tr>`).join('')}
+  </table>${rows.length > 500 ? '<p class="small-note">… 500/' + rows.length + '</p>' : ''}`;
+}
+
+/* ---------- Statistics ---------- */
+function renderStats(g) {
+  const k = g.key, S = getS(k), H = S.hist, host = $('#stats-' + k);
+  if (!host) return;
+  const tops = H.filter(r => r.r === 'top'), mids = H.filter(r => r.r === 'mid'), lows = H.filter(r => r.r === 'low');
+  const ps = tops.map(r => r.p).filter(p => p > 0);
+  const avg = ps.length ? (ps.reduce((a, b) => a + b, 0) / ps.length).toFixed(1) : '—';
+  const outcomes=tops.filter(x=>g.banners.find(b=>b.id===x.b)?.mode==='5050'),wins=outcomes.filter(x=>x.f).length,losses=outcomes.length-wins;
+  const best = ps.length ? Math.min(...ps) : '—';
+  const worst = ps.length ? Math.max(...ps) : '—';
+  const n = H.length || 1;
+  const chars = g.items.filter(i => i.r === 'top' && isChar(i));
+  const ownedIds = new Set(tops.filter(isChar).map(r => r.n));
+  const ownedCount = chars.filter(c => ownedIds.has(c.n)).length;
+  const colHTML = chars.map(c => {
+    const cnt = S.cons[c.n] || 0;
+    return `<div class="col ${cnt ? 'got' : ''}" style="--ec:${elColor(g, c.el)}"><b>${esc(nm(c))}</b><span>${cnt ? dupeLabel(g, cnt) : '—'}</span></div>`;
+  }).join('');
+  const aChars = g.items.filter(i => i.r === 'mid' && isChar(i));
+  const ownedA = new Set(H.filter(r => r.r === 'mid' && isChar(r)).map(r => r.n));
+  host.innerHTML = `
+    <div class="panel"><div class="stat-grid">
+      <div class="stat"><span>${t('totalPulls')}</span><b>${g.key === 'nte' && S.nteV2 ? S.nteV2.rolls : H.length}</b></div>
+      <div class="stat"><span>${(G.lang==='ru'?'Расходы / оценка':'Cost / estimate')}</span><b>${fmt(g.key === 'nte' && S.nteV2 ? S.nteV2.spent : H.length * 160)}</b></div>
+      <div class="stat"><span>${t('topCnt')}</span><b>${tops.length}</b></div>
+      <div class="stat"><span>${t('midCnt')}</span><b>${mids.length}</b></div>
+      <div class="stat"><span>${t('avg')}</span><b>${avg}</b></div>
+      <div class="stat"><span>${t('best')}</span><b>${best}</b></div>
+      <div class="stat"><span>${t('worst')}</span><b>${worst}</b></div><div class="stat"><span>${G.lang==='ru'?'UP / не UP':'Featured / non-featured'}</span><b>${wins} / ${losses}</b></div>
+    </div><p class="extra-note">${G.lang==='ru'?'UP / не UP — среди TOP-наград баннеров с выбором UP; гарантированные результаты включены.':'Featured / non-featured counts TOP drops on featured banners, including guaranteed results.'}</p></div>
+    <div class="panel"><h3>${t('rarity')}</h3>
+      <table><tr><th>${t('rar')}</th><th>${t('cnt')}</th><th>${t('pct')}</th></tr>
+      ${[['top', tops], ['mid', mids], ['low', lows]].map(([r, arr]) => `<tr class="rowR-${r}"><td>${rarLabel(g, r)}</td><td>${arr.length}</td><td>${(arr.length / n * 100).toFixed(2)}%</td></tr>`).join('')}
+      </table></div>
+    <details class="custom-note"><summary>${t('collection')} · ${ownedCount} / ${chars.length}</summary><div class="advanced-content"><div class="col-grid">${colHTML}</div></div></details>
+    <div class="panel"><h3>${t('pityLbl')} · ${rarLabel(g, 'top')} (${G.lang === 'ru' ? 'распределение' : 'distribution'})</h3>
+      <canvas id="hc-${k}" class="hist"></canvas></div>
+    <div class="panel"><button class="btn small danger" data-act="resetg">${t('reset')}</button></div>`;
+  drawHist(g);
+}
+function drawHist(g) {
+  const cv = $('#hc-' + g.key);
+  if (!cv) return;
+  const w = cv.clientWidth || 600, h = cv.clientHeight || 230;
+  cv.width = w; cv.height = h;
+  const x = cv.getContext('2d');
+  x.clearRect(0, 0, w, h);
+  const cnt = Array(91).fill(0);
+  getS(g.key).hist.forEach(r => { if (r.r === 'top' && r.p >= 1 && r.p <= 90) cnt[r.p]++; });
+  const max = Math.max(1, ...cnt), bw = w / 90, col = g.rc.top;
+  x.font = '11px Montserrat, sans-serif';
+  for (let i = 1; i <= 90; i++) {
+    const bh = (cnt[i] / max) * (h - 34);
+    x.fillStyle = cnt[i] ? col : 'rgba(127,127,127,.18)';
+    x.fillRect((i - 1) * bw + 1, h - 22 - bh, Math.max(1, bw - 2), bh);
+    if (i % 10 === 0) { x.fillStyle = '#9a9a9a'; x.fillText(String(i), (i - 1) * bw, h - 6); }
+  }
+  x.fillStyle = '#9a9a9a'; x.fillText('max: ' + max, 4, 13);
+  x.fillStyle = col; x.fillRect(w - 150, 6, 10, 10);
+  x.fillStyle = '#bbb'; x.fillText(rarLabel(g, 'top') + ' pity', w - 134, 15);
+}
+
+/* =====================================================================
+   11. MODALS
+   ===================================================================== */
+function inlineInfo(g, what) {
+  const k = g.key, S = getS(k), U = ui(k), bn = bannerOf(g, U.b), B = getB(S, bn.id);
+  const adv = document.querySelector('#page-' + k + ' details.advanced');
+  if (!adv) { openModal(g, what); return; }
+  adv.open = true;
+  let host = adv.querySelector('.inline-info');
+  const content = adv.querySelector('.advanced-content');
+  if (!host) { host = document.createElement('div'); host.className = 'inline-info'; content.insertBefore(host, content.firstChild); }
+  const note = `<p class="small-note">${t('srcNote')}</p>`;
+  let title = '', body = '';
+  if (what === 'pool') { title = G.lang==='ru'?'Пул наград':'Item pool'; body = fairPoolDescription(g, bn, S); }
+  else if (what === 'pity') { title = t('pity') + ' — ' + bnName(bn); body = `<p>${rarLabel(g, 'top')}: <b>${B.c5} / ${bn.hard}</b> · ${rarLabel(g, 'mid')}: <b>${B.c4} / 10</b></p><p>${esc(guaranteeText(g, bn, B))}</p><p><b>${t('rates')}:</b> ${esc(g.rateLine(bn))}</p><p><b>${t('rules')}:</b><br>${esc(g.rules())}</p><button class="btn small danger" data-act="resetpity">${t('resetPity')}</button>` + note; }
+  else if (what === 'sel50') { title = t('sel50'); body = `<p>${t('pickChar')}</p><div class="pick-list">${bn.std5.map(n => `<button data-act="selpick" data-v="${esc(n)}">${esc(n)}</button>`).join('')}</div>` + note; }
+  else { title = t('bset') + ' — ' + bnName(bn);
+    let extra = '';
+    if (bn.fate) { extra = `<p><b>${t('fate')}:</b> ${t('pickDesired')}</p><div class="pick-list">${byNames(g, bn.feat5(S)).map(i => `<button class="${S.fpDesired === i.n ? 'on' : ''}" data-act="fpick" data-v="${esc(i.n)}">${esc(nm(i))}</button>`).join('')}</div>`; }
+    if (g.key === 'nte') { extra += `<div class="video-box"><iframe src="https://www.youtube.com/embed/2CdLcd72_OU?rel=0" title="NTE gacha" loading="lazy" allowfullscreen></iframe></div><p class="small-note">${t('video')}</p>`; }
+    if (bn.id === 'chron') { const pool = g.items.filter(i => i.r === 'top' && bn.types.top.includes(i.t));
+      body = `<p>${t('pickHint')} (${S.picks.length}/3)</p><div class="pick-list">${pool.map(i => `<button class="${S.picks.includes(i.n) ? 'on' : ''}" data-act="pick" data-v="${esc(i.n)}">${esc(nm(i))} <small>(${rarLabel(g, 'top')}${i.t === 'weapon' ? ' · ' + i.wp : ''})</small></button>`).join('')}</div><p style="margin-top:14px"><b>${t('rules')}:</b><br>${esc(g.rules())}</p><button class="btn small danger" data-act="resetpity">${t('resetPity')}</button>` + note; }
+    else { body = `${extra}<p><b>${t('rates')}:</b> ${esc(g.rateLine(bn))}</p><p><b>${t('rules')}:</b><br>${esc(g.rules())}</p>` + note; } }
+  host.innerHTML = `<div class="inline-info-head"><b>${esc(title)}</b><button type="button" class="inline-x" data-act="inline-close" aria-label="Закрыть">✕</button></div><div class="inline-info-body">${body}</div>`;
+  host.hidden = false;
+  try { host.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) {}
+}
+function openModal(g, what) {
+  const k = g.key, S = getS(k), U = ui(k), bn = bannerOf(g, U.b), B = getB(S, bn.id);
+  const md = $('#md-' + k), mt = $('#mt-' + k), mb = $('#mb-' + k);
+  md.hidden = false;
+  const note = `<p class="small-note">${t('srcNote')}</p>`;
+  if(what==='pool'){mt.textContent=G.lang==='ru'?'Пул наград':'Item pool';mb.innerHTML=fairPoolDescription(g,bn,S);return;}
+  if (what === 'pity') {
+    mt.textContent = t('pity') + ' — ' + bnName(bn);
+    mb.innerHTML = `<p>${rarLabel(g, 'top')}: <b>${B.c5} / ${bn.hard}</b> · ${rarLabel(g, 'mid')}: <b>${B.c4} / 10</b></p>
+      <p>${esc(guaranteeText(g, bn, B))}</p>
+      <p><b>${t('rates')}:</b> ${esc(g.rateLine(bn))}</p>
+      <p><b>${t('rules')}:</b><br>${esc(g.rules())}</p>
+      <button class="btn small danger" data-act="resetpity">${t('resetPity')}</button>${note}`;
+  } else if(what==='zzsel'&&g.key==='zzz'){mt.textContent='Выбор S-агента';mb.innerHTML='<div class="pick-list">'+ZZ_STD_CH.map(n=>`<button data-act="zzpick" data-v="${esc(n)}">${esc(n)}</button>`).join('')+'</div>';
+  } else if (what === 'sel50') {
+    mt.textContent = t('sel50');
+    mb.innerHTML = `<p>${t('pickChar')}</p><div class="pick-list">${bn.std5.map(n => `<button data-act="selpick" data-v="${esc(n)}">${esc(n)}</button>`).join('')}</div>${note}`;
+  } else {
+    mt.textContent = t('bset') + ' — ' + bnName(bn);
+    let extra = '';
+    if (bn.fate) {
+      extra = `<p><b>${t('fate')}:</b> ${t('pickDesired')}</p>
+        <div class="pick-list">${byNames(g, bn.feat5(S)).map(i => `<button class="${S.fpDesired === i.n ? 'on' : ''}" data-act="fpick" data-v="${esc(i.n)}">${esc(nm(i))}</button>`).join('')}</div>`;
+    }
+    if (g.key === 'nte') {
+      extra += `<div class="video-box"><iframe src="https://www.youtube.com/embed/2CdLcd72_OU?rel=0" title="NTE gacha" loading="lazy" allowfullscreen></iframe></div>
+        <p class="small-note">${t('video')}</p>`;
+    }
+    if (bn.id === 'chron') {
+      const pool = g.items.filter(i => i.r === 'top' && bn.types.top.includes(i.t));
+      mb.innerHTML = `<p>${t('pickHint')} (${S.picks.length}/3)</p>
+        <div class="pick-list">${pool.map(i => `<button class="${S.picks.includes(i.n) ? 'on' : ''}" data-act="pick" data-v="${esc(i.n)}">${esc(nm(i))} <small>(${rarLabel(g, 'top')}${i.t === 'weapon' ? ' · ' + i.wp : ''})</small></button>`).join('')}</div>
+        <p style="margin-top:14px"><b>${t('rules')}:</b><br>${esc(g.rules())}</p>
+        <button class="btn small danger" data-act="resetpity">${t('resetPity')}</button>${note}`;
+    } else {
+      mb.innerHTML = `${extra}<p><b>${t('rules')}:</b><br>${esc(g.rules())}</p>
+        <button class="btn small danger" data-act="resetpity">${t('resetPity')}</button>${note}`;
+    }
+  }
+}
+
+/* =====================================================================
+   12. CUSTOM BANNER LAB
+   ===================================================================== */
+let CUSTOMS = (load('gacha_custom', { list: [] }).list) || [];
+let CUSTATES = load('gacha_custom_state', {});
+let CU = load('gacha_custom_ui', { b: null, quick: false });
+function saveCustoms() { store('gacha_custom', { list: CUSTOMS }); }
+function getCUState(id) {
+  const def = { bal: 100000, st: {}, hist: [], cons: {}, board: {} };
+  if (!CUSTATES[id] || typeof CUSTATES[id] !== 'object') CUSTATES[id] = def;
+  const s = CUSTATES[id];
+  // repair missing / broken fields of older saves (keeps all existing data)
+  if (typeof s.bal !== 'number' || !isFinite(s.bal)) s.bal = 100000;
+  if (!s.st || typeof s.st !== 'object') s.st = {};
+  if (!Array.isArray(s.hist)) s.hist = [];
+  if (!s.cons || typeof s.cons !== 'object') s.cons = {};
+  if (!s.board || typeof s.board !== 'object') s.board = {};
+  return s;
+}
+/* Fills in any missing/invalid fields of a saved custom banner without removing anything */
+function normalizeCustom(bn) {
+  if (!bn || typeof bn !== 'object') return bn;
+  const num = (v, d, min) => { const x = Number(v); return isFinite(x) && x >= (min || 0) ? x : d; };
+  if (!bn.id) bn.id = 'cu' + Date.now() + Math.floor(Math.random() * 1000);
+  if (!bn.name) bn.name = t('yourBanner');
+  if (!['genshin', 'zzz', 'nte'].includes(bn.tpl)) bn.tpl = 'genshin';
+  bn.c1 = bn.c1 || '#c8972b'; bn.c2 = bn.c2 || '#2b1d05';
+  bn.cost = num(bn.cost, 160, 1);
+  bn.base5 = num(bn.base5, .006, 0); bn.base4 = num(bn.base4, .051, 0);
+  if (bn.base5 > 1) bn.base5 /= 100; if (bn.base4 > 1) bn.base4 /= 100;
+  bn.hard = Math.max(1, Math.round(num(bn.hard, 90, 1)));
+  bn.soft = Math.min(bn.hard, Math.max(1, Math.round(num(bn.soft, 74, 1))));
+  bn.step = num(bn.step, .06, 0);
+  bn.mode = bn.mode === 'none' ? 'none' : '5050';
+  bn.rate = num(bn.rate, .5, 0); if (bn.rate > 1) bn.rate /= 100;
+  if (!Array.isArray(bn.items)) bn.items = [];
+  bn.items.forEach(it => {
+    if (!it.n) it.n = it.ru || '???';
+    if (!it.ru) it.ru = it.n;
+    if (!['top', 'mid', 'low'].includes(it.r)) it.r = 'top';
+    if (!TYPE_ALL_N.includes(it.t)) it.t = 'char';
+    if (!it.el) it.el = 'Material';
+    if (!it.wp) it.wp = it.t;
+  });
+  return bn;
+}
+const TYPE_ALL_N = ['char','weapon','agent','engine','arc','item','skin'];
+CUSTOMS.forEach(normalizeCustom);
+function saveCUState() { store('gacha_custom_state', CUSTATES); }
+function curCustom() { return CUSTOMS.find(b => b.id === CU.b) || CUSTOMS[0] || null; }
+const TPL = {
+  genshin: { rar:{ top:'5★', mid:'4★', low:'3★' }, rc:{ top:'#ffd46b', mid:'#b98cff', low:'#e8e8ee' }, elmap:ELG, dupe:{ p:'C' } },
+  zzz:     { rar:{ top:'S', mid:'A', low:'B' }, rc:{ top:'#ffe24a', mid:'#c07bff', low:'#c9d1dc' }, elmap:ELZ, dupe:{ p:'M' } },
+  nte:     { rar:{ top:'S', mid:'A', low:'B' }, rc:{ top:'#ffe600', mid:'#b26bff', low:'#9aa3ad' }, elmap:ELN, dupe:{ p:'A' } }
+};
+function customGame(bn) { return Object.assign({}, TPL[bn.tpl], { key:'custom', tpl: bn.tpl, items: bn.items, title: bn.name, cur:{ ru:'Валюта', en:'Currency' } }); }
+function customBannerRT(bn) {
+  const all = ['char','weapon','agent','engine','arc','item','skin'];
+  return {
+    id: bn.id, items: bn.items,
+    mode: bn.tpl === 'nte' ? (bn.mode === '5050' ? '5050' : 'always') : bn.mode,
+    rate: bn.rate, hard: bn.hard, soft: bn.soft, step: bn.step,
+    base5: bn.base5, base4: bn.base4, aInd: bn.tpl === 'nte',
+    feat5: () => bn.items.filter(i => i.feat && i.r === 'top').map(i => i.n),
+    feat4: bn.items.filter(i => i.feat && i.r === 'mid').map(i => i.n),
+    types: { top: all, mid: all, low: all }
+  };
+}
+function buildCustom() {
+  const root = $('#page-custom');
+  root.innerHTML = `
+  <div class="wrap">
+    <header class="ghead">
+      
+      <h1 class="gtitle">${G.lang==='ru'?'Мастерская баннеров':'Banner workshop'}</h1>
+      <div class="balbox"><span>${t('balance')}</span><b id="bal-custom"></b>
+        <button class="btn small" data-act="add">${t('addCur')}</button></div>
+    </header>
+    <nav class="gtabs" aria-label="${G.lang==='ru'?'Разделы конструктора':'Builder sections'}">
+      <button class="tb" data-custom-tab="banners">▦ ${G.lang==='ru'?'Мои баннеры':'My banners'}</button><button class="tb" data-custom-tab="shared">◇ ${G.lang==='ru'?'Общая мастерская':'Shared workshop'}</button><button class="tb" data-custom-tab="collection">${G.lang==='ru'?'Полученные награды':'Rewards'}</button><button class="tb" data-custom-tab="history">${G.lang==='ru'?'История круток':'Pull history'}</button>
+    </nav>
+    <section class="builder-section builder-top" data-custom-panel="pull">
+    <div class="play-context"><button type="button" data-return-banners>← ${G.lang==='ru'?'К моим баннерам':'Back to my banners'}</button><span>${G.lang==='ru'?'КРУТКИ ВЫБРАННОГО БАННЕРА':'SELECTED BANNER / PULLS'}</span></div>
+    <div class="btabs" id="bt-custom"></div>
+    <div class="bstage" id="bs-custom"></div>
+    <details class="custom-note"><summary>${G.lang==='ru'?'Подробнее о баннере':'Banner details'}</summary><div class="advanced-content"><div class="panel pity" id="pt-custom"></div></div></details>
+    <div class="pullbtns" id="custom-pull-buttons">
+      <button class="btn big" data-act="pull" data-v="1"><span>${t('pull1')}</span><small id="c-cost1"></small></button>
+      <button class="btn big gold" data-act="pull" data-v="10"><span>${t('pull10')}</span><small id="c-cost10"></small></button>
+    </div>
+    <div id="custom-board-open" hidden><button class="btn big gold" data-act="custom-board">🎲 ${G.lang==='ru'?'Открыть поле':'Open board'}</button></div>
+    <div class="pullopts">
+      <label><input type="checkbox" data-act="quick" ${CU.quick ? 'checked' : ''}> ${t('quick')}</label>
+    </div>
+    </section>
+    <section class="builder-section" data-custom-panel="banners" hidden><div id="local-workshop" class="workshop-inline">
+      <header class="unified-intro"><div><small>GACHA HUB / BANNER WORKSHOP</small><h2>${G.lang==='ru'?'Мои баннеры':'My banners'}</h2><p>${G.lang==='ru'?'Создавайте, редактируйте и запускайте свои баннеры.':'Create, edit and play your own banners.'}</p></div><span class="local-badge">${G.lang==='ru'?'НА ЭТОМ УСТРОЙСТВЕ':'ON THIS DEVICE'}</span></header>
+      <div class="ws-toolbar"><input id="ws-search" type="search" placeholder="${G.lang==='ru'?'Поиск баннера или персонажа':'Search banner or character'}" aria-label="${G.lang==='ru'?'Поиск':'Search'}"><select id="ws-filter" aria-label="${G.lang==='ru'?'Игра':'Game'}"><option value="all">${G.lang==='ru'?'Все игры':'All games'}</option><option value="genshin">Genshin Impact</option><option value="zzz">Zenless Zone Zero</option><option value="nte">Neverness to Everness</option></select><button type="button" class="ws-tool" data-ws="import">↓ ${G.lang==='ru'?'Импорт JSON':'Import JSON'}</button><button type="button" class="ws-tool primary" data-ws="create">＋ ${G.lang==='ru'?'Создать баннер':'Create banner'}</button></div>
+      <div class="ws-intro"><h3>${G.lang==='ru'?'Ваша коллекция баннеров':'Your banner collection'}</h3><small id="ws-count"></small></div><div id="ws-grid" class="ws-grid"></div><details class="ws-footnote"><summary>${G.lang==='ru'?'Что входит в экспорт':'What is included in export'}</summary><p>${G.lang==='ru'?'В экспорт входят баннер, поле и встроенные изображения; внешние изображения остаются ссылками. История и баланс в экспорт баннера не входят — для сохранения прогресса используйте «Экспорт всех» в настройках. Звуковые файлы хранятся отдельно.':'Banner export includes the board and embedded images; external images remain links. History and balance are excluded — use Export all in settings to back up progress. Audio files are stored separately.'}</p></details>
+    </div></section>
+    <section class="builder-section" data-custom-panel="shared" hidden><div class="shared-panel"><div class="shared-icon" aria-hidden="true">◇</div><h2>${G.lang==='ru'?'Общая мастерская':'Shared workshop'}</h2><p>${G.lang==='ru'?'Здесь будет закрытый каталог для вас и приглашённых друзей. Публикация и обмен станут доступны после подключения сервера и системы приглашений.':'A private catalog for you and invited friends will appear here. Publishing and sharing require a server and an invitation system.'}</p><span class="status">${G.lang==='ru'?'ОНЛАЙН НЕ ПОДКЛЮЧЁН':'ONLINE NOT CONNECTED'}</span></div></section>
+    <section class="builder-section" data-custom-panel="collection" hidden><div id="collection-custom"></div></section>
+    <section class="builder-section" data-custom-panel="history" hidden><div class="panel" id="cuhist"></div></section>
+  </div>
+  <div class="ov custom" id="ov-custom">
+    <canvas id="cv-custom"></canvas>
+    <div class="ov-stage" id="st-custom"></div>
+    <div class="ov-grid" id="gr-custom"></div>
+    <button class="btn ov-ok" id="ok-custom" hidden data-act="ovclose">${t('close')}</button>
+    <button class="ov-skip" data-act="skip">SKIP »</button>
+  </div>
+  <div class="modal" id="md-custom" hidden>
+    <div class="mbox wide"><button class="mx" data-act="mclose">×</button>
+      <h2 id="mt-custom"></h2><div id="mb-custom"></div></div>
+  </div>`;
+  if (!root.dataset.bound) {
+    root.dataset.bound = '1';
+    root.addEventListener('click', onCustomClick);
+    root.addEventListener('change', onCustomChange);
+  }
+  const ws=root.querySelector('#local-workshop');
+  ws.addEventListener('click',e=>workshopClick(e));ws.addEventListener('input',e=>{if(e.target.id==='ws-search'&&typeof workshopRender==='function')workshopRender()});ws.addEventListener('change',e=>{if(e.target.id==='ws-filter'&&typeof workshopRender==='function')workshopRender()});
+  refreshCustom();
+  customSetTab(CU.tab||'banners');
+}
+function refreshCustom() {
+  const bn = curCustom();
+  if (bn) CU.b = bn.id;
+  renderBal({ key:'custom' });
+  renderCustomPanel();
+  if(CU.tab==='banners')renderCustomList();
+  if(CU.tab==='history')renderCustomHist();
+  if(CU.tab==='collection')renderCustomCollection();
+}
+function customSetTab(tab){
+  if(!['pull','banners','shared','collection','history'].includes(tab))tab='banners';
+  const before=CU.tab;CU.tab=tab;store('gacha_custom_ui',CU);$('#page-custom').dataset.activeTab=tab;
+  $$('#page-custom [data-custom-panel]').forEach(el=>el.hidden=el.dataset.customPanel!==tab);
+  $$('#page-custom [data-custom-tab]').forEach(el=>el.classList.toggle('on',el.dataset.customTab===tab));
+  if(tab==='banners')renderCustomList();if(tab==='history')renderCustomHist();if(tab==='collection')renderCustomCollection();
+  if(before!==tab)hubAnimatePanel(document.querySelector(`#page-custom [data-custom-panel="${tab}"]`));
+}
+function renderCustomPanel() {
+  const bn = curCustom();
+  const bt = $('#bt-custom'), bs = $('#bs-custom'), pt = $('#pt-custom');
+  if (!bt) return;
+  $('#custom-pull-buttons').hidden=!bn||!!(bn.tpl==='nte'&&bn.board72);
+  $('#page-custom .builder-top > .custom-note').hidden=!bn;
+  $('#page-custom .builder-top > .pullopts').hidden=!bn||!!(bn.tpl==='nte'&&bn.board72);
+  $('#custom-board-open').hidden=!(bn&&bn.tpl==='nte'&&bn.board72);
+  bt.innerHTML = CUSTOMS.map(b => `<button class="bt ${bn && b.id === bn.id ? 'on' : ''}" style="--g:linear-gradient(120deg,${b.c1},${b.c2})" data-act="b" data-v="${b.id}"><span>${esc(b.name)}</span></button>`).join('');
+  if (!bn) {
+    bs.style.setProperty('--g', 'linear-gradient(120deg,#2a0a3a,#120018)');
+    bs.classList.remove('has-art');
+    bs.innerHTML = `<div class="example-chip">BANNER LAB</div><div class="bs-title">${t('noCustom')}</div><div class="builder-empty"><button class="btn" data-act="create">${t('create')}</button></div>`;
+    pt.innerHTML = '';
+    $('#c-cost1').textContent = ''; $('#c-cost10').textContent = '';
+    return;
+  }
+  const S = getCUState(bn.id), B = getB(S, bn.id), cg = customGame(bn);
+  const grad = `linear-gradient(120deg,${bn.c1},${bn.c2})`;
+  bs.style.setProperty('--g', grad);
+  const featTop = bn.items.filter(i => i.feat && i.r === 'top');
+  const art = featTop[0] || bn.items.find(i => i.r === 'top');
+  bs.classList.toggle('has-art', !!(art && art.img));
+  bs.innerHTML = `<div class="bs-title">${esc(bn.name)}</div>
+    <div class="bs-sub">${t('feat')}: ${featTop.length ? featTop.map(i => esc(i.n)).join(', ') : t('noFeat')}</div>
+    <div class="bs-rates">${t('rates')}: ${rarLabel(cg, 'top')} ${(bn.base5 * 100).toFixed(2)}% · ${rarLabel(cg, 'mid')} ${(bn.base4 * 100).toFixed(2)}%</div>
+    ${art && art.img ? `<img class="bs-art" src="${esc(art.img)}" alt="" onerror="this.style.display='none'">` : ''}`;
+  const guar = bn.mode === '5050' ? (B.g5 ? t('guar') : t('noguar').replace('{p}', Math.round(bn.rate * 100) + '%')) : t('noFeat');
+  pt.innerHTML = `
+    <div class="row"><span>${rarLabel(cg, 'top')} ${t('pityLbl')}</span><div class="bar"><i style="width:${Math.min(100, B.c5 / bn.hard * 100)}%"></i></div><span>${B.c5} / ${bn.hard}</span></div>
+    <div class="row"><span>${rarLabel(cg, 'mid')} ${t('pityLbl')}</span><div class="bar"><i style="width:${Math.min(100, B.c4 / 10 * 100)}%"></i></div><span>${B.c4} / 10</span></div>
+    <div class="detail-rates">${t('rates')}: ${rarLabel(cg,'top')} ${(bn.base5*100).toFixed(2)}% · ${rarLabel(cg,'mid')} ${(bn.base4*100).toFixed(2)}%</div><div class="guar">${esc(guar)}</div>${bn.tpl==='nte'?`<div class="foot">${bn.board72?(G.lang==='ru'?'Пользовательская карта: награды задаются для каждой клетки; проценты к клеткам не применяются.':'Custom board: rewards are assigned per cell; banner odds do not apply.'):(G.lang==='ru'?'Упрощённый шаблон NTE. Полная редактируемая карта включается в настройках баннера.':'Simplified NTE template. Enable the editable board in banner settings.')}</div>`:''}`;
+  $('#c-cost1').textContent = fmt(bn.cost) + ' ' + t('cur');
+  $('#c-cost10').textContent = fmt(bn.cost * 10) + ' ' + t('cur');
+}
+function renderCustomList() { if(typeof workshopRender==='function')workshopRender(); }
+function renderCustomHist() {
+  const host = $('#cuhist'), bn = curCustom();
+  if (!host) return;
+  if (!bn) { host.innerHTML = ''; return; }
+  const S = getCUState(bn.id), cg = customGame(bn);
+  const rows = S.hist.slice(-500).reverse();
+  host.innerHTML = `<h3>${t('tabHist')}</h3><button class="btn small" data-act="custom-csv">CSV</button>${S.hist.length>500?'<p class="small-note">500 / '+S.hist.length+'</p>':''}` + (rows.length
+    ? `<div class="tbl-wrap"><table><tr><th>#</th><th>${t('date')}</th><th>${t('char')}</th><th>${t('rar')}</th><th>${t('res')}</th></tr>
+      ${rows.map(r => `<tr class="rowR-${r.r}"><td>${r.i}</td><td>${tstr(r.ts)}</td><td>${esc(nm(r))}${r.r==='top'&&isChar(r)?`<button type="button" class="btn small history-poster-btn" data-history-poster="${r.i}" data-game="custom">✦ ${G.lang==='ru'?'Плакат':'Poster'}</button>`:''}</td><td>${rarLabel(cg, r.r)}</td><td>${r.f ? t('featY') : ''}</td></tr>`).join('')}</table></div>`
+    : `<p class="small-note">${t('noHist')}</p>`);
+}
+let cuBusy = false;
+async function doPullCustom(bn, n) {
+  if (cuBusy) return;
+  normalizeCustom(bn);
+  if (!bn.items.length) { toast(G.lang === 'ru' ? 'В баннере нет предметов — добавьте их в редакторе' : 'The banner has no items — add some in the editor'); return; }
+  const S = getCUState(bn.id), cg = customGame(bn), rt = customBannerRT(bn);
+  const cost = bn.cost * n;
+  if (S.bal < cost) { toast(t('notEnough')); return; }
+  // Tag the overlay with the animation template so template-specific visuals (canvas star, TV, board) work
+  const ov = $('#ov-custom');
+  if (ov) { ov.classList.remove('tpl-genshin', 'tpl-zzz', 'tpl-nte'); ov.classList.add('tpl-' + bn.tpl); }
+  cuBusy = true;
+  const snap = JSON.stringify(S); // for rollback if something fails
+  S.bal -= cost;
+  $('#ov-custom')._lastPull={cost,n};
+  try {
+    if (bn.tpl === 'nte') {
+      const results = await doPullNTE(cg, n, rt, S);
+      saveCUState(); refreshCustom();
+      if (results.some(r => r.bo)) toast(t('bonus'));
+      return;
+    }
+    const res = [];
+    for (let i = 0; i < n; i++) res.push(rollOne(cg, rt, S));
+    saveCUState(); refreshCustom();
+    await playOverlay(cg, res, CU.quick);
+    if (res.some(r => r.bo)) toast(t('bonus'));
+  } catch (err) {
+    console.error('Custom pull failed:', err);
+    CUSTATES[bn.id] = JSON.parse(snap); // refund + restore pity
+    saveCUState(); refreshCustom();
+    closeOverlay('custom');
+    toast((G.lang === 'ru' ? 'Ошибка крутки, валюта возвращена: ' : 'Pull error, currency refunded: ') + (err && err.message ? err.message : err));
+  } finally {
+    cuBusy = false;
+  }
+}
+/* ---- Editor ---- */
+const EL_ALL = ['Anemo','Pyro','Hydro','Electro','Cryo','Geo','Dendro','Weapon','Physical','Fire','Ice','Electric','Ether','Cosmos','Anima','Incantation','Chaos','Psyche','Lakshana','Solid','Liquid','Gas','Plasma','Condensate','Material'];
+const TYPE_ALL = ['char','weapon','agent','engine','arc','item','skin'];
+let editId = null;
+function itemRowHTML(it, idx) {
+  return `<div class="citem" data-idx="${idx}">
+    <div class="row1">
+      <input type="text" class="ci-name" placeholder="${t('cname')}" value="${esc(it.n || '')}">
+      <select class="ci-rar">
+        <option value="top" ${it.r === 'top' ? 'selected' : ''}>TOP</option>
+        <option value="mid" ${it.r === 'mid' ? 'selected' : ''}>MID</option>
+        <option value="low" ${it.r === 'low' ? 'selected' : ''}>LOW</option>
+      </select>
+      <select class="ci-type">${TYPE_ALL.map(x => `<option value="${x}" ${it.t === x ? 'selected' : ''}>${x}</option>`).join('')}</select>
+      <select class="ci-el">${EL_ALL.map(x => `<option value="${x}" ${it.el === x ? 'selected' : ''}>${x}</option>`).join('')}</select>
+      <label><input type="checkbox" class="ci-feat" ${it.feat ? 'checked' : ''}> ${t('featChk')}</label>
+      <button class="btn small danger del" data-act="delitem">${t('del')}</button>
+    </div>
+    <div class="row2">
+      <input type="text" class="ci-img" placeholder="${t('imgUrl')}" value="${esc(it.img || '')}">
+      <input type="file" class="ci-file" accept="image/*" data-act="upload">
+      <input type="text" class="ci-cap" placeholder="${t('caption')}" value="${esc(it.cap || '')}">
+      ${it.img ? `<img class="thumb" src="${esc(it.img)}" alt="">` : ''}
+    </div>
+  </div>`;
+}
+function openEditor(bn) {
+  editId = bn ? bn.id : null;
+  const d = bn || { name:'', tpl:'genshin', c1:'#c8972b', c2:'#2b1d05', cost:160, base5:.006, base4:.051, hard:90, soft:74, step:.06, mode:'5050', rate:.5,
+    items:[ { n:'', ru:'', r:'top', t:'char', el:'Pyro', wp:'', img:'', cap:'', feat:true }, { n:'', ru:'', r:'mid', t:'char', el:'Hydro', wp:'', img:'', cap:'', feat:false }, { n:'', ru:'', r:'low', t:'weapon', el:'Weapon', wp:'', img:'', cap:'', feat:false } ] };
+  $('#mt-custom').textContent = bn ? t('edit') + ' — ' + bn.name : t('create');
+  $('#mb-custom').innerHTML = `
+    <nav class="ce-nav" aria-label="${G.lang==='ru'?'Создание баннера':'Banner editor'}"><button type="button" data-editor-tab="main">1 · ${G.lang==='ru'?'Основа':'Basics'}</button><button type="button" data-editor-tab="items">2 · ${G.lang==='ru'?'Награды':'Rewards'}</button><button type="button" data-editor-tab="board">3 · ${G.lang==='ru'?'Поле NTE':'NTE board'}</button><button type="button" data-editor-tab="preview">${G.lang==='ru'?'Предпросмотр':'Preview'}</button></nav><section data-editor-step="main"><div class="cedit-grid">
+      <label>${t('cname')}<input type="text" id="ce-name" value="${esc(d.name)}"></label>
+      <label>${t('tpl')}<select id="ce-tpl">
+        <option value="genshin" ${d.tpl === 'genshin' ? 'selected' : ''}>${t('tplGi')}</option>
+        <option value="zzz" ${d.tpl === 'zzz' ? 'selected' : ''}>${t('tplZz')}</option>
+        <option value="nte" ${d.tpl === 'nte' ? 'selected' : ''}>${t('tplNte')}</option></select></label>
+      <label>${t('grad')} 1<input type="color" id="ce-c1" value="${esc(d.c1)}"></label>
+      <label>${t('grad')} 2<input type="color" id="ce-c2" value="${esc(d.c2)}"></label>
+      <label>${t('cost')}<input type="number" id="ce-cost" value="${d.cost}" min="1"></label>
+      <label>${t('baseTop')}<input type="number" id="ce-b5" step="0.01" value="${(d.base5 * 100).toFixed(2)}"></label>
+      <label>${t('baseMid')}<input type="number" id="ce-b4" step="0.01" value="${(d.base4 * 100).toFixed(2)}"></label>
+      <label>${t('hardP')}<input type="number" id="ce-hard" value="${d.hard}" min="10"></label>
+      <label>${t('softP')}<input type="number" id="ce-soft" value="${d.soft}" min="1"></label>
+      <label>${t('mode5050')}<select id="ce-mode">
+        <option value="5050" ${d.mode === '5050' ? 'selected' : ''}>50/50</option>
+        <option value="none" ${d.mode === 'none' ? 'selected' : ''}>${t('noFeat')}</option></select></label>
+      <label>${t('feat')} %<input type="number" id="ce-rate" step="1" value="${Math.round(d.rate * 100)}"></label>
+    </div></section>
+    <section data-editor-step="items" hidden><h3>${t('items')}</h3>
+    <div id="ce-items">${d.items.map((it, i) => itemRowHTML(it, i)).join('')}</div>
+    <button class="btn small" data-act="additem">${t('addItem')}</button></section><section id="ce-step-board" data-editor-step="board" hidden></section><section data-editor-step="preview" hidden><div id="ce-preview"></div></section>
+    <div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn" data-act="savece">${t('save')}</button>
+      <button class="btn ghost" data-act="mclose">${t('cancel')}</button>
+    </div>`;
+  boardEditorInit(bn);editorTabs();editorStep('main');
+  $('#md-custom').hidden = false;
+}
+function collectEditor() {
+  const items = $$('#ce-items .citem').map(row => {
+    const name = $('.ci-name', row).value.trim();
+    return {
+      n: name || '???', ru: name || '???',
+      r: $('.ci-rar', row).value, t: $('.ci-type', row).value, el: $('.ci-el', row).value,
+      wp: $('.ci-type', row).value, img: $('.ci-img', row).value.trim(),
+      cap: $('.ci-cap', row).value.trim(), feat: $('.ci-feat', row).checked
+    };
+  });
+  return {
+    name: $('#ce-name').value.trim() || t('yourBanner'),
+    tpl: $('#ce-tpl').value, c1: $('#ce-c1').value, c2: $('#ce-c2').value,
+    cost: Math.max(1, Number($('#ce-cost').value) || 160),
+    base5: Number($('#ce-b5').value) / 100, base4: Number($('#ce-b4').value) / 100,
+    hard: Math.max(10, Number($('#ce-hard').value) || 90), soft: Math.max(1, Number($('#ce-soft').value) || 74),
+    step: .06, mode: $('#ce-mode').value, rate: Number($('#ce-rate').value) / 100,
+    items, board72: boardCollect()
+  };
+}
+function saveEditor() {
+  if(!validateEditor())return;
+  const data = collectEditor();
+  if (!data.items.some(i => i.r === 'top')) { toast(t('err')); return; }
+  if (editId) {
+    const i = CUSTOMS.findIndex(b => b.id === editId);
+    if (i >= 0) CUSTOMS[i] = normalizeCustom(Object.assign({}, CUSTOMS[i], data));
+    CU.b = editId;
+  } else {
+    let id; do { id='cu'+Date.now().toString(36)+Math.floor(Math.random()*1000000).toString(36); } while(CUSTOMS.some(b=>b.id===id));
+    CUSTOMS.push(normalizeCustom(Object.assign({ id }, data)));
+    CU.b=id;
+  }
+  store('gacha_custom_ui', CU);
+  saveCustoms();
+  $('#md-custom').hidden = true;
+  refreshCustom(); customSetTab('pull');
+  toast(t('saved'));
+}
+function onCustomClick(e) {
+  const root = e.currentTarget;
+  const back=e.target.closest('[data-return-banners]');if(back&&root.contains(back)){customSetTab('banners');return;}
+  const tab=e.target.closest('[data-custom-tab]');if(tab&&root.contains(tab)){customSetTab(tab.dataset.customTab);return;}
+  const editorTab=e.target.closest('[data-editor-tab]');if(editorTab){editorStep(editorTab.dataset.editorTab);return;}
+  if(boardEditClick(e))return;
+  const el = e.target.closest('[data-act]');
+  if (!el || !root.contains(el)) return;
+  const act = el.dataset.act, v = el.dataset.v;
+  const bn = curCustom();
+  const ov = $('#ov-custom'), md = $('#md-custom');
+  switch (act) {
+    case 'b': CU.b = v; store('gacha_custom_ui', CU); refreshCustom(); break;
+    case 'play': CU.b = v; store('gacha_custom_ui', CU); refreshCustom(); customSetTab('pull'); break;
+    case 'pull': if (bn) doPullCustom(bn, Number(v)); break;
+    case 'add': if (bn) { getCUState(bn.id).bal += 10000; saveCUState(); renderBal({ key:'custom' }); } break;
+    case 'custom-board': if(bn?.board72)cbOpen(bn); break;
+    case 'workshop': workshopOpen();break;
+    case 'export-banner': {const b=CUSTOMS.find(x=>x.id===v);if(b)downloadCustom(b);break;}
+    case 'import-banner': importFile(importCustom);break;
+    case 'custom-csv': if(bn)exportHistoryCSV('custom',getCUState(bn.id));break;
+    case 'create': openEditor(null); break;
+    case 'edit': { const b = CUSTOMS.find(x => x.id === v); if(b&&getCUState(b.id).cbPending){toast(G.lang==='ru'?'Сначала завершите серию на поле':'Finish the board sequence first');break;}if (b) openEditor(b); break; }
+    case 'del': {
+      if(getCUState(v).cbPending){toast(G.lang==='ru'?'Сначала завершите серию на поле':'Finish the board sequence first');break;}
+      if (!confirm(t('confirmReset'))) break;
+      CUSTOMS = CUSTOMS.filter(x => x.id !== v);
+      delete CUSTATES[v];
+      saveCustoms(); saveCUState();
+      CU.b = null; store('gacha_custom_ui', CU);
+      refreshCustom();
+      break;
+    }
+    case 'mclose': md.hidden = true; break;
+    case 'ovclose': closeOverlay('custom'); break;
+    case 'skip': ov.dataset.skip = '1'; break;
+    case 'additem': {
+      const host = $('#ce-items');
+      const idx = host.children.length;
+      host.insertAdjacentHTML('beforeend', itemRowHTML({ n:'', r:'mid', t:'char', el:'Anemo', img:'', cap:'', feat:false }, idx));
+      break;
+    }
+    case 'delitem': el.closest('.citem').remove(); break;
+    case 'savece': saveEditor(); break;
+  }
+}
+function onCustomChange(e) {
+  if(e.target.id==='ce-tpl'){boardEditorToggle();editorTabs();if(e.target.value==='nte'&&!editId)$('#cbe-enabled').checked=true;}
+  if (e.target.matches('[data-act="quick"]')) { CU.quick = e.target.checked; store('gacha_custom_ui', CU); return; }
+  if (e.target.matches('[data-act="upload"]')) {
+    const f = e.target.files[0]; if (!f) return;
+    const row = e.target.closest('.citem');
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const cv = document.createElement('canvas');
+        const scale = Math.min(1, 480 / Math.max(img.width, img.height));
+        cv.width = Math.round(img.width * scale); cv.height = Math.round(img.height * scale);
+        cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+        const url = cv.toDataURL('image/jpeg', .82);
+        $('.ci-img', row).value = url;
+        let th = $('.thumb', row);
+        if (!th) { th = document.createElement('img'); th.className = 'thumb'; row.querySelector('.row2').appendChild(th); }
+        th.src = url;
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(f);
+  }
+}
+
+/* =====================================================================
+   13. EVENTS (delegated per game page)
+   ===================================================================== */
+function onClick(e) {
+  const root = e.currentTarget, g = GAMES[root.dataset.key];
+  if (!g) return;
+  const el = e.target.closest('[data-act]');
+  if (!el || !root.contains(el)) return;
+  const act = el.dataset.act, v = el.dataset.v, k = g.key;
+  const S = getS(k), U = ui(k);
+  const ov = $('#ov-' + k), md = $('#md-' + k);
+  switch (act) {
+    case 'tab': setTab(g, v); break;
+    case 'planner': openAdvancedPlanner(k); break;
+    case 'library': bannerLibraryOpen(k); break;
+    case 'b': if(k==='nte'&&(NT._nteBusy||nteInit(S).fair72Pending)){toast(G.lang==='ru'?'Сначала завершите серию на поле':'Finish the board sequence first');break;} U.b = v; saveG(); refreshGame(g); break;
+    case 'pull': doPull(g, Number(v)); break;
+    case 'fair-open': fairShow(g, bannerOf(g,U.b), S); break;
+    case 'add': S.bal += 10000; saveS(k); renderBal(g); break;
+    case 'open': inlineInfo(g, v); break;
+    case 'inline-close': document.querySelectorAll('.inline-info').forEach(function(x){x.hidden=true}); break;
+    case 'mclose': md.hidden = true; break;
+    case 'ovclose': closeOverlay(k); break;
+    case 'skip': ov.dataset.skip = '1'; break;
+    case 'resetpity': {
+      const bn = bannerOf(g, U.b);
+      S.st[bn.id] = { c5:0, c4:0, g5:false };
+      saveS(k); md.hidden = true; refreshGame(g); toast(t('saved'));
+      break;
+    }
+    case 'pick': {
+      const i = S.picks.indexOf(v);
+      if (i >= 0) S.picks.splice(i, 1);
+      else if (S.picks.length < 3) S.picks.push(v);
+      saveS(k); openModal(g, 'bset'); refreshGame(g);
+      break;
+    }
+    case 'fpick': S.fpDesired = v; S.fp = 0; saveS(k); md.hidden = true; refreshGame(g); toast(t('saved')); break;
+    case 'zzpick': {if(k!=='zzz'||S.zzzSelClaimed||S.hist.filter(x=>x.b==='std').length<300||!ZZ_STD_CH.includes(v))break;S.cons[v]=(S.cons[v]||0)+1;S.zzzSelClaimed=true;saveS(k);md.hidden=true;refreshGame(g);toast(t('saved'));break;}
+    case 'selpick': {
+      if (k === 'nte' && (S.selClaimed || (S.sel50 || 0) < 50 || !NT.banners.find(b => b.id === 'std').std5.includes(v))) break;
+      S.cons[v] = (S.cons[v] || 0) + 1; S.selClaimed = true;
+      saveS(k); md.hidden = true; refreshGame(g); toast(t('saved'));
+      break;
+    }
+    case 'exp': download(`gacha_${k}_history.json`, { game: k, exportedAt: new Date().toISOString(), state: eventRoot(k) }); break;
+    case 'csv': exportHistoryCSV(k,S);break;
+    case 'imp': importFile(obj => importGameState(k,obj)); break;
+    case 'resetg': {
+      if (!confirm(t('confirmReset'))) break;
+      STATES[k] = newState(); saveS(k); refreshGame(g);
+      break;
+    }
+  }
+}
+function onChange(e) {
+  const root = e.currentTarget, g = GAMES[root.dataset.key];
+  if (!g) return;
+  if (e.target.matches('[data-act="quick"]')) { ui(g.key).quick = e.target.checked; saveG(); return; }
+  if (e.target.matches('[data-f]')) renderHist(g);
+}
+function saveG() { store('gacha_global', G); }
+
+/* =====================================================================
+   14. HUB
+   ===================================================================== */
+function renderHub() {
+  const gi = getS('genshin'), zz = getS('zzz'), nt = getS('nte');
+  const all = [...gi.hist, ...zz.hist, ...nt.hist];
+  const cuPulls = CUSTOMS.reduce((a, b) => a + (getCUState(b.id).hist.length || 0), 0);
+  const top = all.filter(r => r.r === 'top').length, mid = all.filter(r => r.r === 'mid').length;
+  const host = $('#hub-stats');
+  if (!host) return;
+    host.innerHTML = `
+    <div class="st-metrics">
+      <div class="st-metric"><span>${t('totalPulls')}</span><b>${fmt(all.length + cuPulls)}</b></div>
+      <div class="st-metric"><span>${t('topCnt')}</span><b>${fmt(top)}<i>${all.length?((top/all.length)*100).toFixed(1):'0'}%</i></b></div>
+      <div class="st-metric"><span>${t('midCnt')}</span><b>${fmt(mid)}</b></div>
+      <div class="st-metric"><span>${G.lang==='ru'?'Оценка затрат':'Cost estimate'}</span><b>${fmt((all.length + cuPulls) * 160)}</b></div>
+    </div>
+    <div class="st-chips">
+      <span class="st-chip">Genshin · ${fmt(gi.hist.length)}</span>
+      <span class="st-chip">ZZZ · ${fmt(zz.hist.length)}</span>
+      <span class="st-chip">NTE · ${fmt(nt.hist.length)}</span>
+      <span class="st-chip">${t('customT')} · ${CUSTOMS.length}</span>
+      <span class="st-chip">${G.lang==='ru'?'Мастерская':'Workshop'} · ${(()=>{try{const w=JSON.parse(localStorage.getItem('unified_workshop')||'null');if(!w)return 0;return Array.isArray(w)?w.length:(w.projects?w.projects.length:(w.banners?w.banners.length:0));}catch(e){return 0}})()}</span>
+      <button type="button" class="st-csv" data-st="csv">${G.lang==='ru'?'Экспорт CSV':'Export CSV'}</button>
+    </div>`;
+  $('#sel-theme').value = G.theme; appLook();applyMotionSetting();localizeMotionSettings();$('#max-impact').checked=!!G.maxImpact;backupStamp();
+  $('#sel-lang').value = G.lang;
+  $('#chk-sound').checked = !!G.sound; $('#sound-volume').value=Math.round((G.volume??.45)*100);
+}
+function applyLang() {
+  document.documentElement.lang = G.lang;
+  $('#home-intro').textContent=G.lang==='ru'?'Выберите игру, чтобы начать':'Choose a game to get started';
+  $('#sel-look').options[0].textContent=G.lang==='ru'?'Спокойный':'Calm';$('#sel-look').options[1].textContent=G.lang==='ru'?'Мягкий':'Soft';$('#sel-look').options[2].textContent=G.lang==='ru'?'Аркада':'Arcade';
+  $('#look-label').textContent=G.lang==='ru'?'Дизайн':'Design';$('#hub-tools-label').textContent=G.lang==='ru'?'Дополнительно':'Extras';$('#open-planner').textContent=G.lang==='ru'?'Планировщик':'Planner';$('#open-achievements').textContent=G.lang==='ru'?'Достижения':'Achievements';
+  $$('[data-i]').forEach(el => el.textContent = t(el.dataset.i));
+  Object.values(GAMES).forEach(buildGame);
+  buildCustom();
+  renderHub();
+}
+function applyTheme() { document.documentElement.dataset.theme = G.theme; appLook(); applyMotionSetting(); }
+
+$('#sel-look').addEventListener('change',e=>{G.look=e.target.value;appLook();saveG()});
+$('#sel-motion').addEventListener('change',e=>{G.motion=e.target.value;applyMotionSetting();saveG()});
+$('#max-impact').addEventListener('change',e=>{G.maxImpact=e.target.checked;saveG();});
+$('#fx-audio-preview').addEventListener('click',()=>{if(!G.sound){toast(G.lang==='ru'?'Сначала включите звук':'Turn on sound first');return;}if(audioCache.has('top')){sfx._force=1;sfx('top');}else liveTopChime($('#fx-audio-game').value)});
+
+$('#open-planner').addEventListener('click',()=>toolsOpen('planner'));
+$('#open-achievements').addEventListener('click',()=>toolsOpen('achievements'));
+$('#sel-theme').addEventListener('change', e => { G.theme = e.target.value; applyTheme(); saveG(); });
+$('#sel-lang').addEventListener('change', e => { G.lang = e.target.value; saveG(); applyLang(); });
+$('#chk-sound').addEventListener('change', e => { G.sound = e.target.checked; saveG(); });
+$('#sound-volume').addEventListener('input',e=>{G.volume=Number(e.target.value)/100;saveG()});
+$('#sound-test').addEventListener('click',()=>{if(!G.sound){toast('Сначала включите звук');return;}sfx._force=1;sfx('top')});
+$('#b-expall').addEventListener('click', () => {G.lastBackup=Date.now();saveG();backupStamp();download('gacha_all_saves.json', {
+  exportedAt: new Date().toISOString(), global: G, genshin: eventRoot('genshin'), zzz: eventRoot('zzz'), nte: eventRoot('nte'),
+  custom: CUSTOMS, customState: CUSTATES
+});});
+$('#b-impall').addEventListener('click',()=>importFile(importWholeBackup));
+$('#b-resetall').addEventListener('click', async () => {
+  if (G.confirmReset!==false && !confirm(t('confirmReset'))) return;
+  Object.keys(localStorage).filter(k => k.indexOf('gacha_') === 0).forEach(k => localStorage.removeItem(k));
+  try{await clearCustomAudio()}catch(e){}
+  location.reload();
+});
+
+/* =====================================================================
+   15. HASH ROUTER
+   ===================================================================== */
