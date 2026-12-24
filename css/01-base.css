@@ -557,7 +557,10 @@ html[data-motion="off"] .gcard,html[data-motion="off"] .gcard:before,html[data-m
    намеренно: спецэффекты и «поделиться плакатом» должны быть поверх списка. */
 body:has(.fair-reward-overlay:not([hidden])) .fair-screen{z-index:11500}
 /* Скролл страницы позади оверлея заблокирован на ВСЕХ путях показа:
-   кнопка, Esc, фон и новый ролл просто ставят hidden=true — :has() их ловит. */
+   кнопка, Esc, фон и новый ролл просто ставят hidden=true — :has() их ловит.
+   Блокируем и html (реальный скролл-элемент вьюпорта), и body — надёжно
+   независимо от каскада overflow-пропагации. */
+html:has(.fair-reward-overlay:not([hidden])){overflow:hidden}
 body:has(.fair-reward-overlay:not([hidden])){overflow:hidden}
 /* Полоса прокрутки резервируется всегда — при блокировке скролла
    контент не прыгает по горизонтали (десктоп с классическими полосами). */
