@@ -530,7 +530,7 @@ html[data-motion="off"] .gcard,html[data-motion="off"] .gcard:before,html[data-m
 @media(max-width:500px){.nanally-video-actions button{font-size:12px;padding:10px 13px}}
 
 /* Scarborough Fair results — inspired by the in-game card spread. */
-.fair-reward-overlay:not([hidden]){position:fixed!important;inset:0!important;z-index:450!important;display:flex!important;align-items:center;justify-content:center;margin:0!important;padding:clamp(14px,3vh,32px)!important;border:0!important;border-radius:0!important;color:#eef2fa!important;overflow:auto;background:radial-gradient(ellipse 90% 34% at 50% 104%,#e9ba66aa,transparent 65%),linear-gradient(125deg,#0a111beF 0%,#121424f5 48%,#070a12fa 100%)!important;box-sizing:border-box;isolation:isolate}
+.fair-reward-overlay:not([hidden]){position:fixed!important;inset:0!important;z-index:450!important;display:flex!important;align-items:center;justify-content:center;margin:0!important;padding:max(clamp(14px,3vh,32px),env(safe-area-inset-top)) max(clamp(14px,3vh,32px),env(safe-area-inset-right)) max(clamp(14px,3vh,32px),env(safe-area-inset-bottom)) max(clamp(14px,3vh,32px),env(safe-area-inset-left))!important;height:100dvh;border:0!important;border-radius:0!important;color:#eef2fa!important;overflow:auto;overscroll-behavior:contain;background:radial-gradient(ellipse 90% 34% at 50% 104%,#e9ba66aa,transparent 65%),linear-gradient(125deg,#0a111b 0%,#121424 48%,#070a12 100%)!important;box-sizing:border-box;isolation:isolate}
 .fair-reward-overlay::before{content:'';position:fixed;z-index:-1;right:-11vw;top:-18vh;width:23vw;height:145vh;transform:rotate(21deg);background:linear-gradient(90deg,#d69f39,#f5d486 30%,#a56a16 40%,#211d1a 44%,#201b18 62%,#e8b95d 64%,#e6cc86);opacity:.64;pointer-events:none}
 .fair-reward-shell{position:relative;width:min(1120px,100%);max-height:100%;display:flex;flex-direction:column;gap:10px;min-height:0}
 .fair-reward-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:4px 4px 6px}.fair-reward-kicker{color:#e9c37c;font-size:10px;font-weight:800;letter-spacing:.22em}.fair-reward-head h2{color:#fff!important;margin:5px 0 0!important;font:italic 900 clamp(22px,3vw,33px)/1 system-ui!important;letter-spacing:.04em}.fair-reward-sub{margin:5px 0 0;color:#b6bfca;font:500 11px system-ui}
@@ -546,8 +546,22 @@ html[data-motion="off"] .gcard,html[data-motion="off"] .gcard:before,html[data-m
 .fair-card-art img{position:relative;z-index:1;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 4px 5px #000a)}.fair-card-symbol{position:relative;z-index:1;font:900 clamp(32px,5vw,52px) system-ui;color:#e4f4ff;text-shadow:0 0 16px var(--rar),0 3px 3px #000}
 .fair-card-meta{position:relative;z-index:2;min-height:48px;padding:5px 7px 7px;background:linear-gradient(transparent,#06090eef 25%);display:flex;align-items:flex-end;gap:6px}.fair-card-rank{flex:none;color:var(--rar);font:italic 1000 clamp(25px,3.6vw,38px)/.85 system-ui;text-shadow:1px 2px #111}.fair-card-rank small{display:block;font:800 7px/1 system-ui;letter-spacing:.08em}.fair-card-name{color:#fff;font:700 clamp(9px,1vw,12px)/1.15 system-ui;overflow-wrap:break-word;text-shadow:0 1px 2px #000}.fair-card-tag{position:absolute;right:4px;top:13px;z-index:3;color:#221c13;background:#ffdd80;padding:3px 5px;font:900 8px/1 system-ui;letter-spacing:.04em}.fair-card-tag.is-bonus{background:#dcabff;color:#24112d}.fair-card-tag.is-new{background:#f84d58;color:#fff}
 .fair-reward-empty{text-align:center;padding:50px 20px;color:#d3dce8}.fair-reward-foot{text-align:center;font:600 11px system-ui;color:#d6d9df;margin:0;padding:0 0 3px}
-@media(max-width:700px){.fair-reward-overlay:not([hidden]){align-items:flex-start;padding:12px!important}.fair-reward-shell{max-height:100%;height:100%;gap:4px}.fair-reward-head{padding:3px 4px 8px}.fair-reward-scroll{padding:10px 10px 20px}.fair-reward-cards,.fair-reward-cards.with-bonus{grid-template-columns:repeat(3,minmax(0,1fr));gap:13px 10px}.fair-reward-cards.with-bonus .arranged{grid-column:auto;grid-row:auto}.fair-reward-card{min-height:155px;transform:rotate(3deg)}.fair-card-name{font-size:10px}.fair-reward-foot{padding:5px}}
+@media(max-width:700px){.fair-reward-overlay:not([hidden]){align-items:flex-start;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))!important}.fair-reward-close{min-height:44px}.fair-reward-shell{max-height:100%;height:100%;gap:4px}.fair-reward-head{padding:3px 4px 8px}.fair-reward-scroll{padding:10px 10px 20px}.fair-reward-cards,.fair-reward-cards.with-bonus{grid-template-columns:repeat(3,minmax(0,1fr));gap:13px 10px}.fair-reward-cards.with-bonus .arranged{grid-column:auto;grid-row:auto}.fair-reward-card{min-height:155px;transform:rotate(3deg)}.fair-card-name{font-size:10px}.fair-reward-foot{padding:5px}}
 @media(max-width:360px){.fair-reward-cards,.fair-reward-cards.with-bonus{grid-template-columns:repeat(2,minmax(0,1fr))}.fair-reward-card{min-height:150px}}
+
+/* ——— Этап3: оверлей наград живёт ВНУТРИ .fair-screen (position:fixed;z-index:200),
+   поэтому его собственный z:450 не виден снаружи — фоновые слои (тосты 300,
+   быстрый оверлей 340, конструктор 1050, аркада 9500 и др.) рисовались ПОВЕРХ
+   результатов. Пока награды открыты — поднимаем весь экран круток над ними;
+   слои выше 11500 (эффекты круток 20000, плакат 25000) остаются сверху
+   намеренно: спецэффекты и «поделиться плакатом» должны быть поверх списка. */
+body:has(.fair-reward-overlay:not([hidden])) .fair-screen{z-index:11500}
+/* Скролл страницы позади оверлея заблокирован на ВСЕХ путях показа:
+   кнопка, Esc, фон и новый ролл просто ставят hidden=true — :has() их ловит. */
+body:has(.fair-reward-overlay:not([hidden])){overflow:hidden}
+/* Полоса прокрутки резервируется всегда — при блокировке скролла
+   контент не прыгает по горизонтали (десктоп с классическими полосами). */
+html{scrollbar-gutter:stable}
 
 /* Fair movement feedback — visual only; probabilities and the route are unchanged. */
 .f72-token{font-size:0!important;background:radial-gradient(circle at 38% 29%,#fff6d8,#f2b859 65%,#9a5a25)!important;border:2px solid #fff1c5!important;box-shadow:0 3px 9px #100506,0 0 12px #ffd675!important}
