@@ -698,7 +698,11 @@ function onClick(e) {
     case 'imp': importFile(obj => importGameState(k,obj)); break;
     case 'resetg': {
       if (!confirm(t('confirmReset'))) break;
-      STATES[k] = newState(); saveS(k); refreshGame(g);
+      STATES[k] = newState(); saveS(k);
+      /* свежее состояние сразу уходит в облако и ждётся там меткой времени — иначе второй девайс
+         при входе поднимет старое из облака и воскресит прогресс */
+      try { const fk = 'gacha_' + k; if (window.__acc && __acc.applyReset) __acc.applyReset({ [fk]: localStorage.getItem(fk) }, []).catch(() => {}); } catch (e) {}
+      refreshGame(g);
       break;
     }
   }
@@ -771,7 +775,23 @@ $('#b-expall').addEventListener('click', () => {G.lastBackup=Date.now();saveG();
 $('#b-impall').addEventListener('click',()=>importFile(importWholeBackup));
 $('#b-resetall').addEventListener('click', async () => {
   if (G.confirmReset!==false && !confirm(t('confirmReset'))) return;
-  Object.keys(localStorage).filter(k => k.indexOf('gacha_') === 0).forEach(k => localStorage.removeItem(k));
+  /* Свежее состояние УХОДИТ В ОБЛАКО и ждётся (хук аккаунта), и только потом перезагрузка.
+     Раньше ключи удалялись и страница перезагружалась раньше сетевых запросов: облако хранило
+     старое, второй девайс при входе поднимал его обратно, а здесь после обновления данные воскресали. */
+  const keys = Object.keys(localStorage).filter(k => k.indexOf('gacha_') === 0);
+  const fresh = {}, delKeys = [];
+  keys.forEach(k => {
+    if (k === 'gacha_genshin' || k === 'gacha_zzz' || k === 'gacha_nte') { try { fresh[k] = JSON.stringify(newState()); } catch (e) { delKeys.push(k); } }
+    else if (k === 'gacha_custom') fresh[k] = JSON.stringify({ list: [] });
+    else if (k === 'gacha_custom_state' || k === 'gacha_custom_ui' || k === 'gacha_global') fresh[k] = '{}';
+    else delKeys.push(k);
+  });
+  let ok = false;
+  try {
+    for (let i = 0; i < 25 && !(window.__acc && __acc.applyReset); i++) await new Promise(r => setTimeout(r, 100)); // модуль аккаунта мог ещё не подняться после перезагрузки
+    ok = !!(window.__acc && __acc.applyReset && await __acc.applyReset(fresh, delKeys));
+  } catch (e) {}
+  if (!ok) keys.forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
   try{await clearCustomAudio()}catch(e){}
   location.reload();
 });

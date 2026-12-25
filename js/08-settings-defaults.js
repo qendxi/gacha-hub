@@ -50,7 +50,7 @@
       else if(k.indexOf('gacha_custom')===0)fresh[k]='{}';
     });
     var logged=false;try{logged=!!(window.__acc&&__acc.loggedIn&&__acc.loggedIn());}catch(err){}
-    var done=(logged&&window.__acc&&__acc.applyReset)?__acc.applyReset(fresh,[]):Promise.resolve(false);
+    var done=(function(){var tries=0;function attempt(){if(window.__acc&&__acc.applyReset&&logged)return __acc.applyReset(fresh,[]);if(tries++<25)return new Promise(function(r){setTimeout(r,100);}).then(attempt);return Promise.resolve(false);}return attempt();})();
     Promise.resolve(done).catch(function(){}).then(function(ok){
       if(!ok)keys.forEach(function(k){if(!(k in fresh))localStorage.removeItem(k);else try{localStorage.setItem(k,fresh[k]);}catch(err){}});
       location.reload();

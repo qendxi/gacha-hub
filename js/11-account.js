@@ -449,17 +449,52 @@
       get dirty() { return [...dirty]; }, get dead() { return [...dead]; }, flush, fullSync: () => fullSync(false),
       nick: () => (user ? nickOf(user) : cachedNick),
       loggedIn: () => hasLocalLogin(),
-      /* Сброс из настроек: свежее состояние пишется локально и ВЫЖИДАЕТСЯ отправка в облако до перезагрузки.
-         Иначе (раньше) ключи просто удалялись, reload уносил страницу раньше DELETE-запроса, и fullSync
-         при следующем входе восстанавливал старый прогресс из облака — «сброс не работает на устройствах». */
+      /* Сброс из настроек: свежее состояние пишется локально, метки времени обновляются СРАЗУ
+         (локальное свежее обязано выигрывать у облака при следующем синке), затем отправка в облако
+         ВЫЖИДАЕТСЯ с проверкой результата. Раньше ключи просто удалялись и страница перезагружалась
+         раньше DELETE-запроса: облако хранило старое, второй девайс при входе поднимал его обратно,
+         а первый после обновления получал воскрешённые данные. Если живой сессии нет (кэш устройства
+         без сети / протух токен) — сначала пробуем восстановить сессию через getSession. */
       applyReset: async (fresh, delKeys) => {
-        if (!sb || !user) return false;
+        const dbg = d => { try { sessionStorage.setItem('acc-reset-debug', JSON.stringify(d)); } catch (e) {} };
+        if (!sb) { dbg({ stage: 'no-sb' }); return false; }
         try {
-          Object.keys(fresh || {}).forEach(k => { try { localStorage.setItem(k, fresh[k]); } catch (e) {} dirty.add(k); dead.delete(k); });
-          (delKeys || []).forEach(k => { dead.add(k); dirty.delete(k); try { localStorage.removeItem(k); } catch (e) {} });
-          await flush();
-          return true;
-        } catch (e) { return false; }
+          if (!user) {
+            try {
+              let sess = (await sb.auth.getSession()).data?.session || null;
+              if (!sess) sess = (await sb.auth.refreshSession()).data?.session || null; // протухший токен ещё мог не подтянуться после перезагрузки
+              if (sess) { user = sess.user; accessToken = sess.access_token; rememberSession(user); }
+            } catch (e) {}
+          }
+          const now = new Date().toISOString();
+          Object.keys(fresh || {}).forEach(k => { try { localStorage.setItem(k, fresh[k]); } catch (e) {} });
+          (delKeys || []).forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+          const st = loadState();
+          Object.keys(fresh || {}).forEach(k => { st[k] = now; dirty.delete(k); dead.delete(k); });
+          (delKeys || []).forEach(k => { delete st[k]; dirty.delete(k); dead.delete(k); });
+          saveState(st);
+          if (!user) { dbg({ stage: 'no-user', freshKeys: Object.keys(fresh || {}), delKeys: delKeys || [] }); return false; } // живой сессии нет — облако не обновим; метки уже стоят, локальное свежее не проиграет облаку при следующем входе
+          const rows = Object.keys(fresh || {}).map(k => ({ key: k, value: fresh[k], updated_at: now }));
+          let ok = true;
+          if (rows.length) {
+            const res = await Promise.race([
+              sb.from('saves').upsert(rows, { onConflict: 'user_id,key' }),
+              new Promise(r => setTimeout(() => r({ error: new Error('timeout') }), 8000))
+            ]);
+            if (!res || res.error) { ok = false; dbg({ stage: 'upsert-error', err: String((res && res.error && (res.error.message || res.error.code)) || 'no-result'), rows: rows.length }); }
+          }
+          if (ok) {
+            for (const k of (delKeys || [])) {
+              const res = await Promise.race([
+                sb.from('saves').delete().eq('key', k),
+                new Promise(r => setTimeout(() => r({ error: new Error('timeout') }), 8000))
+              ]);
+              if (!res || res.error) ok = false;
+            }
+          }
+          dbg({ stage: 'done', ok, rows: Object.keys(fresh || {}).length, del: (delKeys || []).length });
+          return ok;
+        } catch (e) { dbg({ stage: 'exception', err: String(e && e.message || e).slice(0, 200) }); return false; }
       },
       /* true — действие разрешено; false — подсказали и увели на страницу аккаунта */
       require: () => {
