@@ -21,7 +21,8 @@
   const URL_ = 'https://' + REF + '.supabase.co';
   const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhycXphYnNybGdsd3h6Y3RueWR0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgxMzIzNjMsImV4cCI6MjExMzcwODM2M30.rgAzlSpObnCDMAjY3j7RhJtYpnqLt-p2o5Ix44nW3FU';
   const EMAIL_DOMAIN = 'users.gacha-hub.app';
-  const SKIP = k => k.startsWith('sb-') || k.startsWith('supabase.');
+  const EPOCH_KEY = '__reset_epoch'; // метка сброса в облаке: устройство со старой эпохой не должно пушить своё состояние поверх сброса с другого устройства
+  const SKIP = k => k.startsWith('sb-') || k.startsWith('supabase.') || k === EPOCH_KEY || k === 'acc-epoch-debug' || k === 'acc-reset-debug' || k === 'acc-sync-reload'; // служебные sessionStorage-ключи не синкаются (ловушка Storage их иначе утащит в облако)
   const SYNC_STATE = 'sb-sync-state'; // метки «когда последний раз отправляли» (сами не синхронизируются)
 
   let sb = null, user = null, accessToken = null;
@@ -121,6 +122,46 @@
     try { return stableStringify(JSON.parse(a)) === stableStringify(JSON.parse(b)); } catch (e) { return false; }
   }
   function saveState(s) { localSet(SYNC_STATE, JSON.stringify(s)); }
+  function localEpochAt() { try { const v = JSON.parse(localGet(EPOCH_KEY) || 'null'); return v && v.at ? (Date.parse(v.at) || 0) : 0; } catch (e) { return 0; } }
+  function parseEpochValue(v, updatedAt) { try { const o = typeof v === 'string' ? JSON.parse(v) : v; if (o && o.at) return Date.parse(o.at) || 0; } catch (e) {} return Date.parse(updatedAt) || 0; }
+  async function fetchEpochAt() {
+    if (!sb || !user) return 0;
+    try {
+      const { data, error } = await sb.from('saves').select('value,updated_at').eq('key', EPOCH_KEY).maybeSingle();
+      if (error) return -1; // неизвестно (сеть/ошибка) — страж перед отправкой в этом случае НЕ пушит
+      if (!data) return 0;
+      return parseEpochValue(data.value, data.updated_at);
+    } catch (e) { return -1; }
+  }
+  function setLocalEpoch(atIso) { try { localSet(EPOCH_KEY, JSON.stringify({ at: atIso })); } catch (e) {} }
+  function dbgEpoch(stage, extra) { try { const arr = JSON.parse(sessionStorage.getItem('acc-epoch-debug') || '[]'); arr.push({ stage, t: new Date().toISOString().slice(11, 19), ...(extra || {}) }); sessionStorage.setItem('acc-epoch-debug', JSON.stringify(arr.slice(-12))); } catch (e) {} }
+  function reloadSoon() {
+    try {
+      const lastReload = Number(sessionStorage.getItem('acc-sync-reload') || 0);
+      if (Date.now() - lastReload > 10000) { sessionStorage.setItem('acc-sync-reload', String(Date.now())); setTimeout(() => location.reload(), 700); }
+    } catch (e) { setTimeout(() => location.reload(), 700); }
+  }
+  /* Облако пережило сброс позже, чем живёт это устройство: НЕ пушим своё старое, а целиком принимаем облачное. */
+  async function adoptCloud(epochAt) {
+    try {
+      const { data: rows, error } = await sb.from('saves').select('key,value,updated_at');
+      if (error) return false;
+      const st = loadState();
+      for (const r of (rows || [])) {
+        if (SKIP(r.key)) continue;
+        const cloudRaw = typeof r.value === 'string' ? r.value : JSON.stringify(r.value);
+        try { localStorage.setItem(r.key, cloudRaw); } catch (e) {}
+        st[r.key] = r.updated_at;
+      }
+      saveState(st);
+      dirty.clear(); dead.clear();
+      setLocalEpoch(new Date(epochAt).toISOString());
+      dbgEpoch('adopt-done', { rows: (rows || []).length, genshin: (() => { try { return JSON.parse(localGet('gacha_genshin') || 'null')?.bal; } catch (e) { return 'err'; } })() });
+      setSync('данные обновлены из облака ✓');
+      reloadSoon();
+      return true;
+    } catch (e) { return false; }
+  }
 
   /* ---------- ловушка на все записи в localStorage ---------- */
   try {
@@ -154,6 +195,14 @@
   async function flush() {
     timer = null;
     if (!sb || !user) return;
+    /* Сценарий «ПК сделал сброс, а телефон уже открыт и крутит со старого состояния»:
+       перед отправкой смотрим эпоху сброса в облаке — если она новее нашей, не пушим, а принимаем облако. */
+    if (dirty.size || dead.size) {
+      const ep = await fetchEpochAt();
+      dbgEpoch('flush-guard', { ep, local: localEpochAt(), dirty: [...dirty] });
+      if (ep < 0) { dbgEpoch('flush-abort-unknown', {}); schedule(15000); return; } // эпоху не узнали — старую линию поверх возможного сброса не пушим, повторим позже
+      if (ep && ep > localEpochAt()) { await adoptCloud(ep); return; }
+    }
     const st = loadState();
     const now = new Date().toISOString();
     try {
@@ -214,6 +263,8 @@
   }
   async function fullSyncInner(seed) {
     try {
+      const ep0 = await fetchEpochAt(); // сброс с другого устройства новее нашего состояния — принимаем облако целиком, без пуша своего
+      if (ep0 && ep0 > localEpochAt()) { await adoptCloud(ep0); return; }
       await flush(); // сначала — всё локальное
       const { data: rows, error } = await sb.from('saves').select('key,value,updated_at');
       if (error) { setSync('ошибка связи — отправим при следующем входе'); return; }
@@ -248,10 +299,7 @@
       await flush();
       if (applied) {
         setSync('данные обновлены из облака ✓');
-        try {
-          const lastReload = Number(sessionStorage.getItem('acc-sync-reload') || 0);
-          if (Date.now() - lastReload > 10000) { sessionStorage.setItem('acc-sync-reload', String(Date.now())); setTimeout(() => location.reload(), 700); }
-        } catch (e) { setTimeout(() => location.reload(), 700); }
+        reloadSoon();
       }
       else setSync('синхронизировано ✓');
     } catch (e) { setSync('синхронизация отложена — повторим позже'); }
@@ -473,8 +521,10 @@
           Object.keys(fresh || {}).forEach(k => { st[k] = now; dirty.delete(k); dead.delete(k); });
           (delKeys || []).forEach(k => { delete st[k]; dirty.delete(k); dead.delete(k); });
           saveState(st);
+          setLocalEpoch(now);
           if (!user) { dbg({ stage: 'no-user', freshKeys: Object.keys(fresh || {}), delKeys: delKeys || [] }); return false; } // живой сессии нет — облако не обновим; метки уже стоят, локальное свежее не проиграет облаку при следующем входе
           const rows = Object.keys(fresh || {}).map(k => ({ key: k, value: fresh[k], updated_at: now }));
+          rows.push({ key: EPOCH_KEY, value: JSON.stringify({ at: now }), updated_at: now }); // эпоха сброса: другие устройства примут это состояние и не затрут его своим старым
           let ok = true;
           if (rows.length) {
             const res = await Promise.race([
@@ -536,6 +586,11 @@
         render(); // сессии нет — кэш устройства сохраняет ник и локальный доступ (офлайн-режим)
       }
     }).catch(() => { render(); });
+    /* Уже открытое устройство должно узнавать о сбросах с других девайсов: тихий опрос облака
+       раз в 2 минуты на видимой странице + сразу при возврате на экран. fullSync сам проверит эпоху
+       сброса и при необходимости примет облако целиком, не затёртое локальным старым состоянием. */
+    setInterval(() => { if (user && !dirty.size && document.visibilityState === 'visible') { try { fullSync(false); } catch (e) {} } }, 120000);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && user) { try { fullSync(false); } catch (e) {} } });
   } else {
     wire();
     guestTopUp();
