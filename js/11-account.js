@@ -10,7 +10,10 @@
    - офлайн: всё локально работает как раньше, отправка отложится до сети;
    - этап 4а: аккаунт живёт на отдельной странице #/account; ник в шапке сайта берётся из кэша
      этого устройства (sb-last-nick, в облако не уходит), а сессия Supabase сверяется в фоне —
-     поэтому после F5 вход и ник на устройстве не сбрасываются, даже без сети.
+     поэтому после F5 вход и ник на устройстве не сбрасываются, даже без сети;
+   - этап 4б-фикс: вход также по привязанной почте + настройка рассылки в интерфейсе аккаунта;
+     гость всегда с 100 000 валюты, гостевой прогресс при входе/выходе не сохраняется,
+     выход не ждёт сеть (UI отпускает сразу, signOut — с таймаутом).
    Любая ошибка здесь НИКОГДА не ломает приложение — только показывает статус. */
 (function () {
   'use strict';
@@ -64,6 +67,45 @@
   }
   /* Доступ к своей мастерской: подтверждённая сессия ИЛИ сохранённый вход этого устройства (офлайн). */
   function hasLocalLogin() { return !!user || !!(cachedNick && localGet(SESSION_FLAG) === '1'); }
+
+  let guestResetDone = false; // гостевой прогресс сбрасываем один раз при явном входе, не при тихом восстановлении сессии
+  function putLocal(k, obj) { try { localSet(k, JSON.stringify(obj)); } catch (e) {} }
+  /* Гость: валюты всегда 100 000 — при каждом открытии без аккаунта доводятся до 100к
+     (история и пити внутри сессии не трогаем). */
+  function guestTopUp() {
+    if (hasLocalLogin()) return;
+    for (const k of ['genshin', 'zzz', 'nte']) {
+      try {
+        if (typeof STATES !== 'undefined' && STATES && STATES[k]) { STATES[k].bal = 100000; putLocal('gacha_' + k, STATES[k]); }
+        else { const o = JSON.parse(localGet('gacha_' + k) || 'null'); if (o && typeof o === 'object') { o.bal = 100000; putLocal('gacha_' + k, o); } }
+      } catch (e) {}
+    }
+    try {
+      if (typeof CUSTATES !== 'undefined' && CUSTATES && typeof CUSTATES === 'object') {
+        let changed = false;
+        Object.values(CUSTATES).forEach(st => { if (st && typeof st === 'object') { st.bal = 100000; changed = true; } });
+        if (changed) putLocal('gacha_custom_state', CUSTATES);
+      }
+    } catch (e) {}
+  }
+  /* Сброс прогресса до исходного: валюты/истории/пити игр и мастерской. Определения баннеров
+     (gacha_custom) и настройки (gacha_global) сохраняются. Метки времени синка сбрасываем,
+     чтобы при следующем входе облако безусловно выигрывало у локального свежего состояния. */
+  function wipeLocalProgress() {
+    for (const k of ['genshin', 'zzz', 'nte']) {
+      try { localStorage.removeItem('gacha_' + k); } catch (e) {}
+      try { if (typeof STATES !== 'undefined' && STATES && typeof newState === 'function') { STATES[k] = newState(); putLocal('gacha_' + k, STATES[k]); } } catch (e) {}
+    }
+    try { localStorage.removeItem('gacha_custom_state'); } catch (e) {}
+    try { if (typeof CUSTATES !== 'undefined') CUSTATES = {}; } catch (e) {}
+    try { if (typeof saveCUState === 'function') saveCUState(); } catch (e) {}
+    try {
+      const st = loadState();
+      ['gacha_genshin', 'gacha_zzz', 'gacha_nte', 'gacha_custom_state'].forEach(k => { delete st[k]; dirty.delete(k); dead.delete(k); });
+      saveState(st);
+    } catch (e) {}
+  }
+  function discardGuestProgress() { wipeLocalProgress(); }
 
   function loadState() { try { return JSON.parse(localGet(SYNC_STATE) || '{}'); } catch (e) { return {}; } }
   function saveState(s) { localSet(SYNC_STATE, JSON.stringify(s)); }
@@ -230,12 +272,23 @@
       const nameEl = $('acc-name');
       if (nameEl) nameEl.textContent = nick + (String(user.email || '').endsWith('gacha-hub.app') ? '' : ' · почта привязана');
       setSync(navigator.onLine === false ? 'на устройстве выполнен вход — синк продолжится при появлении сети' : 'синхронизировано ✓');
+      const boundEmail = String(user.email || '').endsWith('@' + EMAIL_DOMAIN) ? '' : String(user.email || '');
+      const methodEl = $('acc-login-method');
+      if (methodEl) methodEl.textContent = boundEmail
+        ? 'ник «' + nick + '» или почта ' + boundEmail + ' + пароль'
+        : 'только ник «' + nick + '» + пароль — привяжите почту ниже, чтобы заходить и по почте';
+      const nl = $('acc-newsletter');
+      if (nl) { nl.disabled = false; nl.checked = !!(user.user_metadata && user.user_metadata.newsletter); localSet('sb-newsletter', nl.checked ? '1' : '0'); }
     } else if (cachedNick && localGet(SESSION_FLAG) === '1') {
       /* Сессия ещё не подтверждена (загрузка или офлайн) — показываем сохранённый вход этого устройства. */
       guest.hidden = true; member.hidden = false;
       const nameEl = $('acc-name');
       if (nameEl) nameEl.textContent = cachedNick;
       setSync('вход на этом устройстве сохранён — проверяем сессию…');
+      const methodEl2 = $('acc-login-method');
+      if (methodEl2) methodEl2.textContent = 'сохранённый вход на этом устройстве (ник «' + cachedNick + '»)';
+      const nl2 = $('acc-newsletter');
+      if (nl2) { nl2.disabled = true; nl2.checked = localGet('sb-newsletter') === '1'; }
     } else {
       guest.hidden = false; member.hidden = true;
     }
@@ -255,12 +308,21 @@
 
   /* ---------- действия ---------- */
   async function doLogin(register) {
-    const nick = $('acc-nick') ? $('acc-nick').value : '';
+    const raw = ($('acc-nick') ? $('acc-nick').value : '').trim();
     const pass = $('acc-pass') ? $('acc-pass').value : '';
-    if (!validNick(nick)) { setStatus('Ник: буквы/цифры/_/-, длина 3–20 (без пробелов и кириллицы).'); return; }
+    const asEmail = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(raw);
+    if (register && asEmail) { setStatus('Аккаунт создаётся по нику (3–20: латиница/цифры/_/-). Почту можно привязать после входа.'); return; }
+    if (!asEmail && !validNick(raw)) { setStatus('Введи ник (3–20: латиница/цифры/_/-) или привязанную почту целиком.'); return; }
     if (!pass || pass.length < 6) { setStatus('Пароль — минимум 6 символов.'); return; }
     setStatus(register ? 'создаём аккаунт…' : 'входим…');
     try {
+      if (!register && asEmail) {
+        const { error } = await sb.auth.signInWithPassword({ email: raw.toLowerCase(), password: pass });
+        if (error) { setStatus(errText(error)); return; }
+        setStatus('вы вошли по почте ✓');
+        return;
+      }
+      const nick = raw;
       if (register) {
         const { data, error } = await sb.auth.signUp({
           email: emailOf(nick), password: pass, options: { data: { username: slug(nick) } }
@@ -278,10 +340,24 @@
   }
 
   async function doLogout() {
-    try { flushOnExit(); await sb.auth.signOut(); } catch (e) {}
+    try { flushOnExit(); } catch (e) {}
     dirty.clear(); dead.clear();
-    forgetSession(); user = null; accessToken = null; // выход — единственное место, где кэш устройства сбрасывается
-    render(); setHint('Пока не вошли — данные локальные.');
+    /* UI отпускаем сразу, не дожидаясь сети: раньше ожидание signOut выглядело как «выйти нельзя».
+       Дальше signOut с таймаутом; при таймауте токен сносим локально, чтобы вход не воскрес после перезагрузки. */
+    forgetSession(); user = null; accessToken = null;
+    wipeLocalProgress(); // гостевой прогресс не сохраняется: после выхода валюты снова 100 000
+    render(); setHint('Вы вышли. Гостевой прогресс не сохраняется — валюты снова 100 000.');
+    let signedOut = false;
+    try {
+      if (sb && sb.auth) await Promise.race([
+        sb.auth.signOut().then(() => { signedOut = true; }),
+        new Promise(r => setTimeout(r, 2500))
+      ]);
+    } catch (e) {}
+    if (!signedOut) {
+      try { Object.keys(localStorage).filter(k => /^sb-.*auth-token/.test(k)).forEach(k => localStorage.removeItem(k)); } catch (e) {}
+    }
+    setTimeout(() => location.reload(), 350);
   }
 
   async function doBindEmail() {
@@ -302,6 +378,17 @@
     $('acc-register').addEventListener('click', () => doLogin(true));
     $('acc-logout').addEventListener('click', doLogout);
     $('acc-email-btn').addEventListener('click', doBindEmail);
+    const nl = $('acc-newsletter');
+    if (nl) nl.addEventListener('change', async () => {
+      const on = !!nl.checked;
+      localSet('sb-newsletter', on ? '1' : '0');
+      setHint(on ? 'включаем рассылку…' : 'выключаем рассылку…');
+      try {
+        const { error } = await sb.auth.updateUser({ data: { newsletter: on } });
+        if (error) { setHint('Не удалось сохранить настройку рассылки: ' + errText(error)); return; }
+        setHint(on ? 'Рассылка новостей включена ✓ — отписаться можно здесь же в любой момент.' : 'Рассылка выключена ✓');
+      } catch (e) { setHint(errText(e)); }
+    });
     ['acc-nick', 'acc-pass'].forEach(id => {
       const el = $(id);
       if (el) el.addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(false); });
@@ -331,10 +418,12 @@
 
   if (sb) {
     wire();
+    guestTopUp();
     render(); // сразу показываем ник из кэша этого устройства, серверную проверку делаем в фоне ниже
     sb.auth.onAuthStateChange((event, session) => {
       user = (session && session.user) || null;
       accessToken = (session && session.access_token) || null;
+      if (user && event === 'SIGNED_IN' && !guestResetDone) { discardGuestProgress(); guestResetDone = true; }
       if (user) rememberSession(user);
       if (event === 'SIGNED_OUT') forgetSession();
       render();
@@ -352,6 +441,7 @@
     }).catch(() => { render(); });
   } else {
     wire();
+    guestTopUp();
     render();
     setStatus('модуль аккаунта не загрузился');
   }

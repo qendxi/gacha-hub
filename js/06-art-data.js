@@ -73,6 +73,9 @@ function route() {
     try{history.replaceState(history.state,'','#/'+previous)}catch(_){location.hash='#/'+previous}
     toast(G.lang==='ru'?'Сначала завершите текущую серию круток':'Finish the current pull sequence first');return;
   }
+  /* Этап 4б-фикс: оверлеи круток живут на body — при уходе с страницы закрываем и возвращаем их на место. */
+  $$('body > .ov.show').forEach(ov=>{ov.classList.remove('show');ov.dataset.skip='0';if(typeof ovUnportal==='function')ovUnportal(ov);});
+  const fairRoot=document.getElementById('fair-screen');if(fairRoot&&fairRoot.parentElement===document.body&&h!=='nte')fairRoot.hidden=true;
   $$('.page').forEach(p => p.classList.remove('active'));
   const pg = $('#page-' + h);
   pg.classList.add('active'); pg.scrollTop = 0;

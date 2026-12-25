@@ -915,7 +915,7 @@ async function doNTEv2(g,n,bn,S) {
   saveS('nte');refreshGame(g);
   try {
     const ov=$('#ov-nte'),stage=$('#st-nte'),grid=$('#gr-nte'),ok=$('#ok-nte');
-    ov.classList.add('show');ov.dataset.skip=(ui('nte').quick||G.fastResult)?'1':'0';
+    ovPortal(ov);ov.classList.add('show');ov.dataset.skip=(ui('nte').quick||G.fastResult)?'1':'0';
     grid.className='ov-grid nte-grid';grid.classList.remove('show');grid.dataset.cards='0';g._gridRes=null;ok.hidden=true;
     const hint=ov.querySelector('.ov-hint');if(hint)hint.style.display='none';
     if(bn.id!=='arc'){
@@ -1020,6 +1020,7 @@ function fairShow(g,bn,S){
   <div id="f72-results" class="f72-box" hidden></div></div>
   <div id="f72-character" class="f72-character" hidden><div class="f72-character-card"><div class="f72-rays"></div><div id="f72-char-art" class="f72-char-art"></div><div class="f72-char-text"><small>ПОЛУЧЕН ПЕРСОНАЖ</small><div id="f72-char-rank" class="f72-char-rank"></div><h2 id="f72-char-name"></h2><p id="f72-char-desc"></p><button class="f72-char-continue" data-fair="continue">Продолжить <span>→</span></button></div></div></div>`;
  host.appendChild(root);root.addEventListener('click',fairClick);root.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-fair=tile]')){e.preventDefault();e.target.click();}});root.addEventListener('click',fairViewClick);root.addEventListener('change',e=>{if(e.target.matches('[data-fair-speed]')){G.fairSpeed=Number(e.target.value);saveG();}});}
+ if(root.parentElement!==document.body)document.body.appendChild(root); /* этап 4б-фикс: fixed-экран поверх viewport, не страницы */
  root.hidden=false;root.dataset.banner=bn.id;root.dataset.skip='0';root._fairGuardView=undefined;root._fairGuardResult='';fairDioramaSetup(root);fairPeek(root,v.rolls||0);fairViewApply(root);fairNode(root,'[data-fair-speed]').value=String(G.fairSpeed||1);fairNode(root,'#f72-results').hidden=true;
  fair72Draw(root,bn,S,fair72State(S,bn));fairNode(root,'[data-fair="last-results"]').disabled=!v.fair72Last||!!v.fair72Pending;
  if(v.fair72Pending){fairNode(root,'#f72-note').textContent='Восстанавливаем незавершённые броски';fair72Run(root);}
@@ -1301,8 +1302,23 @@ async function revealSilhouettes(g, res, grid) {
     await sleep(res[i].r === 'top' ? 420 : 150);
   }
 }
+/* Этап 4б-фикс: оверлей круток переносится на уровень body и возвращается в страницу при закрытии.
+   Внутри прокручиваемой страницы (с анимацией входа у предка) position:fixed «плавал» вместе со
+   скроллом: низ экрана показывал страницу под оверлеем, а кнопки Закрыть/Продолжить уезжали вниз. */
+function ovPortal(ov){
+  if(!ov) return;
+  if(ov.parentElement!==document.body){ ov.dataset.portalHome=ov.parentElement.id||''; document.body.appendChild(ov); }
+  document.documentElement.classList.add('ov-open');
+}
+function ovUnportal(ov){
+  if(!ov) return;
+  document.documentElement.classList.remove('ov-open');
+  const home=ov.dataset.portalHome&&document.getElementById(ov.dataset.portalHome);
+  if(home&&ov.parentElement===document.body) home.appendChild(ov);
+}
 function closeOverlay(key) {
   const ov = $('#ov-' + key);
+  ovUnportal(ov);
   ov.classList.remove('show'); ov.dataset.skip = '0';
   $('#st-' + key).innerHTML = '';
   const gr = $('#gr-' + key); gr.classList.remove('show'); gr.innerHTML = '';
@@ -1582,7 +1598,7 @@ async function nteCharDrop(g, rec, ov, stage) {
 async function doPullNTE(g, n, bn, S) {
   const k = g.key, ov = $('#ov-' + k), stage = $('#st-' + k), grid = $('#gr-' + k), ok = $('#ok-' + k);
   const board = getBoard(S, bn.id);
-  ov.classList.add('show'); ov.dataset.skip = '0';ov.dataset.fast='0';
+  ovPortal(ov);ov.classList.add('show'); ov.dataset.skip = '0';ov.dataset.fast='0';
   grid.className = 'ov-grid nte-grid'; grid.classList.remove('show'); grid.dataset.cards = '0'; g._gridRes = null;
   ok.hidden = true;
   const oldHint = ov.querySelector('.ov-hint'); if (oldHint) oldHint.style.display = 'none';
@@ -1622,7 +1638,7 @@ async function doPullNTE(g, n, bn, S) {
    ===================================================================== */
 async function playOverlay(g, res, quick) {
   const k = g.key, ov = $('#ov-' + k), stage = $('#st-' + k), grid = $('#gr-' + k), ok = $('#ok-' + k), cv = $('#cv-' + k);
-  ov.classList.add('show'); ov.dataset.skip = '0';
+  ovPortal(ov);ov.classList.add('show'); ov.dataset.skip = '0';
   stage.innerHTML = ''; grid.innerHTML = '';
   grid.className = 'ov-grid'; grid.classList.remove('show'); grid.dataset.cards = '0'; g._gridRes = null;
   ok.hidden = true;

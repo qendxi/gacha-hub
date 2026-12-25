@@ -574,3 +574,27 @@ div[id^="hist-"]::-webkit-scrollbar-thumb{background:rgba(127,127,127,.5);border
 @media(max-width:600px){.site-nav-quick.acc-nav-link .acc-nav-label{max-width:64px}}
 @media(max-width:700px){#page-account{background-attachment:scroll!important}}
 
+
+/* --- Этап 4б-фикс: мобильная кнопка аккаунта + экран круток во весь видимый экран ---
+   Кнопка аккаунта на телефоне — круглая иконка: ник в шапку не влезает рядом с логотипом и двумя кнопками. */
+@media(max-width:860px){
+  .site-nav-quick.acc-nav-link{width:38px;height:38px;min-width:38px;padding:0!important;border-radius:50%}
+  .site-nav-quick.acc-nav-link .acc-nav-label{display:none!important}
+  .acc-nav-avatar{width:26px;height:26px;font-size:11px}
+  #page-home .hub-v2-header{gap:8px}
+  #page-home .hub-v2-brand{min-width:0}
+}
+@media(max-width:560px){
+  #page-home .hub-v2-brand small{display:none!important}
+  #page-home .hub-v2-brand strong{font-size:15px}
+}
+/* Оверлей круток (.ov) и поле NTE (.fair-screen) переносятся на уровень body (см. ovPortal в 02-…),
+   здесь только гарантируем видимый размер и кнопки внутри экрана: dvh + safe-area, без скролла страницы. */
+.ov{height:100dvh;overscroll-behavior:contain}
+html.ov-open{overflow:hidden}
+.ov-ok{bottom:max(20px,env(safe-area-inset-bottom));min-height:48px}
+.ov-skip{top:max(14px,env(safe-area-inset-top));min-height:44px;z-index:12}
+.cont-btn,.branch-btns{bottom:max(22px,env(safe-area-inset-bottom))}
+#ov-genshin .ov-grid,#ov-zzz .ov-grid,#ov-nte .ov-grid,#ov-custom .ov-grid{padding-bottom:104px!important}
+.ov-stage video{max-width:100%;max-height:100%}
+.fair-screen{height:100dvh}

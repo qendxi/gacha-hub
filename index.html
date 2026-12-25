@@ -87,18 +87,21 @@
 <section id="page-custom" class="page gpage custom" data-key="custom"></section>
 <section id="page-account" class="page hub category-page account-page"><div class="hub-wrap account-wrap"><header class="category-header"><div><p class="category-kicker">GACHA HUB / PROFILE</p><h1 id="accountHeading">Аккаунт</h1><p id="accountIntro">Вход по нику и паролю. Ник и сессия сохраняются на этом устройстве — после обновления страницы вы останетесь в аккаунте, а прогресс продолжит синхронизироваться.</p></div></header><div class="account-card"><div class="qo-rows" id="acc-guest">
     <div class="qo-row" style="display:block"><b>Вход в аккаунт</b><br><small>Прогресс сохраняется в облаке и открывается с любого устройства</small></div>
-    <label class="qo-row"><span>Ник</span><input type="text" id="acc-nick" placeholder="например, arow" autocomplete="username" maxlength="20"></label>
+    <label class="qo-row"><span>Ник или почта</span><input type="text" id="acc-nick" placeholder="ник или you@mail.com" autocomplete="username"></label>
     <label class="qo-row"><span>Пароль</span><input type="password" id="acc-pass" placeholder="минимум 6 символов" autocomplete="current-password"></label>
     <div class="qo-row" style="justify-content:flex-end;gap:8px">
       <button type="button" class="btn small ghost" id="acc-login">Войти</button>
       <button type="button" class="btn small" id="acc-register">Создать аккаунт</button>
     </div>
-    <div class="qo-row" id="acc-status" style="display:block"><small>Не вошли — всё работает и без аккаунта, локально</small>
+    <div class="qo-row" id="acc-status" style="display:block"><small>Не вошли — гостевой прогресс не сохраняется: валюты всегда 100 000, после входа подгрузится ваш облачный прогресс</small>
     <div class="qo-row" style="display:block"><small>Без входа можно смотреть общий каталог мастерской. Установка и скачивание баннеров, создание и изменение своих — после входа.</small></div>
   </div>
   <div class="qo-rows" id="acc-member" hidden>
     <div class="qo-row" style="display:block"><b id="acc-name">—</b><br><small id="acc-sync">синхронизация…</small></div>
+    <div class="qo-row" style="display:block"><span>Способ входа</span><br><small id="acc-login-method">—</small></div>
     <label class="qo-row"><span>Привязать почту</span><input type="email" id="acc-email" placeholder="you@mail.com" autocomplete="email"></label>
+    <div class="qo-row" style="display:block"><small>Привязанная почта станет вторым способом входа: можно будет заходить не только «ник + пароль», но и «почта + пароль». Подтверждается по ссылке из письма.</small></div>
+    <label class="qo-row"><span>Рассылка новостей</span><input type="checkbox" id="acc-newsletter"></label>
     <div class="qo-row" style="justify-content:flex-end;gap:8px">
       <button type="button" class="btn small ghost" id="acc-email-btn">Привязать</button>
       <button type="button" class="btn small ghost" id="acc-logout">Выйти</button>
