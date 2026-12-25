@@ -77,7 +77,7 @@ const T = {
     theme: 'Тема', lang: 'Язык', sound: 'Звук', hubStats: 'Глобальная статистика',navStats: 'Статистика', navSet: 'Настройки', hubTag: 'КРУТКИ · КОЛЛЕКЦИИ · БАННЕРЫ', pillLook: 'Внешний вид', pillSound: 'Звук', pillPulls: 'Крутки', pillData: 'Данные', pvTitle: 'Предпросмотр', pvReplay: '▶ Показать переход', pvHero: 'Всё начинается с одного шанса.', pvBtn: 'Крутить', pvCard: 'Игры', setSoundTest: 'Проверить звук', setSoundTestHint: 'Включите звук, чтобы проверить', setSpeed: 'Скорость анимаций', speedFast: 'Быстро', speedNorm: 'Обычно', speedSlow: 'Медленно', setAmbient: 'Фоновые анимации сцены', setBgs: 'Фоны страниц', setUiSound: 'Звук интерфейса', setSig5: 'Сигнал о 5★', setFast: 'Показывать результат сразу', setFastNote: 'Без пошагового раскрытия: сетка наград появляется мгновенно.', setConfirm: 'Подтверждать сброс', resetGame: 'Сброс игры', backup: 'Резервная копия', dangerZone: 'Опасная зона',  settings: 'Настройки',
     notEnough: 'Недостаточно валюты', noHist: 'Пока нет круток', confirmReset: 'Сбросить ВСЕ сохранения?',
     pickHint: 'Выберите до 3 предметов из пула (Хроники)', saved: 'Сохранено', bonus: 'Тройное копирование: бонусный материал!',
-    dark: 'Тёмная', light: 'Светлая', addCur: '+10 000', expAll: 'Экспорт всех', impAll: 'Импорт всех',
+    dark: 'Тёмная', light: 'Светлая', addCur: '+10 000', expAll: 'Экспорт всех', impAll: 'Импорт всех', expZip: 'Экспорт ZIP', impZip: 'Импорт ZIP',
     hubDesc: 'Три гача-симулятора в одном месте: пайти, персонажи, портреты с вики и анимации круток.',
     hcGi: 'Призывы персонажей и оружия, «Хроники», 5★/4★/3★, 50/50 и гарант.', hcZz: 'Signal Search: каналы агентов и W-Engine, S/A/B, стена телевизоров.',
     hcNte: 'Scarborough Fair: доска с кубиками, ограниченные и стандартные доски, Arc Research Program.',
@@ -117,7 +117,7 @@ const T = {
     theme: 'Theme', lang: 'Language', sound: 'Sound', hubStats: 'Global statistics',navStats: 'Stats', navSet: 'Settings', hubTag: 'PULLS · COLLECTIONS · BANNERS', pillLook: 'Appearance', pillSound: 'Sound', pillPulls: 'Pulls', pillData: 'Data', pvTitle: 'Preview', pvReplay: '▶ Play transition', pvHero: 'It all starts with a single roll.', pvBtn: 'Roll', pvCard: 'Games', setSoundTest: 'Test sound', setSoundTestHint: 'Turn on sound to test', setSpeed: 'Animation speed', speedFast: 'Fast', speedNorm: 'Normal', speedSlow: 'Slow', setAmbient: 'Scene ambience', setBgs: 'Page backgrounds', setUiSound: 'Interface sounds', setSig5: '5★ alert', setFast: 'Show results instantly', setFastNote: 'No step-by-step reveal: the reward grid appears immediately.', setConfirm: 'Confirm resets', resetGame: 'Reset game', backup: 'Backup', dangerZone: 'Danger zone',  settings: 'Settings',
     notEnough: 'Not enough currency', noHist: 'No pulls yet', confirmReset: 'Reset ALL saves?',
     pickHint: 'Pick up to 3 items from the pool (Chronicled)', saved: 'Saved', bonus: 'Triple copy: bonus material!',
-    dark: 'Dark', light: 'Light', addCur: '+10 000', expAll: 'Export all', impAll: 'Import all',
+    dark: 'Dark', light: 'Light', addCur: '+10 000', expAll: 'Export all', impAll: 'Import all', expZip: 'Export ZIP', impZip: 'Import ZIP',
     hubDesc: 'Three gacha simulators in one place: exact pity, real rosters, wiki portraits and authentic pull animations.',
     hcGi: 'Character and weapon wishes, Chronicled Wish, 5★/4★/3★, 50/50 and guarantee.', hcZz: 'Signal Search: Agent and W-Engine channels, S/A/B, CRT TV wall.',
     hcNte: 'Scarborough Fair: dice board, limited and standard boards, Arc Research Program.',
@@ -486,6 +486,7 @@ function metaOf(rec) {
 const IMG_V = 'v2';
 function titleOf(g, n) { return (g.titleMap && g.titleMap[n]) || n; }
 function imgOf(g, rec) {
+  if (rec.img && typeof rec.img === 'string' && rec.img.startsWith('idb:')) { const u = (typeof idbUrl === 'function') ? idbUrl(rec.img) : ''; return { card: u, hero: u }; } // этап 4б: байты в IndexedDB, ссылка резолвится из памяти
   if (rec.img) return { card: rec.img, hero: rec.img };
   const ea=EVENT_ART[g.key+':'+rec.n]; if(ea)return {card:ea,hero:ea};
   const embedded = SITE_ASSETS[(g.key==='genshin'?'GI:':g.key==='zzz'?'ZZ:':'NTE:')+rec.n] || (g.key==='nte' && typeof FAIR72_PORTRAITS!=='undefined' ? FAIR72_PORTRAITS[rec.n] : '');

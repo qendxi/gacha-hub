@@ -149,7 +149,8 @@
       const st = loadState();
       for (const r of (rows || [])) {
         if (SKIP(r.key)) continue;
-        const cloudRaw = typeof r.value === 'string' ? r.value : JSON.stringify(r.value);
+        let cloudRaw = typeof r.value === 'string' ? r.value : JSON.stringify(r.value);
+        if (r.key === 'gacha_custom' && typeof idbContractList === 'function') { try { const parsed = JSON.parse(cloudRaw); cloudRaw = JSON.stringify({ list: await idbContractList(parsed.list || parsed) }); } catch (e) {} }
         try { localStorage.setItem(r.key, cloudRaw); } catch (e) {}
         st[r.key] = r.updated_at;
       }
@@ -214,7 +215,11 @@
       for (const k of dirty) {
         const raw = localGet(k);
         if (raw == null) continue;
-        rows.push({ key: k, value: raw, updated_at: now });
+        let val = raw;
+        /* Этап 4б: в облаке определения баннеров хранятся со встроенными картинками (dataURL),
+           локально — короткими idb-ссылками. Перед отправкой разворачиваем. */
+        if (k === 'gacha_custom' && typeof idbExpandList === 'function') { try { const parsed = JSON.parse(raw); val = JSON.stringify({ list: await idbExpandList(parsed.list || parsed) }); } catch (e) {} }
+        rows.push({ key: k, value: val, updated_at: now });
         st[k] = now;
       }
       if (rows.length) {
@@ -284,7 +289,8 @@
       for (const r of cloud.values()) {
         if (SKIP(r.key)) continue;
         const local = localGet(r.key);
-        const cloudRaw = typeof r.value === 'string' ? r.value : JSON.stringify(r.value);
+        let cloudRaw = typeof r.value === 'string' ? r.value : JSON.stringify(r.value);
+        if (r.key === 'gacha_custom' && typeof idbContractList === 'function') { try { const parsed = JSON.parse(cloudRaw); cloudRaw = JSON.stringify({ list: await idbContractList(parsed.list || parsed) }); } catch (e) {} } // этап 4б: облачные dataURL сворачиваем в локальные idb-ссылки
         if (local === cloudRaw) continue;
         if (local != null && sameData(local, cloudRaw)) continue; // те же данные, другой порядок ключей
         const pushedAt = st[r.key] ? Date.parse(st[r.key]) : 0;

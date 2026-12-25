@@ -603,3 +603,6 @@ html.ov-open{overflow:hidden}
 
 /* .btn:hover поднимает кнопку transform-ом и сносил translateX(-50%) у центрированной «Закрыть» — она уезжала вправо */
 .ov-ok:hover{transform:translateX(-50%) translateY(-1px)}
+.ws-tags{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}
+.ws-tagchip{border:1px solid #ffffff2e;background:#ffffff14;color:#fff;border-radius:999px;padding:2px 8px;font-size:11px;cursor:pointer}
+.ws-tagchip:hover{background:#ffffff26}

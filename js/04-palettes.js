@@ -90,6 +90,7 @@ function renderFilters(g) {
     fc.value = [...fc.options].some(o => o.value === cur) ? cur : 'all';
   }
 }
+let histShown = {}, cuHistShown = 500;
 function renderHist(g) {
   const k = g.key, S = getS(k), root = $('#page-' + k), wrap = $('#hist-' + k);
   if (!wrap) return;
@@ -107,7 +108,7 @@ function renderHist(g) {
   else rows.sort((a, b) => (b.p || 0) - (a.p || 0) || b.ts - a.ts);
   if (!rows.length) { wrap.innerHTML = `<p>${t('noHist')}</p>`; return; }
   const bmap = Object.fromEntries(g.banners.map(b => [b.id, bnName(b)]));
-  const shown = rows.slice(0, 500);
+  const shown = rows.slice(0, histShown[k] || 500);
   wrap.innerHTML = `<table>
     <tr><th>#</th><th>${t('date')}</th><th>${t('banner')}</th><th>${t('char')}</th><th>${t('rar')}</th><th>${t('pityLbl')}</th><th>${t('res')}</th></tr>
     ${shown.map(r => `<tr class="rowR-${r.r}">
@@ -115,7 +116,7 @@ function renderHist(g) {
       <td>${esc(nm(r))}${r.r==='top'&&isChar(r)?`<button type="button" class="btn small history-poster-btn" data-history-poster="${r.i}" data-game="${k}">✦ ${G.lang==='ru'?'Плакат':'Poster'}</button>`:''}<div style="font-size:10px;opacity:.5">${esc(r.n)}</div></td>
       <td>${rarLabel(g, r.r)}</td><td>${r.r === 'top' && r.p ? r.p : '—'}</td>
       <td>${r.f ? t('featY') : (r.r==='top'&&g.banners.find(b=>b.id===r.b)?.mode==='5050'?(G.lang==='ru'?'Не UP':'Non-featured'):'')}${r.bo ? ' +1' : ''}</td></tr>`).join('')}
-  </table>${rows.length > 500 ? '<p class="small-note">… 500/' + rows.length + '</p>' : ''}`;
+  </table>${rows.length > shown.length ? `<p class="small-note">${shown.length} / ${rows.length}</p><button type="button" class="btn small" data-act="histmore">${G.lang==='ru'?'Показать ещё':'Show more'}</button>` : ''}`;
 }
 
 /* ---------- Statistics ---------- */
@@ -292,6 +293,8 @@ function normalizeCustom(bn) {
     if (!it.el) it.el = 'Material';
     if (!it.wp) it.wp = it.t;
   });
+  bn.tags = Array.isArray(bn.tags) ? bn.tags.map(x => String(x).trim()).filter(Boolean).slice(0, 12)
+    : (typeof bn.tags === 'string' ? bn.tags.split(',').map(x => x.trim()).filter(Boolean).slice(0, 12) : []);
   return bn;
 }
 const TYPE_ALL_N = ['char','weapon','agent','engine','arc','item','skin'];
@@ -345,7 +348,7 @@ function buildCustom() {
     </section>
     <section class="builder-section" data-custom-panel="banners" hidden><div id="local-workshop" class="workshop-inline">
       <header class="unified-intro"><div><small>GACHA HUB / BANNER WORKSHOP</small><h2>${G.lang==='ru'?'Мои баннеры':'My banners'}</h2><p>${G.lang==='ru'?'Создавайте, редактируйте и запускайте свои баннеры.':'Create, edit and play your own banners.'}</p></div><span class="local-badge">${G.lang==='ru'?'НА ЭТОМ УСТРОЙСТВЕ':'ON THIS DEVICE'}</span></header>
-      <div class="ws-toolbar"><input id="ws-search" type="search" placeholder="${G.lang==='ru'?'Поиск баннера или персонажа':'Search banner or character'}" aria-label="${G.lang==='ru'?'Поиск':'Search'}"><select id="ws-filter" aria-label="${G.lang==='ru'?'Игра':'Game'}"><option value="all">${G.lang==='ru'?'Все игры':'All games'}</option><option value="genshin">Genshin Impact</option><option value="zzz">Zenless Zone Zero</option><option value="nte">Neverness to Everness</option></select><button type="button" class="ws-tool" data-ws="import">↓ ${G.lang==='ru'?'Импорт JSON':'Import JSON'}</button><button type="button" class="ws-tool primary" data-ws="create">＋ ${G.lang==='ru'?'Создать баннер':'Create banner'}</button></div>
+      <div class="ws-toolbar"><input id="ws-search" type="search" placeholder="${G.lang==='ru'?'Поиск баннера или персонажа':'Search banner or character'}" aria-label="${G.lang==='ru'?'Поиск':'Search'}"><select id="ws-filter" aria-label="${G.lang==='ru'?'Игра':'Game'}"><option value="all">${G.lang==='ru'?'Все игры':'All games'}</option><option value="genshin">Genshin Impact</option><option value="zzz">Zenless Zone Zero</option><option value="nte">Neverness to Everness</option></select><select id="ws-tag" aria-label="${G.lang==='ru'?'Тег':'Tag'}"><option value="all">${G.lang==='ru'?'Все теги':'All tags'}</option></select><button type="button" class="ws-tool" data-ws="import">↓ ${G.lang==='ru'?'Импорт JSON':'Import JSON'}</button><button type="button" class="ws-tool primary" data-ws="create">＋ ${G.lang==='ru'?'Создать баннер':'Create banner'}</button></div>
       <div class="ws-intro"><h3>${G.lang==='ru'?'Ваша коллекция баннеров':'Your banner collection'}</h3><small id="ws-count"></small></div><div id="ws-grid" class="ws-grid"></div><details class="ws-footnote"><summary>${G.lang==='ru'?'Что входит в экспорт':'What is included in export'}</summary><p>${G.lang==='ru'?'В экспорт входят баннер, поле и встроенные изображения; внешние изображения остаются ссылками. История и баланс в экспорт баннера не входят — для сохранения прогресса используйте «Экспорт всех» в настройках. Звуковые файлы хранятся отдельно.':'Banner export includes the board and embedded images; external images remain links. History and balance are excluded — use Export all in settings to back up progress. Audio files are stored separately.'}</p></details>
     </div></section>
     <section class="builder-section" data-custom-panel="shared" hidden><div class="shared-panel"><div class="shared-icon" aria-hidden="true">◇</div><h2>${G.lang==='ru'?'Общая мастерская':'Shared workshop'}</h2><p>${G.lang==='ru'?'Здесь будет закрытый каталог для вас и приглашённых друзей. Смотреть каталог можно без входа; установка и скачивание баннеров — после входа. Публикация и обмен станут доступны после подключения сервера и системы приглашений.':'A private catalog for you and invited friends will appear here. Anyone can browse it without signing in; installing and downloading banners requires an account. Publishing and sharing require a server and an invitation system.'}</p><span class="status">${G.lang==='ru'?'ОНЛАЙН НЕ ПОДКЛЮЧЁН':'ONLINE NOT CONNECTED'}</span></div></section>
@@ -369,7 +372,7 @@ function buildCustom() {
     root.addEventListener('change', onCustomChange);
   }
   const ws=root.querySelector('#local-workshop');
-  ws.addEventListener('click',e=>workshopClick(e));ws.addEventListener('input',e=>{if(e.target.id==='ws-search'&&typeof workshopRender==='function')workshopRender()});ws.addEventListener('change',e=>{if(e.target.id==='ws-filter'&&typeof workshopRender==='function')workshopRender()});
+  ws.addEventListener('click',e=>workshopClick(e));ws.addEventListener('input',e=>{if(e.target.id==='ws-search'&&typeof workshopRender==='function')workshopRender()});ws.addEventListener('change',e=>{if((e.target.id==='ws-filter'||e.target.id==='ws-tag')&&typeof workshopRender==='function')workshopRender()});
   refreshCustom();
   customSetTab(CU.tab||'banners');
 }
@@ -412,11 +415,12 @@ function renderCustomPanel() {
   bs.style.setProperty('--g', grad);
   const featTop = bn.items.filter(i => i.feat && i.r === 'top');
   const art = featTop[0] || bn.items.find(i => i.r === 'top');
-  bs.classList.toggle('has-art', !!(art && art.img));
+  const artImg = art ? imgOf(cg, art).card : '';
+  bs.classList.toggle('has-art', !!artImg);
   bs.innerHTML = `<div class="bs-title">${esc(bn.name)}</div>
     <div class="bs-sub">${t('feat')}: ${featTop.length ? featTop.map(i => esc(i.n)).join(', ') : t('noFeat')}</div>
     <div class="bs-rates">${t('rates')}: ${rarLabel(cg, 'top')} ${(bn.base5 * 100).toFixed(2)}% · ${rarLabel(cg, 'mid')} ${(bn.base4 * 100).toFixed(2)}%</div>
-    ${art && art.img ? `<img class="bs-art" src="${esc(art.img)}" alt="" onerror="this.style.display='none'">` : ''}`;
+    ${art && art.img ? `<img class="bs-art" src="${esc(artImg)}" alt="" onerror="this.style.display='none'">` : ''}`;
   const guar = bn.mode === '5050' ? (B.g5 ? t('guar') : t('noguar').replace('{p}', Math.round(bn.rate * 100) + '%')) : t('noFeat');
   pt.innerHTML = `
     <div class="row"><span>${rarLabel(cg, 'top')} ${t('pityLbl')}</span><div class="bar"><i style="width:${Math.min(100, B.c5 / bn.hard * 100)}%"></i></div><span>${B.c5} / ${bn.hard}</span></div>
@@ -431,8 +435,8 @@ function renderCustomHist() {
   if (!host) return;
   if (!bn) { host.innerHTML = ''; return; }
   const S = getCUState(bn.id), cg = customGame(bn);
-  const rows = S.hist.slice(-500).reverse();
-  host.innerHTML = `<h3>${t('tabHist')}</h3><button class="btn small" data-act="custom-csv">CSV</button>${S.hist.length>500?'<p class="small-note">500 / '+S.hist.length+'</p>':''}` + (rows.length
+  const rows = S.hist.slice(-cuHistShown).reverse();
+  host.innerHTML = `<h3>${t('tabHist')}</h3><button class="btn small" data-act="custom-csv">CSV</button>${S.hist.length>rows.length?'<p class="small-note">'+rows.length+' / '+S.hist.length+'</p><button type="button" class="btn small" data-act="custhistmore">'+(G.lang==='ru'?'Показать ещё':'Show more')+'</button>':''}` + (rows.length
     ? `<div class="tbl-wrap"><table><tr><th>#</th><th>${t('date')}</th><th>${t('char')}</th><th>${t('rar')}</th><th>${t('res')}</th></tr>
       ${rows.map(r => `<tr class="rowR-${r.r}"><td>${r.i}</td><td>${tstr(r.ts)}</td><td>${esc(nm(r))}${r.r==='top'&&isChar(r)?`<button type="button" class="btn small history-poster-btn" data-history-poster="${r.i}" data-game="custom">✦ ${G.lang==='ru'?'Плакат':'Poster'}</button>`:''}</td><td>${rarLabel(cg, r.r)}</td><td>${r.f ? t('featY') : ''}</td></tr>`).join('')}</table></div>`
     : `<p class="small-note">${t('noHist')}</p>`);
@@ -496,7 +500,7 @@ function itemRowHTML(it, idx) {
       <input type="text" class="ci-img" placeholder="${t('imgUrl')}" value="${esc(it.img || '')}">
       <input type="file" class="ci-file" accept="image/*" data-act="upload">
       <input type="text" class="ci-cap" placeholder="${t('caption')}" value="${esc(it.cap || '')}">
-      ${it.img ? `<img class="thumb" src="${esc(it.img)}" alt="">` : ''}
+      ${it.img ? `<img class="thumb" src="${esc((typeof idbUrl === 'function' ? idbUrl(it.img) : '') || (typeof it.img === 'string' && it.img.startsWith('idb:') ? '' : it.img))}" alt="">` : ''}
     </div>
   </div>`;
 }
@@ -510,6 +514,7 @@ function openEditor(bn) {
   $('#mb-custom').innerHTML = `
     <nav class="ce-nav" aria-label="${G.lang==='ru'?'Создание баннера':'Banner editor'}"><button type="button" data-editor-tab="main">1 · ${G.lang==='ru'?'Основа':'Basics'}</button><button type="button" data-editor-tab="items">2 · ${G.lang==='ru'?'Награды':'Rewards'}</button><button type="button" data-editor-tab="board">3 · ${G.lang==='ru'?'Поле NTE':'NTE board'}</button><button type="button" data-editor-tab="preview">${G.lang==='ru'?'Предпросмотр':'Preview'}</button></nav><section data-editor-step="main"><div class="cedit-grid">
       <label>${t('cname')}<input type="text" id="ce-name" value="${esc(d.name)}"></label>
+      <label>${G.lang==='ru'?'Теги (через запятую)':'Tags (comma-separated)'}<input type="text" id="ce-tags" value="${esc((d.tags || []).join(', '))}" placeholder="fantasy, boss"></label>
       <label>${t('tpl')}<select id="ce-tpl">
         <option value="genshin" ${d.tpl === 'genshin' ? 'selected' : ''}>${t('tplGi')}</option>
         <option value="zzz" ${d.tpl === 'zzz' ? 'selected' : ''}>${t('tplZz')}</option>
@@ -553,7 +558,7 @@ function collectEditor() {
     base5: Number($('#ce-b5').value) / 100, base4: Number($('#ce-b4').value) / 100,
     hard: Math.max(10, Number($('#ce-hard').value) || 90), soft: Math.max(1, Number($('#ce-soft').value) || 74),
     step: .06, mode: $('#ce-mode').value, rate: Number($('#ce-rate').value) / 100,
-    items, board72: boardCollect()
+    items, board72: boardCollect(), tags: String(($('#ce-tags') && $('#ce-tags').value) || '').split(',').map(x => x.trim()).filter(Boolean).slice(0, 12)
   };
 }
 function saveEditor() {
@@ -571,6 +576,7 @@ function saveEditor() {
   }
   store('gacha_custom_ui', CU);
   saveCustoms();
+  try { if (typeof idbMigrateExisting === 'function') idbMigrateExisting().then(() => { try { refreshCustom(); } catch (e) {} }).catch(() => {}); } catch (e) {}
   $('#md-custom').hidden = true;
   refreshCustom(); customSetTab('pull');
   toast(t('saved'));
@@ -595,6 +601,7 @@ function onCustomClick(e) {
     case 'workshop': workshopOpen();break;
     case 'export-banner': {const b=CUSTOMS.find(x=>x.id===v);if(b)downloadCustom(b);break;}
     case 'import-banner': if(typeof requireAccount!=='function'||requireAccount())importFile(importCustom);break;
+    case 'custhistmore': cuHistShown += 500; renderCustomHist(); break;
     case 'custom-csv': if(bn)exportHistoryCSV('custom',getCUState(bn.id));break;
     case 'create': openEditor(null); break;
     case 'edit': { const b = CUSTOMS.find(x => x.id === v); if(b&&getCUState(b.id).cbPending){toast(G.lang==='ru'?'Сначала завершите серию на поле':'Finish the board sequence first');break;}if (b) openEditor(b); break; }
@@ -628,23 +635,31 @@ function onCustomChange(e) {
   if (e.target.matches('[data-act="upload"]')) {
     const f = e.target.files[0]; if (!f) return;
     const row = e.target.closest('.citem');
-    const reader = new FileReader();
-    reader.onload = () => {
-      const img = new Image();
-      img.onload = () => {
-        const cv = document.createElement('canvas');
-        const scale = Math.min(1, 480 / Math.max(img.width, img.height));
-        cv.width = Math.round(img.width * scale); cv.height = Math.round(img.height * scale);
-        cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
-        const url = cv.toDataURL('image/jpeg', .82);
-        $('.ci-img', row).value = url;
-        let th = $('.thumb', row);
-        if (!th) { th = document.createElement('img'); th.className = 'thumb'; row.querySelector('.row2').appendChild(th); }
-        th.src = url;
+    /* Этап 4б: картинка конвертируется в WebP и кладётся в IndexedDB; в поле остаётся ссылка "idb:…".
+       Без IndexedDB — прежний путь с JPEG-dataURL. */
+    const showThumb = url => { let th = $('.thumb', row); if (!th) { th = document.createElement('img'); th.className = 'thumb'; row.querySelector('.row2').appendChild(th); } th.src = url; };
+    const fallback = () => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const cv = document.createElement('canvas');
+          const scale = Math.min(1, 720 / Math.max(img.width, img.height));
+          cv.width = Math.round(img.width * scale); cv.height = Math.round(img.height * scale);
+          cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+          const url = cv.toDataURL('image/jpeg', .82);
+          $('.ci-img', row).value = url; showThumb(url);
+        };
+        img.src = reader.result;
       };
-      img.src = reader.result;
+      reader.readAsDataURL(f);
     };
-    reader.readAsDataURL(f);
+    if (typeof idbStoreImage === 'function') {
+      idbStoreImage(f).then(ref => {
+        if (ref) { $('.ci-img', row).value = ref; showThumb(typeof idbUrl === 'function' ? idbUrl(ref) : ''); }
+        else fallback();
+      }).catch(fallback);
+    } else fallback();
   }
 }
 
@@ -696,6 +711,7 @@ function onClick(e) {
     case 'exp': download(`gacha_${k}_history.json`, { game: k, exportedAt: new Date().toISOString(), state: eventRoot(k) }); break;
     case 'csv': exportHistoryCSV(k,S);break;
     case 'imp': importFile(obj => importGameState(k,obj)); break;
+    case 'histmore': histShown[k] = (histShown[k] || 500) + 500; renderHist(g); break;
     case 'resetg': {
       if (!confirm(t('confirmReset'))) break;
       STATES[k] = newState(); saveS(k);
