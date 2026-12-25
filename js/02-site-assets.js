@@ -1324,6 +1324,17 @@ function closeOverlay(key) {
   const gr = $('#gr-' + key); gr.classList.remove('show'); gr.innerHTML = '';
   const foot = ov.querySelector('.dupefoot'); if (foot) foot.style.display = 'none';
 }
+/* Кнопки оверлея после переноса на body: клик больше не всплывает в обработчик страницы,
+   поэтому «Закрыть»/SKIP ловим делегированием на уровне документа — только для портированных
+   оверлеев (parent = body), чтобы не дублировать домашний обработчик страницы. */
+document.addEventListener('click', function (e) {
+  const btn = e.target.closest ? e.target.closest('.ov [data-act]') : null;
+  if (!btn) return;
+  const ov = btn.closest('.ov');
+  if (!ov || ov.parentElement !== document.body) return;
+  if (btn.dataset.act === 'ovclose') closeOverlay(String(ov.id || '').replace('ov-', ''));
+  else if (btn.dataset.act === 'skip') ov.dataset.skip = '1';
+});
 
 /* =====================================================================
    6. GENSHIN — falling star → colour reveal → Capturing Radiance → splash

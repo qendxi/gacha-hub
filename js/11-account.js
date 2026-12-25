@@ -301,6 +301,8 @@
         : 'только ник «' + nick + '» + пароль — привяжите почту ниже, чтобы заходить и по почте';
       const nl = $('acc-newsletter');
       if (nl) { nl.disabled = false; nl.checked = !!(user.user_metadata && user.user_metadata.newsletter); localSet('sb-newsletter', nl.checked ? '1' : '0'); }
+      const emEl = $('acc-email');
+      if (emEl && boundEmail && !emEl.value) emEl.value = boundEmail; // привязанная почта видна сразу, а не пустое поле
     } else if (cachedNick && localGet(SESSION_FLAG) === '1') {
       /* Сессия ещё не подтверждена (загрузка или офлайн) — показываем сохранённый вход этого устройства. */
       guest.hidden = true; member.hidden = false;
@@ -388,6 +390,7 @@
   }
 
   async function doBindEmail() {
+    if (!user) { setHint('Сначала дождитесь подтверждённого входа (нужна сеть): сохранённый вход этого устройства покажет настройки, но привязать почту можно только с живой сессией.'); return; }
     const v = $('acc-email') ? $('acc-email').value.trim() : '';
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)) { setHint('Похоже, это не почта.'); return; }
     setHint('отправляем письмо…');
@@ -446,6 +449,18 @@
       get dirty() { return [...dirty]; }, get dead() { return [...dead]; }, flush, fullSync: () => fullSync(false),
       nick: () => (user ? nickOf(user) : cachedNick),
       loggedIn: () => hasLocalLogin(),
+      /* Сброс из настроек: свежее состояние пишется локально и ВЫЖИДАЕТСЯ отправка в облако до перезагрузки.
+         Иначе (раньше) ключи просто удалялись, reload уносил страницу раньше DELETE-запроса, и fullSync
+         при следующем входе восстанавливал старый прогресс из облака — «сброс не работает на устройствах». */
+      applyReset: async (fresh, delKeys) => {
+        if (!sb || !user) return false;
+        try {
+          Object.keys(fresh || {}).forEach(k => { try { localStorage.setItem(k, fresh[k]); } catch (e) {} dirty.add(k); dead.delete(k); });
+          (delKeys || []).forEach(k => { dead.add(k); dirty.delete(k); try { localStorage.removeItem(k); } catch (e) {} });
+          await flush();
+          return true;
+        } catch (e) { return false; }
+      },
       /* true — действие разрешено; false — подсказали и увели на страницу аккаунта */
       require: () => {
         if (hasLocalLogin()) return true;

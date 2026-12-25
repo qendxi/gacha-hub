@@ -600,3 +600,6 @@ html.ov-open{overflow:hidden}
 .fair-screen{height:100dvh}
 
 .acc-nav-avatar svg{width:16px;height:16px;display:block}
+
+/* .btn:hover поднимает кнопку transform-ом и сносил translateX(-50%) у центрированной «Закрыть» — она уезжала вправо */
+.ov-ok:hover{transform:translateX(-50%) translateY(-1px)}

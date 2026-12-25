@@ -36,12 +36,25 @@
     var name=b.getAttribute('data-reset');
     var label={genshin:'Genshin Impact',zzz:'Zenless Zone Zero',nte:'Neverness to Everness',custom:'Мастерская'}[name]||name;
     if(G.confirmReset!==false&&!confirm(G.lang==='ru'?('Сбросить прогресс: '+label+'?'):('Reset progress: '+label+'?')))return;
-    Object.keys(localStorage).filter(function(k){
+    var keys=Object.keys(localStorage).filter(function(k){
       if(k.indexOf('gacha_')!==0)return false;
       if(name==='custom')return k.indexOf('gacha_custom')===0;
       return k==='gacha_'+name;
-    }).forEach(function(k){localStorage.removeItem(k);});
-    location.reload();
+    });
+    /* Залогиненным свежее состояние сначала уходит в облако (хук аккаунта ждёт отправку):
+       иначе после перезагрузки fullSync поднимал старый прогресс из облака обратно. */
+    var fresh={};
+    keys.forEach(function(k){
+      if(k==='gacha_genshin'||k==='gacha_zzz'||k==='gacha_nte'){try{if(typeof newState==='function')fresh[k]=JSON.stringify(newState());}catch(err){}}
+      else if(k==='gacha_custom')fresh[k]=JSON.stringify({list:[]});
+      else if(k.indexOf('gacha_custom')===0)fresh[k]='{}';
+    });
+    var logged=false;try{logged=!!(window.__acc&&__acc.loggedIn&&__acc.loggedIn());}catch(err){}
+    var done=(logged&&window.__acc&&__acc.applyReset)?__acc.applyReset(fresh,[]):Promise.resolve(false);
+    Promise.resolve(done).catch(function(){}).then(function(ok){
+      if(!ok)keys.forEach(function(k){if(!(k in fresh))localStorage.removeItem(k);else try{localStorage.setItem(k,fresh[k]);}catch(err){}});
+      location.reload();
+    });
   });
 var _h=document.getElementById('sound-test-hint'),_u=function(){if(_h)_h.hidden=!!G.sound};var _c=document.getElementById('chk-sound');if(_c)_c.addEventListener('change',_u);_u();
 })();
