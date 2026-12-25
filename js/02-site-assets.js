@@ -487,6 +487,7 @@ const IMG_V = 'v2';
 function titleOf(g, n) { return (g.titleMap && g.titleMap[n]) || n; }
 function imgOf(g, rec) {
   if (rec.img && typeof rec.img === 'string' && rec.img.startsWith('idb:')) { const u = (typeof idbUrl === 'function') ? idbUrl(rec.img) : ''; return { card: u, hero: u }; } // этап 4б: байты в IndexedDB, ссылка резолвится из памяти
+  if (rec.img && typeof rec.img === 'string' && rec.img.startsWith('dsc:')) { const u = (typeof dscUrl === 'function') ? dscUrl(rec.img) : ''; return { card: u, hero: u }; } // этап 5: файл на Discord, свежая ссылка из кэша js/13
   if (rec.img) return { card: rec.img, hero: rec.img };
   const ea=EVENT_ART[g.key+':'+rec.n]; if(ea)return {card:ea,hero:ea};
   const embedded = SITE_ASSETS[(g.key==='genshin'?'GI:':g.key==='zzz'?'ZZ:':'NTE:')+rec.n] || (g.key==='nte' && typeof FAIR72_PORTRAITS!=='undefined' ? FAIR72_PORTRAITS[rec.n] : '');

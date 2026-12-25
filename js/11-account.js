@@ -563,7 +563,11 @@
         } catch (e) {}
         location.hash = '#/account';
         return false;
-      }
+      },
+      /* этап 5: доступ к клиенту и сессии для онлайн-мастерской */
+      sb: () => sb,
+      uid: () => (user ? user.id : null),
+      token: () => accessToken
     };
   } catch (e) {}
 
