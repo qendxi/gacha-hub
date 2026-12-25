@@ -25,6 +25,7 @@
   const SYNC_STATE = 'sb-sync-state'; // метки «когда последний раз отправляли» (сами не синхронизируются)
 
   let sb = null, user = null, accessToken = null;
+  let lastLoginState = null; // чтобы render() не дёргал refreshCustom на каждое событие авторизации
   const dirty = new Set();      // ключи, изменённые локально и ещё не отправленные
   const dead = new Set();       // ключи, удалённые локально — удалить и в облаке
   let timer = null;
@@ -108,6 +109,17 @@
   function discardGuestProgress() { wipeLocalProgress(); }
 
   function loadState() { try { return JSON.parse(localGet(SYNC_STATE) || '{}'); } catch (e) { return {}; } }
+  /* Стабильная сериализация для сравнения локального и облачного JSON: порядок ключей не в счёт,
+     иначе после перезаписи порядок «плавает» и fullSync бесконечно видит облако новее → reload-цикл. */
+  function stableStringify(v) {
+    if (Array.isArray(v)) return '[' + v.map(stableStringify).join(',') + ']';
+    if (v && typeof v === 'object') return '{' + Object.keys(v).sort().map(k => JSON.stringify(k) + ':' + stableStringify(v[k])).join(',') + '}';
+    return JSON.stringify(v);
+  }
+  function sameData(a, b) {
+    if (a === b) return true;
+    try { return stableStringify(JSON.parse(a)) === stableStringify(JSON.parse(b)); } catch (e) { return false; }
+  }
   function saveState(s) { localSet(SYNC_STATE, JSON.stringify(s)); }
 
   /* ---------- ловушка на все записи в localStorage ---------- */
@@ -223,6 +235,7 @@
         const local = localGet(r.key);
         const cloudRaw = typeof r.value === 'string' ? r.value : JSON.stringify(r.value);
         if (local === cloudRaw) continue;
+        if (local != null && sameData(local, cloudRaw)) continue; // те же данные, другой порядок ключей
         const pushedAt = st[r.key] ? Date.parse(st[r.key]) : 0;
         const cloudAt = Date.parse(r.updated_at) || 0;
         if (local == null || cloudAt > pushedAt) { localSet(r.key, cloudRaw); applied++; }
@@ -301,8 +314,13 @@
     } else {
       guest.hidden = false; member.hidden = true;
     }
-    /* После входа/выхода своя мастерская сразу меняет доступ, без перезагрузки страницы. */
-    try { if (typeof refreshCustom === 'function' && document.querySelector('#local-workshop')) refreshCustom(); } catch (e) {}
+    /* После входа/выхода своя мастерская сразу меняет доступ, без перезагрузки страницы —
+       но только когда состояние входа реально изменилось. */
+    const loginState = hasLocalLogin();
+    if (loginState !== lastLoginState) {
+      lastLoginState = loginState;
+      try { if (typeof refreshCustom === 'function' && document.querySelector('#local-workshop')) refreshCustom(); } catch (e) {}
+    }
   }
 
   function errText(e) {
