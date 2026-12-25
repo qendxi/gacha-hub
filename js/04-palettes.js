@@ -348,7 +348,7 @@ function buildCustom() {
       <div class="ws-toolbar"><input id="ws-search" type="search" placeholder="${G.lang==='ru'?'Поиск баннера или персонажа':'Search banner or character'}" aria-label="${G.lang==='ru'?'Поиск':'Search'}"><select id="ws-filter" aria-label="${G.lang==='ru'?'Игра':'Game'}"><option value="all">${G.lang==='ru'?'Все игры':'All games'}</option><option value="genshin">Genshin Impact</option><option value="zzz">Zenless Zone Zero</option><option value="nte">Neverness to Everness</option></select><button type="button" class="ws-tool" data-ws="import">↓ ${G.lang==='ru'?'Импорт JSON':'Import JSON'}</button><button type="button" class="ws-tool primary" data-ws="create">＋ ${G.lang==='ru'?'Создать баннер':'Create banner'}</button></div>
       <div class="ws-intro"><h3>${G.lang==='ru'?'Ваша коллекция баннеров':'Your banner collection'}</h3><small id="ws-count"></small></div><div id="ws-grid" class="ws-grid"></div><details class="ws-footnote"><summary>${G.lang==='ru'?'Что входит в экспорт':'What is included in export'}</summary><p>${G.lang==='ru'?'В экспорт входят баннер, поле и встроенные изображения; внешние изображения остаются ссылками. История и баланс в экспорт баннера не входят — для сохранения прогресса используйте «Экспорт всех» в настройках. Звуковые файлы хранятся отдельно.':'Banner export includes the board and embedded images; external images remain links. History and balance are excluded — use Export all in settings to back up progress. Audio files are stored separately.'}</p></details>
     </div></section>
-    <section class="builder-section" data-custom-panel="shared" hidden><div class="shared-panel"><div class="shared-icon" aria-hidden="true">◇</div><h2>${G.lang==='ru'?'Общая мастерская':'Shared workshop'}</h2><p>${G.lang==='ru'?'Здесь будет закрытый каталог для вас и приглашённых друзей. Публикация и обмен станут доступны после подключения сервера и системы приглашений.':'A private catalog for you and invited friends will appear here. Publishing and sharing require a server and an invitation system.'}</p><span class="status">${G.lang==='ru'?'ОНЛАЙН НЕ ПОДКЛЮЧЁН':'ONLINE NOT CONNECTED'}</span></div></section>
+    <section class="builder-section" data-custom-panel="shared" hidden><div class="shared-panel"><div class="shared-icon" aria-hidden="true">◇</div><h2>${G.lang==='ru'?'Общая мастерская':'Shared workshop'}</h2><p>${G.lang==='ru'?'Здесь будет закрытый каталог для вас и приглашённых друзей. Смотреть каталог можно без входа; установка и скачивание баннеров — после входа. Публикация и обмен станут доступны после подключения сервера и системы приглашений.':'A private catalog for you and invited friends will appear here. Anyone can browse it without signing in; installing and downloading banners requires an account. Publishing and sharing require a server and an invitation system.'}</p><span class="status">${G.lang==='ru'?'ОНЛАЙН НЕ ПОДКЛЮЧЁН':'ONLINE NOT CONNECTED'}</span></div></section>
     <section class="builder-section" data-custom-panel="collection" hidden><div id="collection-custom"></div></section>
     <section class="builder-section" data-custom-panel="history" hidden><div class="panel" id="cuhist"></div></section>
   </div>
@@ -501,6 +501,8 @@ function itemRowHTML(it, idx) {
   </div>`;
 }
 function openEditor(bn) {
+  /* Этап 4а: создание и изменение баннеров своей мастерской — только после входа (каталог виден всем). */
+  if (typeof requireAccount === 'function' && !requireAccount()) return;
   editId = bn ? bn.id : null;
   const d = bn || { name:'', tpl:'genshin', c1:'#c8972b', c2:'#2b1d05', cost:160, base5:.006, base4:.051, hard:90, soft:74, step:.06, mode:'5050', rate:.5,
     items:[ { n:'', ru:'', r:'top', t:'char', el:'Pyro', wp:'', img:'', cap:'', feat:true }, { n:'', ru:'', r:'mid', t:'char', el:'Hydro', wp:'', img:'', cap:'', feat:false }, { n:'', ru:'', r:'low', t:'weapon', el:'Weapon', wp:'', img:'', cap:'', feat:false } ] };
@@ -592,11 +594,12 @@ function onCustomClick(e) {
     case 'custom-board': if(bn?.board72)cbOpen(bn); break;
     case 'workshop': workshopOpen();break;
     case 'export-banner': {const b=CUSTOMS.find(x=>x.id===v);if(b)downloadCustom(b);break;}
-    case 'import-banner': importFile(importCustom);break;
+    case 'import-banner': if(typeof requireAccount!=='function'||requireAccount())importFile(importCustom);break;
     case 'custom-csv': if(bn)exportHistoryCSV('custom',getCUState(bn.id));break;
     case 'create': openEditor(null); break;
     case 'edit': { const b = CUSTOMS.find(x => x.id === v); if(b&&getCUState(b.id).cbPending){toast(G.lang==='ru'?'Сначала завершите серию на поле':'Finish the board sequence first');break;}if (b) openEditor(b); break; }
     case 'del': {
+      if(typeof requireAccount==='function'&&!requireAccount())break;
       if(getCUState(v).cbPending){toast(G.lang==='ru'?'Сначала завершите серию на поле':'Finish the board sequence first');break;}
       if (!confirm(t('confirmReset'))) break;
       CUSTOMS = CUSTOMS.filter(x => x.id !== v);

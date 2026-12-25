@@ -3,7 +3,7 @@
    - навигации (сама страница) — network-first, офлайн → кэш;
    - картинки — cache-first (имена файлов содержат хэш контента, они не меняются);
    - css/js/manifest — stale-while-revalidate: показ из кэша сразу, обновление в фоне. */
-const CACHE = 'gacha-hub-v23';
+const CACHE = 'gacha-hub-v24';
 
 self.addEventListener('install', () => { self.skipWaiting(); });
 

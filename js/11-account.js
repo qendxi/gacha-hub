@@ -7,7 +7,10 @@
      и в облаке (таблица saves: ключ → текстовое значение → время изменения);
    - при входе: грязное отправляется наверх, потом приходит облако; где время новее — то и выигрывает;
      если применились чужие изменения — страница перезагружается с обновлёнными данными;
-   - офлайн: всё локально работает как раньше, отправка отложится до сети.
+   - офлайн: всё локально работает как раньше, отправка отложится до сети;
+   - этап 4а: аккаунт живёт на отдельной странице #/account; ник в шапке сайта берётся из кэша
+     этого устройства (sb-last-nick, в облако не уходит), а сессия Supabase сверяется в фоне —
+     поэтому после F5 вход и ник на устройстве не сбрасываются, даже без сети.
    Любая ошибка здесь НИКОГДА не ломает приложение — только показывает статус. */
 (function () {
   'use strict';
@@ -37,6 +40,30 @@
   const emailOf = n => slug(n) + '@' + EMAIL_DOMAIN;
   const localGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   const localSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+
+  /* Этап 4а: последний ник + факт входа кэшируются на этом устройстве, чтобы шапка сразу после
+     перезагрузки показывала ник, не дожидаясь сервера. Ключи sb-… синхронизация пропускает. */
+  const LAST_NICK = 'sb-last-nick';
+  const SESSION_FLAG = 'sb-session-cached';
+  let cachedNick = localGet(LAST_NICK) || '';
+  function nickOf(u) {
+    if (!u) return '';
+    const meta = u.user_metadata && u.user_metadata.username;
+    if (meta) return String(meta);
+    const em = String(u.email || '');
+    if (em.endsWith('@' + EMAIL_DOMAIN)) return em.slice(0, -(EMAIL_DOMAIN.length + 1));
+    return em.split('@')[0] || em;
+  }
+  function rememberSession(u) {
+    const n = nickOf(u);
+    if (n) { cachedNick = n; localSet(LAST_NICK, n); localSet(SESSION_FLAG, '1'); }
+  }
+  function forgetSession() {
+    cachedNick = '';
+    try { localStorage.removeItem(LAST_NICK); localStorage.removeItem(SESSION_FLAG); } catch (e) {}
+  }
+  /* Доступ к своей мастерской: подтверждённая сессия ИЛИ сохранённый вход этого устройства (офлайн). */
+  function hasLocalLogin() { return !!user || !!(cachedNick && localGet(SESSION_FLAG) === '1'); }
 
   function loadState() { try { return JSON.parse(localGet(SYNC_STATE) || '{}'); } catch (e) { return {}; } }
   function saveState(s) { localSet(SYNC_STATE, JSON.stringify(s)); }
@@ -174,19 +201,46 @@
   function setHint(t) { const el = $('acc-hint'); if (el) el.innerHTML = '<small>' + t + '</small>'; }
   function setStatus(t) { const el = $('acc-status'); if (el) el.innerHTML = '<small>' + t + '</small>'; }
 
+  /* Чип аккаунта в шапках сайта (главная + внутренняя навигация): ник виден сразу из кэша устройства. */
+  function paintNav() {
+    const ru = !(typeof G !== 'undefined' && G.lang === 'en'); // G объявлена let-ом в 02, window.G не существует
+    const nick = user ? nickOf(user) : cachedNick;
+    document.querySelectorAll('.acc-nav-label').forEach(el => { el.textContent = nick || (ru ? 'Войти' : 'Sign in'); });
+    document.querySelectorAll('.acc-nav-avatar').forEach(el => { el.textContent = nick ? nick.charAt(0).toUpperCase() : '?'; });
+    document.querySelectorAll('.acc-nav-link').forEach(el => {
+      el.classList.toggle('is-logged', !!nick);
+      el.title = nick ? (ru ? 'Аккаунт: ' : 'Account: ') + nick : (ru ? 'Войти в аккаунт' : 'Sign in');
+      el.setAttribute('aria-label', el.title);
+    });
+    const h = $('accountHeading'), intro = $('accountIntro');
+    if (h) h.textContent = ru ? 'Аккаунт' : 'Account';
+    if (intro) intro.textContent = ru
+      ? 'Вход по нику и паролю. Ник и сессия сохраняются на этом устройстве — после обновления страницы вы останетесь в аккаунте, а прогресс продолжит синхронизироваться.'
+      : 'Sign in with a nickname and password. Your nickname and session stay on this device — refreshing the page keeps you signed in while your progress keeps syncing.';
+  }
+
   function render() {
     const guest = $('acc-guest'), member = $('acc-member');
+    paintNav();
     if (!guest || !member) return;
     if (!sb) { setStatus('аккаунт недоступен (нет модуля)'); return; }
     if (user) {
       guest.hidden = true; member.hidden = false;
-      const nick = (user.user_metadata && user.user_metadata.username) || user.email || '—';
+      const nick = nickOf(user) || '—';
       const nameEl = $('acc-name');
       if (nameEl) nameEl.textContent = nick + (String(user.email || '').endsWith('gacha-hub.app') ? '' : ' · почта привязана');
-      setSync('синхронизировано ✓');
+      setSync(navigator.onLine === false ? 'на устройстве выполнен вход — синк продолжится при появлении сети' : 'синхронизировано ✓');
+    } else if (cachedNick && localGet(SESSION_FLAG) === '1') {
+      /* Сессия ещё не подтверждена (загрузка или офлайн) — показываем сохранённый вход этого устройства. */
+      guest.hidden = true; member.hidden = false;
+      const nameEl = $('acc-name');
+      if (nameEl) nameEl.textContent = cachedNick;
+      setSync('вход на этом устройстве сохранён — проверяем сессию…');
     } else {
       guest.hidden = false; member.hidden = true;
     }
+    /* После входа/выхода своя мастерская сразу меняет доступ, без перезагрузки страницы. */
+    try { if (typeof refreshCustom === 'function' && document.querySelector('#local-workshop')) refreshCustom(); } catch (e) {}
   }
 
   function errText(e) {
@@ -226,6 +280,7 @@
   async function doLogout() {
     try { flushOnExit(); await sb.auth.signOut(); } catch (e) {}
     dirty.clear(); dead.clear();
+    forgetSession(); user = null; accessToken = null; // выход — единственное место, где кэш устройства сбрасывается
     render(); setHint('Пока не вошли — данные локальные.');
   }
 
@@ -253,14 +308,35 @@
     });
   }
 
-  /* отладочный доступ (не мешает работе) */
-  try { window.__acc = { get dirty() { return [...dirty]; }, get dead() { return [...dead]; }, flush, fullSync: () => fullSync(false) }; } catch (e) {}
+  /* отладочный доступ (не мешает работе) + ворота этапа 4а для мастерской */
+  try {
+    window.__acc = {
+      get dirty() { return [...dirty]; }, get dead() { return [...dead]; }, flush, fullSync: () => fullSync(false),
+      nick: () => (user ? nickOf(user) : cachedNick),
+      loggedIn: () => hasLocalLogin(),
+      /* true — действие разрешено; false — подсказали и увели на страницу аккаунта */
+      require: () => {
+        if (hasLocalLogin()) return true;
+        const ru = !(typeof G !== 'undefined' && G.lang === 'en'); // G объявлена let-ом в 02, window.G не существует
+        try {
+          if (typeof toast === 'function') toast(ru
+            ? 'Сначала войдите в аккаунт: установка, скачивание и своя мастерская — после входа. Каталог можно смотреть без входа.'
+            : 'Sign in first: installing, downloading and your workshop require an account. The catalog stays browsable without signing in.');
+        } catch (e) {}
+        location.hash = '#/account';
+        return false;
+      }
+    };
+  } catch (e) {}
 
   if (sb) {
     wire();
+    render(); // сразу показываем ник из кэша этого устройства, серверную проверку делаем в фоне ниже
     sb.auth.onAuthStateChange((event, session) => {
       user = (session && session.user) || null;
       accessToken = (session && session.access_token) || null;
+      if (user) rememberSession(user);
+      if (event === 'SIGNED_OUT') forgetSession();
       render();
       if (event === 'SIGNED_IN' && user) fullSync(false);
     });
@@ -268,11 +344,15 @@
     sb.auth.getSession().then(({ data }) => {
       if (data && data.session) {
         user = data.session.user; accessToken = data.session.access_token;
+        rememberSession(user);
         render(); fullSync(false);
+      } else {
+        render(); // сессии нет — кэш устройства сохраняет ник и локальный доступ (офлайн-режим)
       }
-    }).catch(() => {});
+    }).catch(() => { render(); });
   } else {
     wire();
+    render();
     setStatus('модуль аккаунта не загрузился');
   }
 })();

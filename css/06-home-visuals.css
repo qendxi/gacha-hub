@@ -556,3 +556,21 @@ div[id^="hist-"] table{min-width:600px}
 div[id^="hist-"]::-webkit-scrollbar{height:6px}
 div[id^="hist-"]::-webkit-scrollbar-thumb{background:rgba(127,127,127,.5);border-radius:3px}
 
+/* --- Этап 4а: отдельная страница аккаунта (#/account) + чип ника в шапке ---
+   Страница по аналогии с настройками: те же строки .qo-rows/.qo-row, карточка поверх фона страницы. */
+#page-account{background-image:linear-gradient(rgba(10,12,20,.92),rgba(8,10,16,.96)),var(--nte-bg)!important;background-size:cover!important;background-position:center!important;background-attachment:fixed!important}
+.account-wrap{max-width:760px}
+.account-card{border:1px solid #ffffff1c;border-radius:18px;background:#10141dd9;padding:18px;box-shadow:0 18px 44px #0008}
+.account-card .qo-row input[type=text],.account-card .qo-row input[type=password],.account-card .qo-row input[type=email]{flex:1;min-width:0}
+.acc-nav-link{text-decoration:none!important}
+.acc-nav-avatar{width:22px;height:22px;flex:none;border-radius:50%;display:grid;place-items:center;background:#ffffff14;border:1px solid #ffffff2e;font-size:10px;font-weight:800;line-height:1}
+.acc-nav-link.is-logged .acc-nav-avatar{background:linear-gradient(180deg,#ecd9a8,#caa763);border-color:#e6cf9a;color:#2c2412}
+.acc-nav-label{max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:860px){
+  /* на мобильном иконки стат/настроек свёрнуты в значки, а ник аккаунта остаётся видимым */
+  .site-nav-quick.acc-nav-link .acc-nav-avatar{display:grid!important}
+  .site-nav-quick.acc-nav-link .acc-nav-label{display:inline!important;max-width:84px}
+}
+@media(max-width:600px){.site-nav-quick.acc-nav-link .acc-nav-label{max-width:64px}}
+@media(max-width:700px){#page-account{background-attachment:scroll!important}}
+
