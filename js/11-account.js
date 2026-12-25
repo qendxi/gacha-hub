@@ -233,7 +233,13 @@
         if (k && !SKIP(k) && !cloud.has(k) && !dirty.has(k)) dirty.add(k);
       }
       await flush();
-      if (applied) { setSync('данные обновлены из облака ✓'); setTimeout(() => location.reload(), 700); }
+      if (applied) {
+        setSync('данные обновлены из облака ✓');
+        try {
+          const lastReload = Number(sessionStorage.getItem('acc-sync-reload') || 0);
+          if (Date.now() - lastReload > 10000) { sessionStorage.setItem('acc-sync-reload', String(Date.now())); setTimeout(() => location.reload(), 700); }
+        } catch (e) { setTimeout(() => location.reload(), 700); }
+      }
       else setSync('синхронизировано ✓');
     } catch (e) { setSync('синхронизация отложена — повторим позже'); }
   }
@@ -248,7 +254,10 @@
     const ru = !(typeof G !== 'undefined' && G.lang === 'en'); // G объявлена let-ом в 02, window.G не существует
     const nick = user ? nickOf(user) : cachedNick;
     document.querySelectorAll('.acc-nav-label').forEach(el => { el.textContent = nick || (ru ? 'Войти' : 'Sign in'); });
-    document.querySelectorAll('.acc-nav-avatar').forEach(el => { el.textContent = nick ? nick.charAt(0).toUpperCase() : '?'; });
+    document.querySelectorAll('.acc-nav-avatar').forEach(el => {
+      if (nick) el.textContent = nick.charAt(0).toUpperCase();
+      else el.innerHTML = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c1.4-3.6 4.2-5.4 7.5-5.4s6.1 1.8 7.5 5.4"/></svg>';
+    });
     document.querySelectorAll('.acc-nav-link').forEach(el => {
       el.classList.toggle('is-logged', !!nick);
       el.title = nick ? (ru ? 'Аккаунт: ' : 'Account: ') + nick : (ru ? 'Войти в аккаунт' : 'Sign in');
@@ -372,11 +381,29 @@
   }
 
   /* ---------- запуск ---------- */
+  let accMode = 'login'; // 'login' | 'register' — у формы два разных состояния (см. setAccMode)
+  function setAccMode(m) {
+    accMode = m === 'register' ? 'register' : 'login';
+    const reg = accMode === 'register';
+    const t = $('acc-mode-title'), sub = $('acc-mode-sub'), lab = $('acc-mode-nick-label'), submit = $('acc-submit'), bl = $('acc-mode-login'), br = $('acc-mode-register');
+    if (t) t.textContent = reg ? 'Регистрация' : 'Вход в аккаунт';
+    if (sub) sub.textContent = reg
+      ? 'Придумайте ник и пароль. Почту можно привязать позже в настройках аккаунта — для входа по почте'
+      : 'Войдите по нику или привязанной почте — прогресс подгрузится из облака';
+    if (lab) lab.textContent = reg ? 'Ник для нового аккаунта' : 'Ник или почта';
+    if (submit) submit.textContent = reg ? 'Создать аккаунт' : 'Войти';
+    if (bl) { bl.classList.toggle('primary', !reg); bl.classList.toggle('ghost', reg); }
+    if (br) { br.classList.toggle('primary', reg); br.classList.toggle('ghost', !reg); }
+    const nickEl = $('acc-nick'); if (nickEl) nickEl.placeholder = reg ? 'например, arow (латиница, 3–20)' : 'ник или you@mail.com';
+    const passEl = $('acc-pass'); if (passEl) passEl.autocomplete = reg ? 'new-password' : 'current-password';
+  }
   function wire() {
-    if (!$('acc-login')) return;
-    $('acc-login').addEventListener('click', () => doLogin(false));
-    $('acc-register').addEventListener('click', () => doLogin(true));
-    $('acc-logout').addEventListener('click', doLogout);
+    if (!$('acc-submit')) return;
+    $('acc-submit').addEventListener('click', () => doLogin(accMode === 'register'));
+    if ($('acc-mode-login')) $('acc-mode-login').addEventListener('click', () => setAccMode('login'));
+    if ($('acc-mode-register')) $('acc-mode-register').addEventListener('click', () => setAccMode('register'));
+    document.querySelectorAll('.acc-logout-btn').forEach(b => b.addEventListener('click', doLogout));
+    setAccMode('login');
     $('acc-email-btn').addEventListener('click', doBindEmail);
     const nl = $('acc-newsletter');
     if (nl) nl.addEventListener('change', async () => {
@@ -391,7 +418,7 @@
     });
     ['acc-nick', 'acc-pass'].forEach(id => {
       const el = $(id);
-      if (el) el.addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(false); });
+      if (el) el.addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(accMode === 'register'); });
     });
   }
 
@@ -423,7 +450,9 @@
     sb.auth.onAuthStateChange((event, session) => {
       user = (session && session.user) || null;
       accessToken = (session && session.access_token) || null;
-      if (user && event === 'SIGNED_IN' && !guestResetDone) { discardGuestProgress(); guestResetDone = true; }
+      /* Только первый явный вход с этого устройства (флага сессии ещё нет): при обычном восстановлении
+         сессии SIGNED_IN может прилетать после каждого F5 — без флага-проверки wipe+fullSync давал бесконечный reload-цикл. */
+      if (user && event === 'SIGNED_IN' && !guestResetDone && !localGet(SESSION_FLAG)) { discardGuestProgress(); guestResetDone = true; }
       if (user) rememberSession(user);
       if (event === 'SIGNED_OUT') forgetSession();
       render();

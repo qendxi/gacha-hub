@@ -598,3 +598,5 @@ html.ov-open{overflow:hidden}
 #ov-genshin .ov-grid,#ov-zzz .ov-grid,#ov-nte .ov-grid,#ov-custom .ov-grid{padding-bottom:104px!important}
 .ov-stage video{max-width:100%;max-height:100%}
 .fair-screen{height:100dvh}
+
+.acc-nav-avatar svg{width:16px;height:16px;display:block}
