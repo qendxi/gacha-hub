@@ -2,8 +2,9 @@
    Стратегии:
    - навигации (сама страница) — network-first, офлайн → кэш;
    - картинки — cache-first (имена файлов содержат хэш контента, они не меняются);
-   - css/js/manifest — stale-while-revalidate: показ из кэша сразу, обновление в фоне. */
-const CACHE = 'gacha-hub-v24';
+   - css/js/manifest — network-first, офлайн → кэш (иначе после деплоя новый HTML встречался
+     со старым JS: роуты/кнопки не работали до второго обновления). */
+const CACHE = 'gacha-hub-v25';
 
 self.addEventListener('install', () => { self.skipWaiting(); });
 
@@ -44,15 +45,16 @@ self.addEventListener('fetch', (e) => {
       return res;
     }
 
-    // css/js/manifest: сразу из кэша, параллельно — обновление.
-    const hit = await c.match(r, { ignoreSearch: true });
-    const net = fetch(r).then(res => {
+    // css/js/manifest: сеть первична, кэш — только без интернета (версии файлов не хэшируются,
+    // stale-while-revalidate давал новому HTML старый JS — см. этап 4а).
+    try {
+      const res = await fetch(r);
       if (res && res.status === 200) c.put(r, res.clone());
       return res;
-    }).catch(() => null);
-    if (hit) { net.catch(() => {}); return hit; }
-    const res = await net;
-    if (res) return res;
-    throw new Error('offline');
+    } catch (err) {
+      const hit = await c.match(r, { ignoreSearch: true });
+      if (hit) return hit;
+      throw err;
+    }
   })());
 });
