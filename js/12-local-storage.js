@@ -11,7 +11,7 @@
   const VSTORE = 'versions'; // этап 6: версии баннеров (только локально, картинки дедуплицируются по хэшу)
   const idbBroken = !window.indexedDB;
   const urls = new Map(); // key -> objectURL
-  let dbPromise = null, preloadPromise = null, idbBusy = false; // импорт идёт: GC в это время не трогает хранилище (картинки ещё не привязаны к баннерам)
+  let dbPromise = null, preloadPromise = null, preloadDoneAt = 0, lastForcedPreload = 0, idbBusy = false; // импорт идёт: GC в это время не трогает хранилище (картинки ещё не привязаны к баннерам)
 
   const $id = id => document.getElementById(id);
   const ruText = () => !(typeof G !== 'undefined' && G && G.lang === 'en');
@@ -64,6 +64,7 @@
   async function idbPutBlob(blob) {
     const key = await idbHash(await blob.arrayBuffer());
     if (!urls.has(key)) await idbPutRaw(key, blob);
+    else { const existing = await idbGetBlobObj(key); if (!existing) await idbPutRaw(key, blob); } // этап 7: кэш objectURL мог пережить потерю записи в базе — проверяем саму базу
     return key;
   }
   async function idbGetBlobObj(key) {
@@ -82,6 +83,7 @@
     if (typeof ref !== 'string' || !ref.startsWith('idb:')) return '';
     const u = urls.get(ref.slice(4));
     if (!u && !preloadPromise) idbPreload().catch(() => {});
+    else if (!u && preloadDoneAt && Date.now() - preloadDoneAt > 3000 && Date.now() - lastForcedPreload > 5000) { lastForcedPreload = Date.now(); idbPreload(true).catch(() => {}); } // этап 7: промах после завершённого прелоада — перечитать хранилище (блобы могли появиться позже)
     return u || '';
   }
   function idbAfterLoad() {
@@ -98,6 +100,7 @@
         for (const r of recs) { if (r && r.key && r.blob && !urls.has(r.key)) urls.set(r.key, URL.createObjectURL(r.blob)); }
         idbAfterLoad();
       } catch (e) { /* хранилище недоступно — картинки останутся пустыми, приложение работает */ }
+      preloadDoneAt = Date.now();
     })();
     return preloadPromise;
   }
@@ -199,6 +202,15 @@
         }
       }
     } catch (e) {}
+    try { // этап 7: висячие idb:-ссылки (блоб потерян, напр. GC-гонка при первом входе) — синк перетянет облако и контракт запишет блобы заново
+      if (!idbBusy && typeof CUSTOMS !== 'undefined' && Array.isArray(CUSTOMS)) {
+        const have = new Set(await idbKeys());
+        let dangling = false;
+        const chkRef = v => { if (typeof v === 'string' && v.startsWith('idb:') && !have.has(v.slice(4))) dangling = true; };
+        for (const b of CUSTOMS) { chkRef(b.bg); for (const it of (b.items || [])) chkRef(it && it.img); }
+        if (dangling && window.__acc && __acc.fullSync && __acc.loggedIn && __acc.loggedIn()) setTimeout(() => { try { __acc.fullSync(); } catch (e) {} }, 2000);
+      }
+    } catch (e) {}
     if (changedC && typeof saveCustoms === 'function') saveCustoms();
     if (changedS && typeof saveCUState === 'function') saveCUState();
     if (changedC || changedS) {
@@ -214,6 +226,12 @@
       const keep = new Set();
       const addRef = v => { if (typeof v === 'string' && v.startsWith('idb:')) keep.add(v.slice(4)); };
       try { for (const b of CUSTOMS) { for (const it of (b.items || [])) addRef(it.img); addRef(b.bg); } } catch (e) {}
+      try { // этап 7: сырой localStorage — синк мог обновить его раньше in-memory CUSTOMS, иначе GC сносит свежие блобы
+        const rawG = (typeof localGet === 'function' ? localGet('gacha_custom') : (function () { try { return localStorage.getItem('gacha_custom'); } catch (e) { return ''; } })()) || '';
+        const parsedG = JSON.parse(rawG);
+        const lstG = parsedG && parsedG.list ? parsedG.list : parsedG;
+        if (Array.isArray(lstG)) for (const b of lstG) { if (!b) continue; for (const it of (b.items || [])) addRef(it && it.img); addRef(b.bg); }
+      } catch (e) {}
       try { const vs = await idbTxS(VSTORE, 'readonly', st2 => st2.getAll()) || []; for (const v of vs) { const d = v && v.def; if (d) { for (const it of (d.items || [])) addRef(it.img); addRef(d.bg); } } } catch (e) {} // этап 6: картинки версий тоже живые
       try {
         if (typeof CUSTATES === 'object' && CUSTATES) for (const id of Object.keys(CUSTATES)) {
@@ -221,8 +239,14 @@
           if (st && Array.isArray(st.hist)) for (const r of st.hist) addRef(r && r.img);
         }
       } catch (e) {}
-      document.querySelectorAll('#ce-items .ci-img').forEach(el => addRef(el.value));
-      for (const k of await idbKeys()) if (!keep.has(k)) await idbDeleteKey(k);
+      try { document.querySelectorAll('#ce-items .citem').forEach(row => { const ii = row.querySelector('.ci-img'); if (ii) { addRef(ii.value); addRef(ii.dataset && ii.dataset.ref); } const th = row.querySelector('.thumb'); if (th && th.dataset) addRef(th.dataset.ref); }); } catch (e) {} // этап 7: несохранённые картинки открытого редактора (data-ref)
+      const nowTs = Date.now();
+      const recs = (await idbTx('readonly', os => os.getAll())) || [];
+      for (const r of recs) {
+        if (!r || !r.key || keep.has(r.key)) continue;
+        if (r.ts && nowTs - r.ts < 120000) continue; // этап 7: свежезаписанное не трогаем — защита от гонок с синком/применением облака
+        await idbDeleteKey(r.key);
+      }
     } catch (e) {}
   }
 

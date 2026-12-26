@@ -694,3 +694,11 @@ img.pw-thumb{width:34px;height:34px;object-fit:cover;border-radius:6px;vertical-
 @media(max-width:640px){
   #md-custom .modal-box{max-height:96vh;border-radius:12px}
 }
+
+/* ===== Этап 7: кадрирование картинок при загрузке ===== */
+.crop-box{width:min(640px,100%)}
+.crop-frame{position:relative;width:100%;overflow:hidden;border-radius:10px;border:1px solid rgba(255,255,255,.22);background:#000;touch-action:none;cursor:grab;margin:12px 0}
+.crop-frame:active{cursor:grabbing}
+.crop-img{position:absolute;left:0;top:0;max-width:none;user-select:none;-webkit-user-drag:none;pointer-events:none}
+.crop-zoom{display:flex;align-items:center;gap:10px;margin:2px 0 4px}
+.crop-zoom input{flex:1;accent-color:#ffd76b}

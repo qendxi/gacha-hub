@@ -219,6 +219,7 @@
         /* Этап 4б: в облаке определения баннеров хранятся со встроенными картинками (dataURL),
            локально — короткими idb-ссылками. Перед отправкой разворачиваем. */
         if (k === 'gacha_custom' && typeof idbExpandList === 'function') { try { const parsed = JSON.parse(raw); val = JSON.stringify({ list: await idbExpandList(parsed.list || parsed) }); } catch (e) {} }
+        if (k === 'gacha_custom' && val.includes('"idb:')) continue; // этап 7: блоб потерян локально — не затираем облачную копию висячей ссылкой; синк перетянет её обратно
         rows.push({ key: k, value: val, updated_at: now });
         st[k] = now;
       }
@@ -236,7 +237,8 @@
     const now = new Date().toISOString();
     try {
       const rows = [];
-      for (const k of dirty) { const raw = localGet(k); if (raw != null) rows.push({ key: k, value: raw, updated_at: now }); }
+      for (const k of dirty) { const raw = localGet(k); if (raw == null) continue; if (k === 'gacha_custom' && raw.includes('"idb:')) continue; // этап 7: keepalive-flush не умеет разворачивать IDB — не отравляем облако
+        rows.push({ key: k, value: raw, updated_at: now }); }
       if (rows.length) {
         fetch(URL_ + '/rest/v1/saves?on_conflict=user_id,key', {
           method: 'POST', keepalive: true,

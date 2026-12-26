@@ -462,28 +462,116 @@ function edBgInitUI(bn) {
   } else if (bg) { sel.value = '__image'; edBgRef = bg; }
   else sel.value = '';
   edBgSyncUI();
+  if (edBgRef.startsWith('idb:') && window.__storage4b && __storage4b.getBlob) {
+    __storage4b.getBlob(edBgRef.slice(4)).then(bl => {
+      if (!bl) return;
+      const pv = document.getElementById('ce-bg-preview'); if (!pv) return;
+      pv.style.backgroundImage = 'linear-gradient(180deg,#00000073,#000000b8),url("' + URL.createObjectURL(bl) + '")';
+      pv.style.backgroundSize = 'cover'; pv.style.backgroundPosition = 'center';
+    }).catch(() => {});
+  }
 }
+function openCropDialog(file, aspect, onDone) {
+  /* Этап 7: пользователь сам выбирает видимую часть картинки (фон 16:9, награды 1:1). */
+  const ruL = G.lang === 'ru';
+  const url = URL.createObjectURL(file);
+  const v = document.createElement('div');
+  v.className = 'ws-preview crop-overlay'; v.setAttribute('role', 'dialog'); v.setAttribute('aria-modal', 'true');
+  v.innerHTML = '<div class="ws-preview-box crop-box">' +
+    '<div class="ws-preview-top"><div><h3 style="margin:0">✂️ ' + (ruL ? 'Кадрирование' : 'Crop') + '</h3><small>' + (ruL ? 'Тяни картинку и крути масштаб — видна будет только часть в рамке' : 'Drag the image and zoom — only the framed part will be used') + '</small></div>' +
+    '<button type="button" class="workshop-x" data-crop="cancel" aria-label="' + (ruL ? 'Закрыть' : 'Close') + '">×</button></div>' +
+    '<div class="crop-frame"><img class="crop-img" alt=""></div>' +
+    '<label class="crop-zoom">🔍 <input type="range" class="crop-range" min="100" max="300" value="100" aria-label="' + (ruL ? 'Масштаб' : 'Zoom') + '"></label>' +
+    '<div class="ws-actions">' +
+    '<button type="button" class="primary" data-crop="ok">✓ ' + (ruL ? 'Применить' : 'Apply') + '</button>' +
+    '<button type="button" data-crop="cancel">' + (ruL ? 'Отмена' : 'Cancel') + '</button></div></div>';
+  document.body.appendChild(v);
+  const img = v.querySelector('.crop-img');
+  const frame = v.querySelector('.crop-frame');
+  const range = v.querySelector('.crop-range');
+  frame.style.aspectRatio = String(aspect);
+  const st = { natW: 0, natH: 0, zoom: 1, x: 0, y: 0 };
+  function baseScale() { return Math.max(frame.clientWidth / st.natW, frame.clientHeight / st.natH); }
+  function clampPos() {
+    const fw = frame.clientWidth, fh = frame.clientHeight;
+    const bs = baseScale() * st.zoom;
+    st.x = Math.min(0, Math.max(fw - st.natW * bs, st.x));
+    st.y = Math.min(0, Math.max(fh - st.natH * bs, st.y));
+  }
+  function render() {
+    if (!st.natW) return;
+    clampPos();
+    const bs = baseScale() * st.zoom;
+    img.style.width = (st.natW * bs) + 'px';
+    img.style.height = (st.natH * bs) + 'px';
+    img.style.transform = 'translate(' + st.x + 'px,' + st.y + 'px)';
+  }
+  function center() {
+    const fw = frame.clientWidth, fh = frame.clientHeight;
+    const bs = baseScale() * st.zoom;
+    st.x = (fw - st.natW * bs) / 2;
+    st.y = (fh - st.natH * bs) / 2;
+    render();
+  }
+  img.onload = () => { st.natW = img.naturalWidth; st.natH = img.naturalHeight; if (st.natW) center(); };
+  img.src = url;
+  let drag = null;
+  frame.addEventListener('pointerdown', e => {
+    drag = { px: e.clientX, py: e.clientY, x: st.x, y: st.y };
+    try { frame.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  frame.addEventListener('pointermove', e => {
+    if (!drag) return;
+    st.x = drag.x + (e.clientX - drag.px);
+    st.y = drag.y + (e.clientY - drag.py);
+    render();
+  });
+  const endDrag = () => { drag = null; };
+  frame.addEventListener('pointerup', endDrag);
+  frame.addEventListener('pointercancel', endDrag);
+  range.addEventListener('input', () => { st.zoom = Number(range.value) / 100; render(); });
+  const onResize = () => render();
+  window.addEventListener('resize', onResize);
+  let finished = false;
+  function cleanup() {
+    window.removeEventListener('resize', onResize);
+    try { URL.revokeObjectURL(url); } catch (e) {}
+    v.remove();
+  }
+  function finish(ok) {
+    if (finished) return; finished = true;
+    if (!ok || !st.natW) { cleanup(); if (onDone) onDone(null); return; }
+    const fw = frame.clientWidth, fh = frame.clientHeight;
+    const bs = baseScale() * st.zoom;
+    const sx = -st.x / bs, sy = -st.y / bs, sw = fw / bs, sh = fh / bs;
+    const outW = aspect >= 1.5 ? 1280 : 720;
+    const outH = Math.round(outW / aspect);
+    const cv = document.createElement('canvas'); cv.width = outW; cv.height = outH;
+    try { cv.getContext('2d').drawImage(img, sx, sy, sw, sh, 0, 0, outW, outH); } catch (e) { cleanup(); if (onDone) onDone(null); return; }
+    cv.toBlob(bl => { cleanup(); if (onDone) onDone(bl); }, 'image/jpeg', 0.85);
+  }
+  v.addEventListener('click', e => {
+    const b = e.target.closest('[data-crop]');
+    if (!b) return;
+    finish(b.dataset.crop === 'ok');
+  });
+  v.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); finish(false); } });
+  const okBtn = v.querySelector('[data-crop="ok"]'); if (okBtn) okBtn.focus();
+}
+window.openCropDialog = openCropDialog;
 function edBgFilePicked(f) {
   if (!f) return;
   const done = ref => { edBgRef = ref || ''; edBgPreview(); toast(G.lang === 'ru' ? 'Фон выбран' : 'Background chosen'); };
-  function fallback() {
-    const r = new FileReader();
-    r.onload = () => {
-      const img = new Image();
-      img.onload = () => {
-        const cv = document.createElement('canvas');
-        const sc = Math.min(1, 1280 / Math.max(img.width, img.height));
-        cv.width = Math.round(img.width * sc); cv.height = Math.round(img.height * sc);
-        cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
-        done(cv.toDataURL('image/jpeg', .85));
-      };
-      img.src = r.result;
-    };
-    r.readAsDataURL(f);
-  }
-  if (typeof idbStoreImage === 'function') idbStoreImage(f).then(ref => { if (ref) done(ref); else fallback(); }).catch(fallback);
-  else fallback();
+  const storeBlob = blob => {
+    const file2 = new File([blob], f.name || 'bg.jpg', { type: blob.type || 'image/jpeg' });
+    const viaData = () => { const r = new FileReader(); r.onload = () => done(r.result); r.readAsDataURL(blob); };
+    if (typeof idbStoreImage === 'function') idbStoreImage(file2).then(ref => { if (ref) done(ref); else viaData(); }).catch(viaData);
+    else viaData();
+  };
+  if (typeof openCropDialog === 'function') openCropDialog(f, 16 / 9, blob => { const inp = document.getElementById('ce-bg-file'); if (inp) inp.value = ''; if (blob) storeBlob(blob); });
+  else storeBlob(f);
 }
+
 function edFillThumbs() {
   const st = window.__storage4b;
   $$('#ce-items .citem').forEach(row => {
@@ -698,7 +786,7 @@ function itemRowHTML(it, idx) {
         </div>
       </div>
     </div>
-    <div class="row2"><input type="text" class="ci-img citem-imgurl" placeholder="${t('imgUrl')}" value="${esc(urlVal)}"></div>
+    <div class="row2"><input type="text" class="ci-img citem-imgurl" placeholder="${t('imgUrl')}" value="${esc(urlVal)}" data-ref="${esc(imgRef)}"></div>
   </div>`;
 }
 function openEditor(bn) {
@@ -755,13 +843,21 @@ function openEditor(bn) {
   edBgInitUI(bn); edFillThumbs(); // этап 6
   $('#md-custom').hidden = false;
 }
+function edRowImg(row) {
+  const inp = $('.ci-img', row);
+  const v = inp ? inp.value.trim() : '';
+  if (v) return v;
+  if (inp && inp.dataset.ref) return inp.dataset.ref;
+  const th = $('.thumb', row);
+  return (th && th.dataset.ref) || '';
+}
 function collectEditor() {
   const items = $$('#ce-items .citem').map(row => {
     const name = $('.ci-name', row).value.trim();
     return {
       n: name || '???', ru: name || '???',
       r: $('.ci-rar', row).value, t: $('.ci-type', row).value, el: $('.ci-el', row).value,
-      wp: $('.ci-type', row).value, img: $('.ci-img', row).value.trim(),
+      wp: $('.ci-type', row).value, img: edRowImg(row),
       cap: $('.ci-cap', row).value.trim(), feat: $('.ci-feat', row).checked
     };
   });
@@ -875,7 +971,7 @@ function onCustomClick(e) {
       const host = $('#ce-items'); const rows = $$('#ce-items .citem');
       const idx = rows.indexOf(row); const ni = idx + Number(v);
       if (ni < 0 || ni >= rows.length) break;
-      const snap = rows.map(rw => ({ n: $('.ci-name', rw).value, ru: $('.ci-name', rw).value, r: $('.ci-rar', rw).value, t: $('.ci-type', rw).value, el: $('.ci-el', rw).value, wp: $('.ci-type', rw).value, img: $('.ci-img', rw).value.trim(), cap: $('.ci-cap', rw).value.trim(), feat: $('.ci-feat', rw).checked }));
+      const snap = rows.map(rw => ({ n: $('.ci-name', rw).value, ru: $('.ci-name', rw).value, r: $('.ci-rar', rw).value, t: $('.ci-type', rw).value, el: $('.ci-el', rw).value, wp: $('.ci-type', rw).value, img: edRowImg(rw), cap: $('.ci-cap', rw).value.trim(), feat: $('.ci-feat', rw).checked }));
       const mv = snap.splice(idx, 1)[0]; snap.splice(ni, 0, mv);
       host.innerHTML = snap.map((it, i2) => itemRowHTML(it, i2)).join('');
       edFillThumbs();
@@ -925,14 +1021,17 @@ function onCustomChange(e) {
   if (e.target.id === 'ce-bg-ga' || e.target.id === 'ce-bg-gb') { const bs2 = document.getElementById('ce-bg'); if (bs2 && bs2.value !== '__grad') bs2.value = '__grad'; edBgSyncUI(); return; }
   if (e.target.id === 'ce-c1' || e.target.id === 'ce-c2') { edBgPreview(); return; }
   if (e.target.matches('.ci-rar')) { const rv2 = (TPL[(document.getElementById('ce-tpl') || {}).value || 'genshin'] || {}).rc; if (rv2) e.target.style.setProperty('--rc', rv2[e.target.value] || '#999'); }
+  if (e.target.matches('.ci-img')) { e.target.dataset.ref = e.target.value.trim(); const rw9 = e.target.closest('.citem'); const th9 = rw9 && $('.thumb', rw9); if (th9) th9.dataset.ref = e.target.value.trim(); }
   if(e.target.id==='ce-tpl'){boardEditorToggle();editorTabs();edTplNow=e.target.value;edRarLabels(e.target.value);if(e.target.value==='nte'&&!editId)$('#cbe-enabled').checked=true;}
   if (e.target.matches('[data-act="quick"]')) { CU.quick = e.target.checked; store('gacha_custom_ui', CU); return; }
   if (e.target.matches('[data-act="upload"]')) {
     const f = e.target.files[0]; if (!f) return;
     const row = e.target.closest('.citem');
-    /* Этап 4б: картинка конвертируется в WebP и кладётся в IndexedDB; в поле остаётся ссылка "idb:…".
-       Без IndexedDB — прежний путь с JPEG-dataURL. */
-    const showThumb = url => { let th = $('.thumb', row); if (!th) { th = document.createElement('img'); th.className = 'thumb'; row.querySelector('.row2').appendChild(th); } th.src = url; th.hidden = false; const ni2 = $('.citem-noimg', row); if (ni2) ni2.hidden = true; };
+    /* Этап 7: сначала кадрирование, затем WebP в IndexedDB. Ссылка дублируется в data-ref поля и
+       миниатюры: поле URL для idb:/data: визуально пустое, и без data-ref перерисовка строки
+       (переоткрытие редактора, стрелки ↑↓) теряла картинку при сохранении. */
+    const showThumb = url => { let th = $('.thumb', row); if (!th) { th = document.createElement('img'); th.className = 'thumb'; row.querySelector('.row2').appendChild(th); } th.src = url; th.hidden = false; const ni2 = $('.citem-noimg', row); if (ni2) ni2.hidden = true; const ii3 = $('.ci-img', row); const rv3 = ii3 ? ii3.value : ''; if (rv3) { th.dataset.ref = rv3; ii3.dataset.ref = rv3; } };
+    const applyRef = (ref, thumbUrl) => { const ii = $('.ci-img', row); ii.value = ref; ii.dataset.ref = ref; showThumb(thumbUrl); };
     const fallback = () => {
       const reader = new FileReader();
       reader.onload = () => {
@@ -943,21 +1042,25 @@ function onCustomChange(e) {
           cv.width = Math.round(img.width * scale); cv.height = Math.round(img.height * scale);
           cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
           const url = cv.toDataURL('image/jpeg', .82);
-          $('.ci-img', row).value = url; showThumb(url);
+          applyRef(url, url);
         };
         img.src = reader.result;
       };
       reader.readAsDataURL(f);
     };
-    if (typeof idbStoreImage === 'function') {
-      idbStoreImage(f).then(ref => {
-        if (ref) { $('.ci-img', row).value = ref; showThumb(typeof idbUrl === 'function' ? idbUrl(ref) : ''); }
-        else fallback();
-      }).catch(fallback);
-    } else fallback();
+    const storeBlob = blob => {
+      const file2 = new File([blob], f.name || 'image.jpg', { type: blob.type || 'image/jpeg' });
+      if (typeof idbStoreImage === 'function') {
+        idbStoreImage(file2).then(ref => {
+          if (ref) applyRef(ref, typeof idbUrl === 'function' ? idbUrl(ref) : '');
+          else fallback();
+        }).catch(fallback);
+      } else fallback();
+    };
+    if (typeof openCropDialog === 'function') openCropDialog(f, 1, blob => { e.target.value = ''; if (blob) storeBlob(blob); });
+    else storeBlob(f);
   }
 }
-
 /* =====================================================================
    13. EVENTS (delegated per game page)
    ===================================================================== */
