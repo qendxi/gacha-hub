@@ -615,3 +615,82 @@ html.ov-open{overflow:hidden}
 .pw-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 2px;border-bottom:1px solid rgba(255,255,255,.08)}
 .pw-row .ws-actions{margin-left:auto}
 img.pw-thumb{width:34px;height:34px;object-fit:cover;border-radius:6px;vertical-align:middle;margin-right:6px}
+
+/* ===== Этап 6: редактор/мастерская — удобство с телефона и ПК ===== */
+/* Карточка награды в редакторе: картинка слева, поля справа; на узком экране — стопкой */
+.citem-grid{display:flex;gap:12px}
+.citem-media{flex:0 0 96px;display:flex;flex-direction:column;gap:6px}
+.citem-media .thumb{width:96px;height:96px;object-fit:cover;border-radius:9px;border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.25)}
+.citem-media .thumb[hidden],.citem-noimg[hidden]{display:none!important}
+.citem-noimg{font-size:32px;text-align:center;padding:24px 0;background:rgba(127,127,127,.12);border:1px dashed rgba(127,127,127,.45);border-radius:9px}
+.citem-upload{font-size:12px;text-align:center;cursor:pointer;padding:7px 6px;border-radius:8px;border:1px dashed rgba(255,255,255,.35);background:rgba(255,255,255,.05)}
+.citem-upload:hover{background:rgba(255,255,255,.12)}
+.citem-upload input{display:none}
+.citem-fields{flex:1;min-width:0;display:flex;flex-direction:column;gap:7px}
+.citem-fields .ci-name{font-weight:700;font-size:15px}
+.citem-selects{display:flex;gap:7px;flex-wrap:wrap}
+.citem-selects select{flex:1;min-width:104px}
+.citem-selects .ci-rar{border-color:var(--rc,#888);box-shadow:inset 0 0 0 1px var(--rc,#888);font-weight:700}
+.citem-cap{width:100%}
+.citem-row2{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.citem-feat{display:inline-flex;align-items:center;gap:6px;font-size:13px;cursor:pointer}
+.citem-btns{display:inline-flex;gap:6px}
+.citem-imgurl{font-family:ui-monospace,monospace;font-size:11px;opacity:.85}
+@media(max-width:560px){
+  .citem-grid{flex-direction:column}
+  .citem-media{flex-direction:row;align-items:center}
+  .citem-media .thumb{width:68px;height:68px}
+  .citem-noimg{font-size:24px;padding:14px 18px}
+  .citem-upload{flex:1}
+}
+/* Фон баннера в редакторе */
+.ce-bg-preview{grid-column:1/-1;min-height:56px;border-radius:9px;border:1px solid rgba(255,255,255,.18);background-size:cover;background-position:center}
+#ce-bg-imgrow{grid-column:1/-1}
+#ce-bg-imgrow[hidden],#ce-bg-gradrow[hidden]{display:none!important}
+#ce-bg-gradrow{display:grid;grid-template-columns:1fr 1fr;gap:10px;grid-column:1/-1}
+/* Предупреждения перед сохранением */
+.ce-warn{background:#3a2c14;border:1px solid #b98a2e;border-left:4px solid #e0a63c;border-radius:9px;padding:12px 14px;margin-top:14px}
+.ce-warn ul{margin:8px 0 10px;padding-left:18px}
+.ce-warn-step{background:none;border:0;color:inherit;text-align:left;cursor:pointer;text-decoration:underline;padding:2px 0;font:inherit}
+.ce-warn-step:hover{color:#ffd76b}
+/* Пробный прогон */
+.sim-box{background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.16);border-radius:10px;padding:12px 14px;margin-top:14px}
+.sim-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.sim-table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+.sim-table th,.sim-table td{padding:5px 7px;border-bottom:1px solid rgba(255,255,255,.1);text-align:left}
+.sim-table th{opacity:.75;font-weight:600}
+.sim-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:baseline}
+.sim-tops{margin:10px 0 2px;font-size:13px;line-height:1.5}
+/* История правок */
+.ce-ver{margin-top:14px;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:12px 14px}
+.ce-ver-row{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px 10px;border:1px solid rgba(255,255,255,.12);border-radius:8px;margin-top:7px;flex-wrap:wrap;font-size:13px}
+.ce-ver-empty{margin-top:14px}
+/* Галерея наград: картинка — имя — подпись — редкость */
+.rw-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:11px;margin:12px 0}
+.rw-card{margin:0;background:#1b2431;border:1px solid rgba(255,255,255,.12);border-radius:11px;overflow:hidden}
+.rw-img{aspect-ratio:1;background:rgba(0,0,0,.35);display:grid;place-items:center;font-size:30px}
+.rw-img img{width:100%;height:100%;object-fit:cover;display:block}
+.rw-card figcaption{padding:9px 10px;display:flex;flex-direction:column;gap:3px}
+.rw-card figcaption b{font-size:13px;line-height:1.35;overflow-wrap:anywhere}
+.rw-card figcaption small{opacity:.78;font-size:11px;line-height:1.4;overflow-wrap:anywhere}
+.rw-badges{display:flex;gap:5px;align-items:center;flex-wrap:wrap;margin-top:3px}
+.rw-rar{font-style:normal;font-weight:800;font-size:11px;padding:2px 8px;border-radius:20px;color:#14100a;background:var(--rc,#999)}
+.rw-feat{font-style:normal;font-weight:800;font-size:11px;padding:2px 7px;border-radius:20px;background:#ffd76b;color:#231a00}
+.rw-badges em{font-style:normal;font-size:11px;opacity:.72}
+@media(max-width:560px){.rw-grid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}}
+/* Общая мастерская: автор-фильтр, звёзды, причина отклонения */
+.pw-author{background:none;border:0;color:#9fd0ff;cursor:pointer;font:inherit;text-decoration:underline;padding:0}
+.pw-author:hover{color:#cfe8ff}
+.pw-rate{margin:8px 0;font-size:14px}
+.pw-stars button{background:none;border:0;font-size:21px;line-height:1;color:#5b6b7d;cursor:pointer;padding:2px 1px}
+.pw-stars button:hover{color:#ffd76b;transform:scale(1.15)}
+.pw-stars button.on{color:#ffd76b}
+.pw-reject{color:#ffb3a7;background:#4a2320;border:1px solid #7a3a33;border-radius:7px;padding:7px 10px;margin-top:7px;font-size:12.5px;line-height:1.45}
+/* Пакетный экспорт: чекбокс на карточке своего баннера */
+.ws-card{position:relative}
+.ws-sel{position:absolute;top:9px;right:9px;z-index:3;background:rgba(0,0,0,.55);border-radius:8px;padding:5px 7px;cursor:pointer;line-height:0}
+.ws-sel input{width:19px;height:19px;cursor:pointer;accent-color:#ffd76b}
+/* Редактор на телефоне: модалка почти во весь экран */
+@media(max-width:640px){
+  #md-custom .modal-box{max-height:96vh;border-radius:12px}
+}

@@ -8,6 +8,7 @@
   'use strict';
   const DB_NAME = 'gacha_hub_storage';
   const STORE = 'images';
+  const VSTORE = 'versions'; // этап 6: версии баннеров (только локально, картинки дедуплицируются по хэшу)
   const idbBroken = !window.indexedDB;
   const urls = new Map(); // key -> objectURL
   let dbPromise = null, preloadPromise = null, idbBusy = false; // импорт идёт: GC в это время не трогает хранилище (картинки ещё не привязаны к баннерам)
@@ -18,8 +19,8 @@
   function idbOpen() {
     if (idbBroken) return Promise.reject(new Error('IndexedDB unavailable'));
     if (!dbPromise) dbPromise = new Promise((resolve, reject) => {
-      const q = indexedDB.open(DB_NAME, 1);
-      q.onupgradeneeded = () => { if (!q.result.objectStoreNames.contains(STORE)) q.result.createObjectStore(STORE, { keyPath: 'key' }); };
+      const q = indexedDB.open(DB_NAME, 2);
+      q.onupgradeneeded = () => { if (!q.result.objectStoreNames.contains(STORE)) q.result.createObjectStore(STORE, { keyPath: 'key' }); if (!q.result.objectStoreNames.contains(VSTORE)) q.result.createObjectStore(VSTORE, { keyPath: 'key' }); };
       q.onsuccess = () => resolve(q.result);
       q.onerror = () => reject(q.error);
     });
@@ -29,6 +30,15 @@
     return idbOpen().then(db => new Promise((resolve, reject) => {
       const tx = db.transaction(STORE, mode);
       let req; try { req = fn(tx.objectStore(STORE)); } catch (e) { reject(e); return; }
+      tx.oncomplete = () => resolve(req && req.result);
+      tx.onerror = () => reject(tx.error);
+      tx.onabort = () => reject(tx.error || new Error('idb abort'));
+    }));
+  }
+  function idbTxS(store, mode, fn) {
+    return idbOpen().then(db => new Promise((resolve, reject) => {
+      const tx = db.transaction(store, mode);
+      let req; try { req = fn(tx.objectStore(store)); } catch (e) { reject(e); return; }
       tx.oncomplete = () => resolve(req && req.result);
       tx.onerror = () => reject(tx.error);
       tx.onabort = () => reject(tx.error || new Error('idb abort'));
@@ -124,10 +134,16 @@
   /* Развернуть idb-ссылки обратно в dataURL (для облака и экспорта баннеров) */
   async function idbExpandList(list) {
     const out = clonePlain(list || []);
-    for (const b of out) for (const it of (b.items || [])) {
-      if (it && typeof it.img === 'string' && it.img.startsWith('idb:')) {
-        const blob = await idbGetBlobObj(it.img.slice(4));
-        if (blob) { try { it.img = await blobToDataUrl(blob); } catch (e) {} }
+    for (const b of out) {
+      for (const it of (b.items || [])) {
+        if (it && typeof it.img === 'string' && it.img.startsWith('idb:')) {
+          const blob = await idbGetBlobObj(it.img.slice(4));
+          if (blob) { try { it.img = await blobToDataUrl(blob); } catch (e) {} }
+        }
+      }
+      if (b && typeof b.bg === 'string' && b.bg.startsWith('idb:')) { // этап 6: фон баннера
+        const blob = await idbGetBlobObj(b.bg.slice(4));
+        if (blob) { try { b.bg = await blobToDataUrl(blob); } catch (e) {} }
       }
     }
     return out;
@@ -135,10 +151,16 @@
   /* Свернуть dataURL в IDB-ссылки (приём из облака, импорт, миграция) */
   async function idbContractList(list) {
     const out = clonePlain(list || []);
-    for (const b of out) for (const it of (b.items || [])) {
-      if (it && typeof it.img === 'string' && it.img.startsWith('data:')) {
-        const ref = await idbStoreImage(it.img);
-        if (ref) it.img = ref;
+    for (const b of out) {
+      for (const it of (b.items || [])) {
+        if (it && typeof it.img === 'string' && it.img.startsWith('data:')) {
+          const ref = await idbStoreImage(it.img);
+          if (ref) it.img = ref;
+        }
+      }
+      if (b && typeof b.bg === 'string' && b.bg.startsWith('data:')) { // этап 6: фон баннера
+        const ref = await idbStoreImage(b.bg);
+        if (ref) b.bg = ref;
       }
     }
     return out;
@@ -168,6 +190,15 @@
       if (await conv(obj)) { if (kind === 'c') changedC = true; else changedS = true; }
       if (i % 5 === 4) await new Promise(r => setTimeout(r, 0));
     }
+    try { // этап 6: фон баннера — тоже в IDB
+      for (const b of CUSTOMS) {
+        if (b && typeof b.bg === 'string' && b.bg.startsWith('data:')) {
+          let ref = cache.get(b.bg);
+          if (!ref) { ref = await idbStoreImage(b.bg); if (ref) cache.set(b.bg, ref); }
+          if (ref) { b.bg = ref; changedC = true; }
+        }
+      }
+    } catch (e) {}
     if (changedC && typeof saveCustoms === 'function') saveCustoms();
     if (changedS && typeof saveCUState === 'function') saveCUState();
     if (changedC || changedS) {
@@ -182,7 +213,8 @@
     try {
       const keep = new Set();
       const addRef = v => { if (typeof v === 'string' && v.startsWith('idb:')) keep.add(v.slice(4)); };
-      try { for (const b of CUSTOMS) for (const it of (b.items || [])) addRef(it.img); } catch (e) {}
+      try { for (const b of CUSTOMS) { for (const it of (b.items || [])) addRef(it.img); addRef(b.bg); } } catch (e) {}
+      try { const vs = await idbTxS(VSTORE, 'readonly', st2 => st2.getAll()) || []; for (const v of vs) { const d = v && v.def; if (d) { for (const it of (d.items || [])) addRef(it.img); addRef(d.bg); } } } catch (e) {} // этап 6: картинки версий тоже живые
       try {
         if (typeof CUSTATES === 'object' && CUSTATES) for (const id of Object.keys(CUSTATES)) {
           const st = CUSTATES[id];
@@ -192,6 +224,30 @@
       document.querySelectorAll('#ce-items .ci-img').forEach(el => addRef(el.value));
       for (const k of await idbKeys()) if (!keep.has(k)) await idbDeleteKey(k);
     } catch (e) {}
+  }
+
+  /* ---------- Этап 6: версии баннеров (IndexedDB, на сервер не уезжают) ---------- */
+  async function idbListVersions(bannerId) {
+    try {
+      const all = await idbTxS(VSTORE, 'readonly', st2 => st2.getAll()) || [];
+      return all.filter(v => v && v.bannerId === bannerId).sort((a, b) => b.ts - a.ts);
+    } catch (e) { return []; }
+  }
+  async function idbGetVersion(key) {
+    try { return (await idbTxS(VSTORE, 'readonly', st2 => st2.get(key))) || null; } catch (e) { return null; }
+  }
+  async function idbPutVersion(def) {
+    if (idbBroken || !def || !def.id) return null;
+    try {
+      const ts = Date.now();
+      let clean = clonePlain(def);
+      try { clean = (await idbContractList([clean]))[0] || clean; } catch (e) {} // картинки — в IDB по хэшу, не dataURL-копиями
+      const rec = { key: def.id + ':' + ts, bannerId: def.id, ts, def: clean };
+      await idbTxS(VSTORE, 'readwrite', st2 => st2.put(rec));
+      const all = await idbListVersions(def.id); // максимум 5 версий на баннер
+      for (let i = 5; i < all.length; i++) await idbTxS(VSTORE, 'readwrite', st2 => st2.delete(all[i].key));
+      return rec.key;
+    } catch (e) { return null; }
   }
 
   /* ---------- ZIP (store; чтение понимает store и deflate) ---------- */
@@ -259,6 +315,7 @@
   }
   function collectRefs(keep) {
     try { for (const b of CUSTOMS) for (const it of (b.items || [])) if (it && typeof it.img === 'string' && it.img.startsWith('idb:')) keep.add(it.img.slice(4)); } catch (e) {}
+    try { for (const b of CUSTOMS) if (b && typeof b.bg === 'string' && b.bg.startsWith('idb:')) keep.add(b.bg.slice(4)); } catch (e) {} // этап 6: фон
     return keep;
   }
   async function idbExportZip() {
@@ -339,6 +396,7 @@
     storeImage: idbStoreImage, url: idbUrl, preload: idbPreload, migrate: idbMigrateExisting, gc: idbGC,
     expand: idbExpandList, contract: idbContractList, keys: idbKeys,
     exportZip: idbExportZip, importZipBytes: idbImportZipBytes, zipStore, unzipStore,
+    versions: { put: idbPutVersion, list: idbListVersions, get: idbGetVersion },
     toWebP: idbToWebPBlob, putBlob: idbPutBlob, getBlob: idbGetBlobObj
   };
 

@@ -67,6 +67,7 @@
     ((def && def.items) || []).forEach(function (it) {
       if (it && typeof it.img === 'string' && it.img.indexOf('dsc:') === 0) s.add(it.img);
     });
+    if (def && typeof def.bg === 'string' && def.bg.indexOf('dsc:') === 0) s.add(def.bg); // этап 6: фон
     return [...s];
   }
   function imgSrcOf(img) {
@@ -116,7 +117,20 @@
   }
   function statusCls(s) { return s === 'approved' ? 'ok' : s === 'rejected' ? 'bad' : 'wait'; }
   function gameTitle(tpl) { return (typeof GAMES !== 'undefined' && GAMES[tpl] && GAMES[tpl].title) || tpl; }
-  function colorOf(v) { return /^#[\da-f]{3,8}$/i.test(v || '') ? v : '#354556'; }
+  function colorOf(v) { return /^[\da-f]{3,8}$/i.test(v || '') ? v : '#354556'; }
+  function bgStyleOf(b) { // этап 6: фон баннера картинкой/пресетом, иначе градиент
+    if (typeof bannerBgCSS === 'function') { try { return bannerBgCSS(b || {}); } catch (e) {} }
+    return 'background-image:linear-gradient(135deg,' + colorOf(b && b.c1) + ',' + colorOf(b && b.c2) + ')';
+  }
+  function starsText(row) { // этап 6: компактная строка рейтинга для карточек
+    var cnt = row.rating_count || 0, sum = row.rating_sum || 0;
+    if (!cnt) return '★ —';
+    var avg = sum / cnt;
+    var full = Math.round(avg);
+    var st = '';
+    for (var i = 1; i <= 5; i++) st += (i <= full ? '★' : '☆');
+    return st + ' ' + avg.toFixed(1) + ' (' + cnt + ')';
+  }
   function dateOf(x) { try { return new Date(x).toLocaleDateString(ru() ? 'ru-RU' : 'en-US'); } catch (e) { return ''; } }
   function linkUrlOf(row) {
     return location.origin + location.pathname + '#/custom/shared/' + row.link_token;
@@ -165,7 +179,7 @@
 
   /* --- состояние общей мастерской --- */
   var rowsById = new Map();
-  var state = { q: '', tpl: 'all', tag: 'all', sort: 'new', shown: 24, booted: false, admin: false, adminChecked: false, tagsLoaded: false };
+  var state = { q: '', tpl: 'all', tag: 'all', sort: 'new', shown: 24, booted: false, admin: false, adminChecked: false, tagsLoaded: false, author: null, authorNick: '' };
   var tokenHandled = {};
 
   function rootEl() { return document.getElementById('shared-workshop'); }
@@ -186,9 +200,9 @@
       '<option value="all">' + (ru() ? 'Все игры' : 'All games') + '</option><option value="genshin">Genshin Impact</option><option value="zzz">Zenless Zone Zero</option><option value="nte">Neverness to Everness</option></select>' +
       '<select id="pw-tag" aria-label="' + (ru() ? 'Тег' : 'Tag') + '"><option value="all">' + (ru() ? 'Все теги' : 'All tags') + '</option></select>' +
       '<select id="pw-sort" aria-label="' + (ru() ? 'Сортировка' : 'Sort') + '">' +
-      '<option value="new">' + (ru() ? 'Сначала новые' : 'Newest first') + '</option><option value="pop">' + (ru() ? 'Популярные' : 'Most installed') + '</option></select>' +
+      '<option value="new">' + (ru() ? 'Сначала новые' : 'Newest first') + '</option><option value="pop">' + (ru() ? 'Популярные' : 'Most installed') + '</option><option value="best">' + (ru() ? 'Лучшие (по оценкам)' : 'Best rated') + '</option></select>' +
       '<button type="button" class="ws-tool" id="pw-refresh">' + (ru() ? 'Обновить' : 'Refresh') + '</button></div>' +
-      '<div class="ws-intro"><h3>' + (ru() ? 'Каталог' : 'Catalog') + '</h3><small id="pw-count"></small></div>' +
+      '<div class="ws-intro"><h3>' + (ru() ? 'Каталог' : 'Catalog') + '</h3><small id="pw-count"></small><span id="pw-author-chip"></span></div>' +
       '<div id="pw-grid" class="ws-grid"></div>' +
       '<button type="button" class="ws-tool" id="pw-more" hidden>' + (ru() ? 'Показать ещё' : 'Show more') + '</button>';
 
@@ -216,11 +230,11 @@
     var tags = (row.tags && row.tags.length)
       ? '<div class="ws-tags">' + row.tags.map(function (x) { return '<button type="button" class="ws-tagchip" data-pw="tag" data-tag="' + escSafe(x) + '">' + escSafe(x) + '</button>'; }).join('') + '</div>'
       : '';
-    return '<article class="ws-card"><div class="ws-cover" style="background:linear-gradient(135deg,' + colorOf(b.c1) + ',' + colorOf(b.c2) + ')">' +
+    return '<article class="ws-card"><div class="ws-cover" style="' + escSafe(bgStyleOf(b)) + '">' +
       (img ? '<img src="' + escSafe(img) + '" alt="" onerror="this.remove()">' : '') +
       '<span>' + escSafe(gameTitle(row.tpl)) + (b.board72 ? ' · 72' : '') + '</span></div>' +
       '<div class="ws-card-body"><h4>' + escSafe(row.name) + '</h4>' +
-      '<p>' + escSafe(row.owner_nick || '') + '<br>' + ((b.items || []).length) + ' ' + (ru() ? 'наград' : 'items') + ' · ' + (ru() ? 'установок' : 'installs') + ': ' + (row.installs || 0) + '</p>' +
+      '<p>' + (row.owner_nick ? '<button type="button" class="pw-author" data-pw="author" data-id="' + escSafe(row.owner_id || '') + '" data-nick="' + escSafe(row.owner_nick) + '">' + escSafe(row.owner_nick) + '</button>' : '') + '<br>' + ((b.items || []).length) + ' ' + (ru() ? 'наград' : 'items') + ' · ' + (ru() ? 'установок' : 'installs') + ': ' + (row.installs || 0) + ' · ★ ' + escSafe(starsText(row)) + '</p>' +
       tags +
       '<div class="ws-actions">' +
       '<button type="button" data-pw="preview" data-id="' + escSafe(row.id) + '">' + (ru() ? 'Подробнее' : 'Details') + '</button>' +
@@ -239,30 +253,31 @@
       return;
     }
     try {
-      var qy = c.from('pub_banners')
-        .select('id,owner_id,owner_nick,name,tpl,tags,visibility,installs,created_at,banner')
-        .eq('status', 'approved').eq('visibility', 'public');
-      if (state.tpl !== 'all') qy = qy.eq('tpl', state.tpl);
-      if (state.tag !== 'all') qy = qy.contains('tags', [state.tag]);
-      if (state.q) {
-        var clean = state.q.replace(/[%(),{}]/g, '').trim();
-        if (clean) qy = qy.or('name.ilike.%' + clean + '%,owner_nick.ilike.%' + clean + '%,tags.cs.{' + clean + '}');
-      }
-      qy = state.sort === 'pop'
-        ? qy.order('installs', { ascending: false }).order('created_at', { ascending: false })
-        : qy.order('created_at', { ascending: false });
-      var res = await qy.range(0, state.shown);
+      var cleanQ = state.q ? state.q.replace(/[%(),{}]/g, '').trim() : '';
+      var rpcRes = await c.rpc('pub_catalog', {
+        p_sort: state.sort || 'new',
+        p_tpl: state.tpl !== 'all' ? state.tpl : null,
+        p_tag: state.tag !== 'all' ? state.tag : null,
+        p_author: state.author || null,
+        p_q: cleanQ || null,
+        p_limit: state.shown + 1,
+        p_offset: 0
+      });
+      if (rpcRes.error) throw rpcRes.error;
+      var res = { data: rpcRes.data || [] };
       if (res.error) throw res.error;
       var rows = res.data || [];
       var hasMore = rows.length > state.shown;
       rows = rows.slice(0, state.shown);
-      rows.forEach(function (r) { rowsById.set(r.id, r); });
+      rows.forEach(function (r) { if (!r.status) r.status = 'approved'; rowsById.set(r.id, r); }); // RPC-каталог: только approved
       var refs = [];
-      rows.forEach(function (r) { var it = coverItem(r.banner); if (it) refs.push(it.img); });
+      rows.forEach(function (r) { var it = coverItem(r.banner); if (it) refs.push(it.img); if (r.banner && r.banner.bg && r.banner.bg.indexOf('dsc:') === 0) refs.push(r.banner.bg); });
       await resolveRefs(refs);
       grid.innerHTML = rows.length ? rows.map(cardHtml).join('')
         : '<div class="ws-empty"><h3>' + (ru() ? 'Каталог пуст' : 'Catalog is empty') + '</h3><p>' + (ru() ? 'Опубликованных баннеров здесь пока нет. Загляните позже или опубликуйте свой из «Моих баннеров».' : 'No published banners yet. Check back later or publish yours from My banners.') + '</p></div>';
       if (count) count.textContent = (ru() ? 'Показано: ' : 'Showing: ') + rows.length + (hasMore ? '+' : '');
+      var chip = root.querySelector('#pw-author-chip');
+      if (chip) chip.innerHTML = state.author ? ' · <button type="button" class="ws-tagchip" data-pw="authorclear">✕ ' + escSafe(state.authorNick || (ru() ? 'автор' : 'author')) + '</button>' : '';
       if (more) more.hidden = !hasMore;
     } catch (e) {
       console.error(e);
@@ -290,11 +305,14 @@
   function mineRowHtml(row) {
     var acts = '<button type="button" data-pw="preview" data-id="' + escSafe(row.id) + '">' + (ru() ? 'Подробнее' : 'Details') + '</button>';
     if (row.visibility === 'link' && row.link_token) acts += '<button type="button" data-pw="copylink" data-id="' + escSafe(row.id) + '">' + (ru() ? 'Копировать ссылку' : 'Copy link') + '</button>';
+    if (row.status === 'rejected') acts += '<button type="button" class="primary" data-pw="republish" data-id="' + escSafe(row.id) + '">' + (ru() ? '↩ Переопубликовать' : '↩ Republish') + '</button>';
     acts += '<button type="button" class="ws-danger" data-pw="unpublish" data-id="' + escSafe(row.id) + '">' + (ru() ? 'Снять' : 'Unpublish') + '</button>';
     return '<div class="pw-row"><div><strong>' + escSafe(row.name) + '</strong> ' +
       '<span class="pw-status ' + statusCls(row.status) + '">' + statusText(row.status) + '</span> ' +
       '<small>' + (row.visibility === 'link' ? (ru() ? 'только по ссылке' : 'link only') : (ru() ? 'для всех' : 'public')) +
-      ' · ' + escSafe(gameTitle(row.tpl)) + ' · ' + dateOf(row.created_at) + '</small></div>' +
+      ' · ' + escSafe(gameTitle(row.tpl)) + ' · ' + dateOf(row.created_at) + '</small>' +
+      (row.status === 'rejected' && row.reject_reason ? '<div class="pw-reject">⛔ ' + (ru() ? 'Причина отклонения: ' : 'Rejection reason: ') + escSafe(row.reject_reason) + '</div>' : '') +
+      '</div>' +
       '<div class="ws-actions">' + acts + '</div></div>';
   }
 
@@ -306,11 +324,11 @@
     if (!c || !a || !a.loggedIn() || !a.uid()) { wrap.innerHTML = ''; return; }
     try {
       var res = await c.from('pub_banners')
-        .select('id,owner_id,owner_nick,name,tpl,tags,visibility,link_token,status,installs,created_at,banner')
+        .select('id,owner_id,owner_nick,name,tpl,tags,visibility,link_token,status,installs,created_at,reject_reason,rating_sum,rating_count,banner')
         .eq('owner_id', a.uid()).order('created_at', { ascending: false });
       if (res.error) throw res.error;
       var rows = res.data || [];
-      rows.forEach(function (r) { rowsById.set(r.id, r); });
+      rows.forEach(function (r) { if (!r.status) r.status = 'approved'; rowsById.set(r.id, r); }); // RPC-каталог: только approved
       wrap.innerHTML = rows.length
         ? '<div class="ws-intro"><h3>' + (ru() ? 'Мои публикации' : 'My publications') + '</h3></div>' + rows.map(mineRowHtml).join('')
         : '';
@@ -331,7 +349,7 @@
       }
       if (!state.admin) { wrap.innerHTML = ''; return; }
       var res = await c.from('pub_banners')
-        .select('id,owner_id,owner_nick,name,tpl,tags,visibility,link_token,status,installs,created_at,banner')
+        .select('id,owner_id,owner_nick,name,tpl,tags,visibility,link_token,status,installs,created_at,reject_reason,rating_sum,rating_count,banner')
         .eq('status', 'pending').order('created_at', { ascending: true });
       if (res.error) throw res.error;
       var rows = res.data || [];
@@ -388,11 +406,9 @@
     await resolveRefs(collectRefs(b));
     var item = coverItem(b);
     var cover = item ? imgSrcOf(item.img) : '';
-    var itemsHtml = (b.items || []).map(function (it) {
-      var src = imgSrcOf(it.img);
-      var rank = it.r === 'top' ? 'S' : it.r === 'mid' ? 'A' : 'B';
-      return '<span>' + (src ? '<img class="pw-thumb" src="' + escSafe(src) + '" alt="" onerror="this.remove()">' : '') + rank + ' · ' + escSafe(it.ru || it.n || '') + '</span>';
-    }).join('') || '—';
+    var itemsHtml = (typeof rewardsGalleryHTML === 'function')
+      ? rewardsGalleryHTML(b)
+      : ((b.items || []).map(function (it) { var src = imgSrcOf(it.img); return '<span>' + (src ? '<img class="pw-thumb" src="' + escSafe(src) + '" alt="" onerror="this.remove()">' : '') + escSafe(it.ru || it.n || '') + '</span>'; }).join('') || '—');
     var meta = [];
     if (row.owner_nick) meta.push((ru() ? 'Автор' : 'Author') + ': ' + escSafe(row.owner_nick));
     meta.push((ru() ? 'Игра' : 'Game') + ': ' + escSafe(gameTitle(row.tpl)));
@@ -403,28 +419,83 @@
     var m = openModal(
       '<div class="ws-preview-top"><div><small>SHARED WORKSHOP / ' + escSafe(String(row.tpl || '').toUpperCase()) + '</small><h2>' + escSafe(row.name) + '</h2></div>' +
       '<button class="workshop-x" data-pwclose aria-label="' + (ru() ? 'Закрыть' : 'Close') + '">×</button></div>' +
-      (cover ? '<div class="ws-cover" style="background:linear-gradient(135deg,' + colorOf(b.c1) + ',' + colorOf(b.c2) + ')"><img src="' + escSafe(cover) + '" alt="" onerror="this.remove()"></div>' : '') +
+      (cover ? '<div class="ws-cover" style="' + escSafe(bgStyleOf(b)) + '"><img src="' + escSafe(cover) + '" alt="" onerror="this.remove()"></div>' : '') +
       '<p>' + meta.join(' · ') + '</p>' +
+      '<div id="pw-rate" class="pw-rate"></div>' +
       (row.visibility === 'link' ? '<p><small>' + (ru() ? 'Этот баннер не в общем каталоге — доступ только по ссылке.' : 'This banner is not in the public catalog — link access only.') + '</small></p>' : '') +
-      '<h3>' + (ru() ? 'Награды' : 'Rewards') + '</h3><div class="ws-preview-list">' + itemsHtml + '</div>' +
+      '<h3>' + (ru() ? 'Награды' : 'Rewards') + '</h3>' + itemsHtml +
+      '<div id="pw-sim"></div>' +
       '<div class="ws-actions" style="margin-top:14px">' +
+      '<button type="button" data-pv="sim">🧪 ' + (ru() ? 'Проверить как игрок (×90)' : 'Test as player (×90)') + '</button>' +
       '<button type="button" class="primary" data-pv="install">' + (ru() ? 'Установить' : 'Install') + '</button>' +
       '<button type="button" data-pv="download">' + (ru() ? 'Скачать JSON' : 'Download JSON') + '</button>' +
       '<button type="button" data-pwclose>' + (ru() ? 'Закрыть' : 'Close') + '</button></div>'
     );
     m.el.addEventListener('click', function (e) {
+      var starBtn = e.target.closest('[data-star]');
+      if (starBtn) {
+        var stars = Number(starBtn.dataset.star), a3 = acc(), c3 = sb();
+        if (!a3 || !a3.uid() || !c3) return;
+        c3.from('pub_ratings').upsert({ banner_id: row.id, user_id: a3.uid(), stars: stars }, { onConflict: 'banner_id,user_id' }).then(function (r2) {
+          if (r2.error) { toastSafe((ru() ? 'Не удалось оценить: ' : 'Could not rate: ') + r2.error.message); return; }
+          toastSafe(ru() ? 'Оценка сохранена' : 'Rating saved');
+          c3.from('pub_banners').select('rating_sum,rating_count').eq('id', row.id).single().then(function (fr) {
+            if (fr.data) { row.rating_sum = fr.data.rating_sum; row.rating_count = fr.data.rating_count; }
+            m.close(); openPreview(row); loadCatalog();
+          });
+        });
+        return;
+      }
       var btn = e.target.closest('[data-pv]');
       if (!btn) return;
       if (btn.dataset.pv === 'install') { installPub(row).then(function () { m.close(); }); }
       if (btn.dataset.pv === 'download') { downloadPub(row); }
+      if (btn.dataset.pv === 'sim') {
+        var host2 = m.el.querySelector('#pw-sim');
+        if (host2 && typeof simulateBanner === 'function' && typeof normalizeCustom === 'function' && typeof simResultHTML === 'function') {
+          var def2 = normalizeCustom(JSON.parse(JSON.stringify(b)));
+          host2.innerHTML = simResultHTML(simulateBanner(def2, 90), def2);
+          host2.scrollIntoView({ block: 'nearest' });
+        }
+      }
     });
+    (async function () { // этап 6 (п.17): виджет оценки в превью
+      var host = m.el.querySelector('#pw-rate'); if (!host) return;
+      var sum = row.rating_sum || 0, cnt = row.rating_count || 0;
+      var head = '<strong>★ ' + (cnt ? (sum / cnt).toFixed(1) + ' · ' + cnt + ' ' + (ru() ? 'оценок' : 'ratings') : '—') + '</strong>';
+      var a = acc();
+      var canRate = a && a.loggedIn() && a.uid() && row.status === 'approved' && row.visibility === 'public' && a.uid() !== row.owner_id;
+      if (!canRate) { host.innerHTML = head + (cnt ? '' : ' <small>' + (ru() ? 'оценок пока нет' : 'no ratings yet') + '</small>'); return; }
+      var mine = 0;
+      try { var rr = await sb().from('pub_ratings').select('stars').eq('banner_id', row.id).eq('user_id', a.uid()).maybeSingle(); if (rr && rr.data) mine = rr.data.stars || 0; } catch (e) {}
+      host.innerHTML = head + ' <span class="pw-stars">' + [1, 2, 3, 4, 5].map(function (sv) { return '<button type="button" data-star="' + sv + '" class="' + (sv <= mine ? 'on' : '') + '" aria-label="' + sv + '">★</button>'; }).join('') + '</span> <small>' + (ru() ? 'оцените баннер' : 'rate this banner') + '</small>';
+    })();
   }
 
-  async function setStatus(row, status) {
+  async function setStatus(row, status, reason) {
     var c = sb(); if (!c) return;
-    var res = await c.from('pub_banners').update({ status: status }).eq('id', row.id);
+    var patch = { status: status };
+    if (status === 'rejected') patch.reject_reason = reason || null;
+    if (status === 'approved') patch.reject_reason = null;
+    var res = await c.from('pub_banners').update(patch).eq('id', row.id);
     if (res.error) throw res.error;
     toastSafe(status === 'approved' ? (ru() ? 'Баннер одобрен' : 'Banner approved') : (ru() ? 'Баннер отклонён' : 'Banner rejected'));
+    loadAll();
+  }
+
+  async function rejectWithReason(row) { // этап 6 (п.11): причина обязательна и видна автору
+    var reason = window.prompt(ru() ? 'Причина отклонения (автор её увидит):' : 'Rejection reason (the author will see it):', '');
+    if (reason === null) return;
+    reason = reason.trim();
+    if (!reason) { toastSafe(ru() ? 'Укажите причину — автор должен понять, что исправить' : 'Give a reason — the author needs to know what to fix'); return; }
+    await setStatus(row, 'rejected', reason);
+  }
+
+  async function republish(row) { // этап 6 (п.16): снова в очередь; link_token не трогаем — ссылка сохраняется
+    var c = sb(); if (!c) return;
+    var res = await c.from('pub_banners').update({ status: 'pending', reject_reason: null }).eq('id', row.id);
+    if (res.error) { toastSafe((ru() ? 'Не удалось переопубликовать: ' : 'Could not republish: ') + res.error.message); return; }
+    toastSafe(ru() ? 'Отправлено на модерацию снова' : 'Sent to moderation again');
     loadAll();
   }
 
@@ -449,6 +520,8 @@
         if (sel) sel.value = state.tag;
         state.shown = 24; loadCatalog(); return;
       }
+      if (act === 'author') { state.author = btn.dataset.id; state.authorNick = btn.dataset.nick || ''; state.shown = 24; loadCatalog(); return; }
+      if (act === 'authorclear') { state.author = null; state.authorNick = ''; state.shown = 24; loadCatalog(); return; }
       var row = rowsById.get(id);
       if (!row) return;
       if (act === 'preview') openPreview(row);
@@ -457,8 +530,9 @@
       else if (act === 'copylink') {
         if (await copyText(linkUrlOf(row))) toastSafe(ru() ? 'Ссылка скопирована' : 'Link copied');
       } else if (act === 'unpublish') unpublish(row);
+      else if (act === 'republish') republish(row);
       else if (act === 'approve') setStatus(row, 'approved');
-      else if (act === 'reject') setStatus(row, 'rejected');
+      else if (act === 'reject') rejectWithReason(row);
     } catch (err) {
       toastSafe((ru() ? 'Ошибка: ' : 'Error: ') + (err && err.message || err));
     }

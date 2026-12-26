@@ -293,6 +293,7 @@ function normalizeCustom(bn) {
     if (!it.el) it.el = 'Material';
     if (!it.wp) it.wp = it.t;
   });
+{ const bgv = typeof bn.bg === 'string' ? bn.bg : ''; bn.bg = (/^(grad:|data:image|idb:|dsc:|https?:\/\/)/.test(bgv) && bgv.length <= 8e6) ? bgv : ''; } // этап 6: фон картинкой/пресетом
   bn.tags = Array.isArray(bn.tags) ? bn.tags.map(x => String(x).trim()).filter(Boolean).slice(0, 12)
     : (typeof bn.tags === 'string' ? bn.tags.split(',').map(x => x.trim()).filter(Boolean).slice(0, 12) : []);
   return bn;
@@ -319,6 +320,187 @@ function customBannerRT(bn) {
     types: { top: all, mid: all, low: all }
   };
 }
+
+/* ===== Этап 6: фон баннера, галерея наград, пробный прогон ===== */
+const BG_PRESETS = [
+  ['#7b3ff2', '#12233f', '🔮 Фиолетовая ночь'],
+  ['#ff7a59', '#7a1030', '🌅 Закат'],
+  ['#19c2a6', '#07304a', '🌊 Бирюза'],
+  ['#ffd76b', '#8a4b12', '👑 Золото'],
+  ['#5b8cff', '#101c3f', '🌌 Глубокий космос'],
+  ['#ff5fa2', '#3d0a2e', '🌸 Сакура']
+];
+let edTplNow = 'genshin';
+let edBgRef = '';
+function resolveImgRef(ref) {
+  if (!ref || typeof ref !== 'string') return '';
+  if (ref.startsWith('idb:')) return (typeof idbUrl === 'function' ? idbUrl(ref) : '') || '';
+  if (ref.startsWith('dsc:')) return (typeof dscUrl === 'function' ? dscUrl(ref) : '') || '';
+  return ref;
+}
+function bannerBgCSS(bn) {
+  const bg = (bn && bn.bg) || '';
+  const c1 = (bn && bn.c1) || '#c8972b', c2 = (bn && bn.c2) || '#2b1d05';
+  if (bg.startsWith('grad:')) {
+    const parts = bg.slice(5).split(',');
+    if (parts.length === 2 && /^#[0-9a-f]{3,8}$/i.test(parts[0]) && /^#[0-9a-f]{3,8}$/i.test(parts[1]))
+      return 'background-image:linear-gradient(120deg,' + parts[0] + ',' + parts[1] + ')';
+  }
+  const u = bg && !bg.startsWith('grad:') ? resolveImgRef(bg) : '';
+  if (u) return 'background-image:linear-gradient(180deg,#00000073,#000000b8),url("' + u.replace(/["\\]/g, '') + '");background-size:cover;background-position:center';
+  return 'background-image:linear-gradient(120deg,' + c1 + ',' + c2 + ')';
+}
+function rewardsGalleryHTML(bn) {
+  const ruL = G.lang === 'ru';
+  const cg = customGame(bn);
+  const order = { top: 0, mid: 1, low: 2 };
+  const items = [...(bn.items || [])].sort((a, b) => (order[a.r] - order[b.r]) || ((b.feat ? 1 : 0) - (a.feat ? 1 : 0)));
+  if (!items.length) return '<p class="small-note">—</p>';
+  return '<div class="rw-grid">' + items.map(it => {
+    const src = it.img ? imgOf(cg, it).card : '';
+    const col = (((TPL[bn.tpl] || {}).rc) || {})[it.r] || '#999';
+    return '<figure class="rw-card"><div class="rw-img">' + (src ? '<img src="' + esc(src) + '" alt="" loading="lazy" onerror="this.remove()">' : '<span>🖼</span>') +
+      '</div><figcaption><b>' + esc(it.ru || it.n || '') + '</b>' +
+      (it.cap ? '<small>' + esc(it.cap) + '</small>' : '') +
+      '<span class="rw-badges"><i class="rw-rar" style="--rc:' + col + '">' + esc(rarLabel(cg, it.r)) + '</i>' +
+      (it.feat ? '<i class="rw-feat">UP</i>' : '') +
+      '<em>' + esc(it.t || '') + (it.el ? ' · ' + esc(it.el) : '') + '</em></span></figcaption></figure>';
+  }).join('') + '</div>';
+}
+window.rewardsGalleryHTML = rewardsGalleryHTML;
+function openRewardsGallery(bn) {
+  const ruL = G.lang === 'ru';
+  const v = document.createElement('div');
+  v.className = 'ws-preview'; v.setAttribute('role', 'dialog'); v.setAttribute('aria-modal', 'true'); v.setAttribute('aria-label', bn.name);
+  v.innerHTML = '<div class="ws-preview-box"><div class="ws-preview-top"><div><small>REWARDS / ' + esc(bn.tpl.toUpperCase()) + '</small><h2>' + esc(bn.name) + '</h2></div><button class="workshop-x" aria-label="' + (ruL ? 'Закрыть' : 'Close') + '">×</button></div>' +
+    '<p>' + (ruL ? 'Цена' : 'Cost') + ': ' + fmt(bn.cost) + ' · ' + (ruL ? 'Гарант' : 'Pity') + ': ' + bn.hard + ' · ' + (ruL ? 'Наград' : 'Items') + ': ' + (bn.items || []).length + '</p>' +
+    rewardsGalleryHTML(bn) + '</div>';
+  document.body.appendChild(v);
+  const old = document.activeElement;
+  const close = () => { v.remove(); if (old && old.focus) { try { old.focus(); } catch (e) {} } };
+  v.addEventListener('click', e => { if (e.target === v || e.target.closest('.workshop-x')) close(); });
+  v.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); close(); } });
+  const f = v.querySelector('button'); if (f) f.focus();
+}
+window.openRewardsGallery = openRewardsGallery;
+function simulateBanner(def, n) {
+  const bn = normalizeCustom(JSON.parse(JSON.stringify(def || {})));
+  const out = { n: n || 90, total: 0, byRar: { top: 0, mid: 0, low: 0 }, byItem: {}, list: [] };
+  if (!bn.items || !bn.items.length) return out;
+  const cg = customGame(bn), rt = customBannerRT(bn);
+  const S = { st: {}, cons: {}, hist: [] }; // временное состояние: без валюты, истории и сейвов
+  for (let i = 0; i < out.n; i++) {
+    const rec = rollOne(cg, rt, S);
+    out.total++;
+    out.byRar[rec.r] = (out.byRar[rec.r] || 0) + 1;
+    if (!out.byItem[rec.n]) out.byItem[rec.n] = { n: rec.n, r: rec.r, c: 0, f: 0 };
+    out.byItem[rec.n].c++;
+    if (rec.f) out.byItem[rec.n].f++;
+  }
+  out.list = Object.values(out.byItem).sort((x, y) => y.c - x.c);
+  return out;
+}
+window.simulateBanner = simulateBanner;
+function simResultHTML(res, def) {
+  const ruL = G.lang === 'ru';
+  const cg = customGame(def);
+  const rcMap = (TPL[def.tpl] || {}).rc || {};
+  const pct = x => res.total ? (x / res.total * 100).toFixed(1) + '%' : '—';
+  const row = (r, base) => '<tr><td><span class="sim-dot" style="background:' + (rcMap[r] || '#999') + '"></span>' + esc(rarLabel(cg, r)) + '</td><td>' + (res.byRar[r] || 0) + '</td><td>' + pct(res.byRar[r] || 0) + '</td><td>' + base + '</td></tr>';
+  const tops = res.list.filter(x => x.r === 'top');
+  return '<div class="sim-box"><div class="sim-head"><strong>🧪 ' + (ruL ? 'Пробный прогон' : 'Test run') + ' · ' + res.n + ' ' + (ruL ? 'круток (без валюты и истории)' : 'pulls (no currency or history)') + '</strong>' +
+    '<button type="button" class="btn small ghost" data-act="simclose">✕</button></div>' +
+    '<table class="sim-table"><tr><th>' + (ruL ? 'Редкость' : 'Rarity') + '</th><th>' + (ruL ? 'Выпало' : 'Rolled') + '</th><th>' + (ruL ? 'Доля' : 'Share') + '</th><th>' + (ruL ? 'Задано' : 'Set') + '</th></tr>' +
+    row('top', (def.base5 * 100).toFixed(2) + '%') +
+    row('mid', (def.base4 * 100).toFixed(2) + '%' + (ruL ? ' (+гарант ×10)' : ' (+10 pity)')) +
+    row('low', ruL ? 'остальное' : 'rest') +
+    '</table>' +
+    (tops.length ? '<p class="sim-tops"><b>' + esc(rarLabel(cg, 'top')) + ':</b> ' + tops.map(x => esc(x.n) + ' ×' + x.c + (x.f ? ' (UP ×' + x.f + ')' : '')).join(' · ') + '</p>' : '<p class="sim-tops">' + (ruL ? 'TOP в этом прогоне не выпал — проверьте гарант и шансы.' : 'No TOP in this run — check pity and odds.') + '</p>') +
+    (def.tpl === 'nte' ? '<p class="small-note">' + (ruL ? 'Для шаблона NTE прогон упрощённый: без механики поля 72.' : 'For the NTE template this is a simplified run without the 72-board.') + '</p>' : '') +
+    '</div>';
+}
+window.simResultHTML = simResultHTML;
+function edCollectBg() {
+  const sel = document.getElementById('ce-bg');
+  if (!sel) return edBgRef || '';
+  const v = sel.value;
+  if (v === '__image') return edBgRef || '';
+  if (v === '__grad') {
+    const a = (document.getElementById('ce-bg-ga') || {}).value || '#7b3ff2';
+    const b = (document.getElementById('ce-bg-gb') || {}).value || '#12233f';
+    return 'grad:' + a + ',' + b;
+  }
+  return v || '';
+}
+function edBgPreview() {
+  const pv = document.getElementById('ce-bg-preview'); if (!pv) return;
+  const c1 = (document.getElementById('ce-c1') || {}).value || '#c8972b';
+  const c2 = (document.getElementById('ce-c2') || {}).value || '#2b1d05';
+  pv.style.cssText = bannerBgCSS({ bg: edCollectBg(), c1, c2 });
+}
+function edBgSyncUI() {
+  const sel = document.getElementById('ce-bg'); if (!sel) return;
+  const ir = document.getElementById('ce-bg-imgrow'), gr = document.getElementById('ce-bg-gradrow');
+  if (ir) ir.hidden = sel.value !== '__image';
+  if (gr) gr.hidden = sel.value !== '__grad';
+  edBgPreview();
+}
+function edBgInitUI(bn) {
+  const sel = document.getElementById('ce-bg'); if (!sel) return;
+  const bg = (bn && bn.bg) || '';
+  edBgRef = '';
+  if (bg.startsWith('grad:')) {
+    const vals = [...sel.options].map(o => o.value);
+    if (vals.includes(bg)) sel.value = bg;
+    else {
+      sel.value = '__grad';
+      const parts = bg.slice(5).split(',');
+      const ga = document.getElementById('ce-bg-ga'), gb = document.getElementById('ce-bg-gb');
+      if (ga && /^#[0-9a-f]{6}$/i.test(parts[0] || '')) ga.value = parts[0];
+      if (gb && /^#[0-9a-f]{6}$/i.test(parts[1] || '')) gb.value = parts[1];
+    }
+  } else if (bg) { sel.value = '__image'; edBgRef = bg; }
+  else sel.value = '';
+  edBgSyncUI();
+}
+function edBgFilePicked(f) {
+  if (!f) return;
+  const done = ref => { edBgRef = ref || ''; edBgPreview(); toast(G.lang === 'ru' ? 'Фон выбран' : 'Background chosen'); };
+  function fallback() {
+    const r = new FileReader();
+    r.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const cv = document.createElement('canvas');
+        const sc = Math.min(1, 1280 / Math.max(img.width, img.height));
+        cv.width = Math.round(img.width * sc); cv.height = Math.round(img.height * sc);
+        cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+        done(cv.toDataURL('image/jpeg', .85));
+      };
+      img.src = r.result;
+    };
+    r.readAsDataURL(f);
+  }
+  if (typeof idbStoreImage === 'function') idbStoreImage(f).then(ref => { if (ref) done(ref); else fallback(); }).catch(fallback);
+  else fallback();
+}
+function edFillThumbs() {
+  const st = window.__storage4b;
+  $$('#ce-items .citem').forEach(row => {
+    const img = $('.thumb', row); if (!img) return;
+    const ref = img.dataset.ref || '';
+    if (img.getAttribute('src') || !ref.startsWith('idb:')) return;
+    if (st && st.getBlob) st.getBlob(ref.slice(4)).then(bl => { if (bl) { img.src = URL.createObjectURL(bl); img.hidden = false; const ni = $('.citem-noimg', row); if (ni) ni.hidden = true; } }).catch(() => {});
+  });
+}
+function edRarLabels(tpl) {
+  const t2 = TPL[tpl] || TPL.genshin;
+  $$('#ce-items .ci-rar').forEach(sel => {
+    [...sel.options].forEach(o => { o.textContent = t2.rar[o.value] || o.value.toUpperCase(); });
+    sel.style.setProperty('--rc', (t2.rc || {})[sel.value] || '#999');
+  });
+}
+
 function buildCustom() {
   const root = $('#page-custom');
   root.innerHTML = `
@@ -348,7 +530,7 @@ function buildCustom() {
     </section>
     <section class="builder-section" data-custom-panel="banners" hidden><div id="local-workshop" class="workshop-inline">
       <header class="unified-intro"><div><small>GACHA HUB / BANNER WORKSHOP</small><h2>${G.lang==='ru'?'Мои баннеры':'My banners'}</h2><p>${G.lang==='ru'?'Создавайте, редактируйте и запускайте свои баннеры.':'Create, edit and play your own banners.'}</p></div><span class="local-badge">${G.lang==='ru'?'НА ЭТОМ УСТРОЙСТВЕ':'ON THIS DEVICE'}</span></header>
-      <div class="ws-toolbar"><input id="ws-search" type="search" placeholder="${G.lang==='ru'?'Поиск баннера или персонажа':'Search banner or character'}" aria-label="${G.lang==='ru'?'Поиск':'Search'}"><select id="ws-filter" aria-label="${G.lang==='ru'?'Игра':'Game'}"><option value="all">${G.lang==='ru'?'Все игры':'All games'}</option><option value="genshin">Genshin Impact</option><option value="zzz">Zenless Zone Zero</option><option value="nte">Neverness to Everness</option></select><select id="ws-tag" aria-label="${G.lang==='ru'?'Тег':'Tag'}"><option value="all">${G.lang==='ru'?'Все теги':'All tags'}</option></select><button type="button" class="ws-tool" data-ws="import">↓ ${G.lang==='ru'?'Импорт JSON':'Import JSON'}</button><button type="button" class="ws-tool primary" data-ws="create">＋ ${G.lang==='ru'?'Создать баннер':'Create banner'}</button></div>
+      <div class="ws-toolbar"><input id="ws-search" type="search" placeholder="${G.lang==='ru'?'Поиск баннера или персонажа':'Search banner or character'}" aria-label="${G.lang==='ru'?'Поиск':'Search'}"><select id="ws-filter" aria-label="${G.lang==='ru'?'Игра':'Game'}"><option value="all">${G.lang==='ru'?'Все игры':'All games'}</option><option value="genshin">Genshin Impact</option><option value="zzz">Zenless Zone Zero</option><option value="nte">Neverness to Everness</option></select><select id="ws-tag" aria-label="${G.lang==='ru'?'Тег':'Tag'}"><option value="all">${G.lang==='ru'?'Все теги':'All tags'}</option></select><select id="ws-sort" aria-label="${G.lang==='ru'?'Сортировка':'Sort'}"><option value="new">${G.lang==='ru'?'Обычный порядок':'Default order'}</option><option value="name">${G.lang==='ru'?'По имени':'By name'}</option><option value="pulls">${G.lang==='ru'?'По числу круток':'By pulls'}</option></select><button type="button" class="ws-tool" data-ws="export-selected">📦 ${G.lang==='ru'?'Скачать выбранные ZIP':'Download selected ZIP'}</button><button type="button" class="ws-tool" data-ws="import">↓ ${G.lang==='ru'?'Импорт JSON':'Import JSON'}</button><button type="button" class="ws-tool primary" data-ws="create">＋ ${G.lang==='ru'?'Создать баннер':'Create banner'}</button></div>
       <div class="ws-intro"><h3>${G.lang==='ru'?'Ваша коллекция баннеров':'Your banner collection'}</h3><small id="ws-count"></small></div><div id="ws-grid" class="ws-grid"></div><details class="ws-footnote"><summary>${G.lang==='ru'?'Что входит в экспорт':'What is included in export'}</summary><p>${G.lang==='ru'?'В экспорт входят баннер, поле и встроенные изображения; внешние изображения остаются ссылками. История и баланс в экспорт баннера не входят — для сохранения прогресса используйте «Экспорт всех» в настройках. Звуковые файлы хранятся отдельно.':'Banner export includes the board and embedded images; external images remain links. History and balance are excluded — use Export all in settings to back up progress. Audio files are stored separately.'}</p></details>
     </div></section>
     <section class="builder-section" data-custom-panel="shared" hidden><div id="shared-workshop" class="workshop-inline"></div></section>
@@ -372,7 +554,7 @@ function buildCustom() {
     root.addEventListener('change', onCustomChange);
   }
   const ws=root.querySelector('#local-workshop');
-  ws.addEventListener('click',e=>workshopClick(e));ws.addEventListener('input',e=>{if(e.target.id==='ws-search'&&typeof workshopRender==='function')workshopRender()});ws.addEventListener('change',e=>{if((e.target.id==='ws-filter'||e.target.id==='ws-tag')&&typeof workshopRender==='function')workshopRender()});
+  ws.addEventListener('click',e=>workshopClick(e));ws.addEventListener('input',e=>{if(e.target.id==='ws-search'&&typeof workshopRender==='function')workshopRender()});ws.addEventListener('change',e=>{if((e.target.id==='ws-filter'||e.target.id==='ws-tag'||e.target.id==='ws-sort')&&typeof workshopRender==='function')workshopRender();if(e.target.classList&&e.target.classList.contains('ws-export-check')){const n2=ws.querySelectorAll('.ws-export-check:checked').length;const bx=ws.querySelector('[data-ws="export-selected"]');if(bx)bx.textContent='📦 '+(G.lang==='ru'?'Скачать выбранные ZIP':'Download selected ZIP')+(n2?' ('+n2+')':'');}});
   refreshCustom();
   customSetTab(CU.tab||'banners');
 }
@@ -412,8 +594,8 @@ function renderCustomPanel() {
     return;
   }
   const S = getCUState(bn.id), B = getB(S, bn.id), cg = customGame(bn);
-  const grad = `linear-gradient(120deg,${bn.c1},${bn.c2})`;
-  bs.style.setProperty('--g', grad);
+  bs.style.cssText = bannerBgCSS(bn); // этап 6: фон картинкой/пресетом поверх базового градиента
+  bs.style.setProperty('--g', `linear-gradient(120deg,${bn.c1},${bn.c2})`);
   const featTop = bn.items.filter(i => i.feat && i.r === 'top');
   const art = featTop[0] || bn.items.find(i => i.r === 'top');
   const artImg = art ? imgOf(cg, art).card : '';
@@ -484,31 +666,46 @@ const EL_ALL = ['Anemo','Pyro','Hydro','Electro','Cryo','Geo','Dendro','Weapon',
 const TYPE_ALL = ['char','weapon','agent','engine','arc','item','skin'];
 let editId = null;
 function itemRowHTML(it, idx) {
+  const tplNow = (document.getElementById('ce-tpl') && document.getElementById('ce-tpl').value) || edTplNow || 'genshin';
+  const tplObj = TPL[tplNow] || TPL.genshin;
+  const imgRef = it.img || '';
+  const imgSrc = imgRef.startsWith('idb:') ? (typeof idbUrl === 'function' ? idbUrl(imgRef) : '') : imgRef.startsWith('dsc:') ? (typeof dscUrl === 'function' ? dscUrl(imgRef) : '') : imgRef;
+  const urlVal = /^(data:|idb:)/.test(imgRef) ? '' : imgRef;
   return `<div class="citem" data-idx="${idx}">
-    <div class="row1">
-      <input type="text" class="ci-name" placeholder="${t('cname')}" value="${esc(it.n || '')}">
-      <select class="ci-rar">
-        <option value="top" ${it.r === 'top' ? 'selected' : ''}>TOP</option>
-        <option value="mid" ${it.r === 'mid' ? 'selected' : ''}>MID</option>
-        <option value="low" ${it.r === 'low' ? 'selected' : ''}>LOW</option>
-      </select>
-      <select class="ci-type">${TYPE_ALL.map(x => `<option value="${x}" ${it.t === x ? 'selected' : ''}>${x}</option>`).join('')}</select>
-      <select class="ci-el">${EL_ALL.map(x => `<option value="${x}" ${it.el === x ? 'selected' : ''}>${x}</option>`).join('')}</select>
-      <label><input type="checkbox" class="ci-feat" ${it.feat ? 'checked' : ''}> ${t('featChk')}</label>
-      <button class="btn small danger del" data-act="delitem">${t('del')}</button>
+    <div class="citem-grid">
+      <div class="citem-media">
+        <img class="thumb" src="${esc(imgSrc)}" data-ref="${esc(imgRef)}" alt="" ${imgSrc ? '' : 'hidden'} onerror="this.hidden=true">
+        <span class="citem-noimg" ${imgSrc ? 'hidden' : ''}>🖼</span>
+        <label class="citem-upload">📷 ${G.lang === 'ru' ? 'Картинка' : 'Image'}<input type="file" class="ci-file" accept="image/*" data-act="upload"></label>
+      </div>
+      <div class="citem-fields">
+        <input type="text" class="ci-name citem-name" placeholder="${t('cname')}" value="${esc(it.n || '')}">
+        <div class="citem-selects">
+          <select class="ci-rar" style="--rc:${(tplObj.rc || {})[it.r] || '#999'}">
+            ${['top', 'mid', 'low'].map(r => `<option value="${r}" ${it.r === r ? 'selected' : ''}>${esc(tplObj.rar[r] || r.toUpperCase())}</option>`).join('')}
+          </select>
+          <select class="ci-type">${TYPE_ALL.map(x => `<option value="${x}" ${it.t === x ? 'selected' : ''}>${x}</option>`).join('')}</select>
+          <select class="ci-el">${EL_ALL.map(x => `<option value="${x}" ${it.el === x ? 'selected' : ''}>${x}</option>`).join('')}</select>
+        </div>
+        <input type="text" class="ci-cap citem-cap" placeholder="${t('caption')} · ${G.lang === 'ru' ? 'подпись под наградой' : 'shown under the reward'}" value="${esc(it.cap || '')}">
+        <div class="citem-row2">
+          <label class="citem-feat"><input type="checkbox" class="ci-feat" ${it.feat ? 'checked' : ''}> ${t('featChk')}</label>
+          <span class="citem-btns">
+            <button type="button" class="btn small ghost" data-act="moveitem" data-v="-1" aria-label="Вверх">↑</button>
+            <button type="button" class="btn small ghost" data-act="moveitem" data-v="1" aria-label="Вниз">↓</button>
+            <button type="button" class="btn small danger del" data-act="delitem">${t('del')}</button>
+          </span>
+        </div>
+      </div>
     </div>
-    <div class="row2">
-      <input type="text" class="ci-img" placeholder="${t('imgUrl')}" value="${esc(it.img || '')}">
-      <input type="file" class="ci-file" accept="image/*" data-act="upload">
-      <input type="text" class="ci-cap" placeholder="${t('caption')}" value="${esc(it.cap || '')}">
-      ${it.img ? `<img class="thumb" src="${esc((typeof idbUrl === 'function' ? idbUrl(it.img) : '') || (typeof it.img === 'string' && it.img.startsWith('idb:') ? '' : it.img))}" alt="">` : ''}
-    </div>
+    <div class="row2"><input type="text" class="ci-img citem-imgurl" placeholder="${t('imgUrl')}" value="${esc(urlVal)}"></div>
   </div>`;
 }
 function openEditor(bn) {
   /* Этап 4а: создание и изменение баннеров своей мастерской — только после входа (каталог виден всем). */
   if (typeof requireAccount === 'function' && !requireAccount()) return;
   editId = bn ? bn.id : null;
+  edTplNow = bn ? bn.tpl : 'genshin'; // этап 6: подписи редкости по шаблону
   const d = bn || { name:'', tpl:'genshin', c1:'#c8972b', c2:'#2b1d05', cost:160, base5:.006, base4:.051, hard:90, soft:74, step:.06, mode:'5050', rate:.5,
     items:[ { n:'', ru:'', r:'top', t:'char', el:'Pyro', wp:'', img:'', cap:'', feat:true }, { n:'', ru:'', r:'mid', t:'char', el:'Hydro', wp:'', img:'', cap:'', feat:false }, { n:'', ru:'', r:'low', t:'weapon', el:'Weapon', wp:'', img:'', cap:'', feat:false } ] };
   $('#mt-custom').textContent = bn ? t('edit') + ' — ' + bn.name : t('create');
@@ -522,6 +719,18 @@ function openEditor(bn) {
         <option value="nte" ${d.tpl === 'nte' ? 'selected' : ''}>${t('tplNte')}</option></select></label>
       <label>${t('grad')} 1<input type="color" id="ce-c1" value="${esc(d.c1)}"></label>
       <label>${t('grad')} 2<input type="color" id="ce-c2" value="${esc(d.c2)}"></label>
+      <label>${G.lang === 'ru' ? 'Фон баннера' : 'Banner background'}<select id="ce-bg">
+        <option value="">${G.lang === 'ru' ? 'Градиент (цвета выше)' : 'Gradient (colors above)'}</option>
+        <option value="__grad">${G.lang === 'ru' ? 'Свой градиент' : 'Custom gradient'}</option>
+        <option value="__image">${G.lang === 'ru' ? 'Картинка' : 'Image'}</option>
+        ${BG_PRESETS.map(pr => `<option value="grad:${pr[0]},${pr[1]}">${esc(pr[2])}</option>`).join('')}
+      </select></label>
+      <div id="ce-bg-imgrow" hidden><label>📷 ${G.lang === 'ru' ? 'Файл фона' : 'Background file'}<input type="file" id="ce-bg-file" accept="image/*"></label></div>
+      <div id="ce-bg-gradrow" hidden>
+        <label>${G.lang === 'ru' ? 'Градиент от' : 'Gradient from'}<input type="color" id="ce-bg-ga" value="#7b3ff2"></label>
+        <label>${G.lang === 'ru' ? 'Градиент до' : 'Gradient to'}<input type="color" id="ce-bg-gb" value="#12233f"></label>
+      </div>
+      <div id="ce-bg-preview" class="ce-bg-preview"></div>
       <label>${t('cost')}<input type="number" id="ce-cost" value="${d.cost}" min="1"></label>
       <label>${t('baseTop')}<input type="number" id="ce-b5" step="0.01" value="${(d.base5 * 100).toFixed(2)}"></label>
       <label>${t('baseMid')}<input type="number" id="ce-b4" step="0.01" value="${(d.base4 * 100).toFixed(2)}"></label>
@@ -535,11 +744,15 @@ function openEditor(bn) {
     <section data-editor-step="items" hidden><h3>${t('items')}</h3>
     <div id="ce-items">${d.items.map((it, i) => itemRowHTML(it, i)).join('')}</div>
     <button class="btn small" data-act="additem">${t('addItem')}</button></section><section id="ce-step-board" data-editor-step="board" hidden></section><section data-editor-step="preview" hidden><div id="ce-preview"></div></section>
+    <div id="ce-warnings" hidden></div><div id="ce-sim" hidden></div><div id="ce-versions" hidden></div>
     <div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap">
       <button class="btn" data-act="savece">${t('save')}</button>
+      <button type="button" class="btn ghost" data-act="simrun">🧪 ${G.lang === 'ru' ? 'Пробный прогон' : 'Test run'}</button>
+      ${bn ? `<button type="button" class="btn ghost" data-act="edversions">🕘 ${G.lang === 'ru' ? 'История правок' : 'Edit history'}</button>` : ''}
       <button class="btn ghost" data-act="mclose">${t('cancel')}</button>
     </div>`;
   boardEditorInit(bn);editorTabs();editorStep('main');
+  edBgInitUI(bn); edFillThumbs(); // этап 6
   $('#md-custom').hidden = false;
 }
 function collectEditor() {
@@ -559,24 +772,42 @@ function collectEditor() {
     base5: Number($('#ce-b5').value) / 100, base4: Number($('#ce-b4').value) / 100,
     hard: Math.max(10, Number($('#ce-hard').value) || 90), soft: Math.max(1, Number($('#ce-soft').value) || 74),
     step: .06, mode: $('#ce-mode').value, rate: Number($('#ce-rate').value) / 100,
-    items, board72: boardCollect(), tags: String(($('#ce-tags') && $('#ce-tags').value) || '').split(',').map(x => x.trim()).filter(Boolean).slice(0, 12)
+    items, bg: edCollectBg(), board72: boardCollect(), tags: String(($('#ce-tags') && $('#ce-tags').value) || '').split(',').map(x => x.trim()).filter(Boolean).slice(0, 12)
   };
 }
-function saveEditor() {
-  if(!validateEditor())return;
+function saveEditor(force) {
+  if (!validateEditor()) return;
+  const warnBox = document.getElementById('ce-warnings');
+  if (!force && typeof editorWarnings === 'function') {
+    const w = editorWarnings();
+    if (w.length) {
+      if (warnBox) {
+        warnBox.hidden = false;
+        warnBox.innerHTML = '<div class="ce-warn"><strong>⚠ ' + (G.lang === 'ru' ? 'Проверьте перед сохранением:' : 'Check before saving:') + '</strong><ul>' +
+          w.map(x => '<li><button type="button" class="ce-warn-step" data-act="edwarnstep" data-v="' + esc(x.step || 'main') + '">' + esc(x.text) + '</button></li>').join('') +
+          '</ul><button type="button" class="btn gold" data-act="savece" data-v="force">' + (G.lang === 'ru' ? 'Всё равно сохранить' : 'Save anyway') + '</button></div>';
+      }
+      toast(G.lang === 'ru' ? 'Есть замечания — исправьте или сохраните принудительно' : 'There are warnings — fix them or save anyway');
+      return;
+    }
+  }
+  if (warnBox) { warnBox.hidden = true; warnBox.innerHTML = ''; }
   const data = collectEditor();
   if (!data.items.some(i => i.r === 'top')) { toast(t('err')); return; }
+  let savedDef = null;
   if (editId) {
     const i = CUSTOMS.findIndex(b => b.id === editId);
-    if (i >= 0) CUSTOMS[i] = normalizeCustom(Object.assign({}, CUSTOMS[i], data));
+    if (i >= 0) { CUSTOMS[i] = normalizeCustom(Object.assign({}, CUSTOMS[i], data)); savedDef = CUSTOMS[i]; }
     CU.b = editId;
   } else {
-    let id; do { id='cu'+Date.now().toString(36)+Math.floor(Math.random()*1000000).toString(36); } while(CUSTOMS.some(b=>b.id===id));
-    CUSTOMS.push(normalizeCustom(Object.assign({ id }, data)));
-    CU.b=id;
+    let id; do { id = 'cu' + Date.now().toString(36) + Math.floor(Math.random() * 1000000).toString(36); } while (CUSTOMS.some(b => b.id === id));
+    savedDef = normalizeCustom(Object.assign({ id }, data));
+    CUSTOMS.push(savedDef);
+    CU.b = id;
   }
   store('gacha_custom_ui', CU);
   saveCustoms();
+  try { if (window.__storage4b && __storage4b.versions && savedDef) __storage4b.versions.put(savedDef); } catch (e) {} /* этап 6: снимок версии только локально */
   try { if (typeof idbMigrateExisting === 'function') idbMigrateExisting().then(() => { try { refreshCustom(); } catch (e) {} }).catch(() => {}); } catch (e) {}
   $('#md-custom').hidden = true;
   refreshCustom(); customSetTab('pull');
@@ -627,18 +858,81 @@ function onCustomClick(e) {
       break;
     }
     case 'delitem': el.closest('.citem').remove(); break;
-    case 'savece': saveEditor(); break;
+    case 'savece': saveEditor(el.dataset.v === 'force'); break;
+    case 'edwarnstep': editorStep(v); break;
+    case 'simclose': { const h = document.getElementById('ce-sim'); if (h) { h.hidden = true; h.innerHTML = ''; } break; }
+    case 'simrun': {
+      const host = document.getElementById('ce-sim');
+      try {
+        const def = normalizeCustom(collectEditor());
+        const res = simulateBanner(def, 90);
+        if (host) { host.hidden = false; host.innerHTML = simResultHTML(res, def); }
+      } catch (e) { toast((G.lang === 'ru' ? 'Ошибка прогона: ' : 'Run error: ') + (e && e.message || e)); }
+      break;
+    }
+    case 'moveitem': {
+      const row = el.closest('.citem'); if (!row) break;
+      const host = $('#ce-items'); const rows = $$('#ce-items .citem');
+      const idx = rows.indexOf(row); const ni = idx + Number(v);
+      if (ni < 0 || ni >= rows.length) break;
+      const snap = rows.map(rw => ({ n: $('.ci-name', rw).value, ru: $('.ci-name', rw).value, r: $('.ci-rar', rw).value, t: $('.ci-type', rw).value, el: $('.ci-el', rw).value, wp: $('.ci-type', rw).value, img: $('.ci-img', rw).value.trim(), cap: $('.ci-cap', rw).value.trim(), feat: $('.ci-feat', rw).checked }));
+      const mv = snap.splice(idx, 1)[0]; snap.splice(ni, 0, mv);
+      host.innerHTML = snap.map((it, i2) => itemRowHTML(it, i2)).join('');
+      edFillThumbs();
+      const nr = host.children[ni]; const nf = nr && nr.querySelector('.ci-name');
+      if (nf) { nf.focus(); try { nf.setSelectionRange(nf.value.length, nf.value.length); } catch (e) {} }
+      break;
+    }
+    case 'edversions': {
+      const host = document.getElementById('ce-versions'); if (!host) break;
+      host.hidden = false;
+      const st = window.__storage4b;
+      if (!st || !st.versions) { host.innerHTML = ''; break; }
+      host.innerHTML = '<p class="small-note">⏳ …</p>';
+      st.versions.list(editId).then(list => {
+        if (!list.length) { host.innerHTML = '<div class="ce-ver-empty small-note">' + (G.lang === 'ru' ? 'Пока нет снимков версий — они появятся после ближайшего сохранения.' : 'No version snapshots yet — they appear after the next save.') + '</div>'; return; }
+        host.innerHTML = '<div class="ce-ver"><strong>🕘 ' + (G.lang === 'ru' ? 'История правок (только на этом устройстве)' : 'Edit history (this device only)') + '</strong>' + list.map(vv => {
+          const d = new Date(vv.ts);
+          const dc = (vv.def.items || []).reduce((a, it) => { a[it.r] = (a[it.r] || 0) + 1; return a; }, {});
+          return '<div class="ce-ver-row"><span>' + esc(d.toLocaleString(G.lang === 'ru' ? 'ru-RU' : 'en-US')) + ' · ' + esc(vv.def.name || '') + ' · ' + (vv.def.items || []).length + ' ' + (G.lang === 'ru' ? 'наград' : 'items') + ' (TOP ' + (dc.top || 0) + ' · MID ' + (dc.mid || 0) + ' · LOW ' + (dc.low || 0) + ')</span><button type="button" class="btn small ghost" data-act="edver-restore" data-v="' + esc(vv.key) + '">' + (G.lang === 'ru' ? 'Откатить' : 'Restore') + '</button></div>';
+        }).join('') + '</div>';
+      }).catch(() => { host.innerHTML = ''; });
+      break;
+    }
+    case 'edver-restore': {
+      const st = window.__storage4b; if (!st || !st.versions || !editId) break;
+      if (!confirm(G.lang === 'ru' ? 'Откатить баннер к этой версии? Текущая версия тоже сохранится в историю.' : 'Restore this version? The current one will also be saved to history.')) break;
+      const cur = CUSTOMS.find(b => b.id === editId);
+      st.versions.get(v).then(async rec => {
+        if (!rec || !rec.def) return;
+        try { if (cur) await st.versions.put(cur); } catch (e) {}
+        const def = normalizeCustom(Object.assign({}, rec.def, { id: editId }));
+        const i = CUSTOMS.findIndex(b => b.id === editId);
+        if (i >= 0) CUSTOMS[i] = def;
+        saveCustoms();
+        try { if (typeof idbMigrateExisting === 'function') await idbMigrateExisting(); } catch (e) {}
+        refreshCustom();
+        openEditor(def);
+        toast(G.lang === 'ru' ? 'Версия восстановлена' : 'Version restored');
+      }).catch(() => toast(G.lang === 'ru' ? 'Не удалось восстановить версию' : 'Could not restore version'));
+      break;
+    }
   }
 }
 function onCustomChange(e) {
-  if(e.target.id==='ce-tpl'){boardEditorToggle();editorTabs();if(e.target.value==='nte'&&!editId)$('#cbe-enabled').checked=true;}
+  if (e.target.id === 'ce-bg') { edBgSyncUI(); return; }
+  if (e.target.id === 'ce-bg-file') { edBgFilePicked(e.target.files && e.target.files[0]); return; }
+  if (e.target.id === 'ce-bg-ga' || e.target.id === 'ce-bg-gb') { const bs2 = document.getElementById('ce-bg'); if (bs2 && bs2.value !== '__grad') bs2.value = '__grad'; edBgSyncUI(); return; }
+  if (e.target.id === 'ce-c1' || e.target.id === 'ce-c2') { edBgPreview(); return; }
+  if (e.target.matches('.ci-rar')) { const rv2 = (TPL[(document.getElementById('ce-tpl') || {}).value || 'genshin'] || {}).rc; if (rv2) e.target.style.setProperty('--rc', rv2[e.target.value] || '#999'); }
+  if(e.target.id==='ce-tpl'){boardEditorToggle();editorTabs();edTplNow=e.target.value;edRarLabels(e.target.value);if(e.target.value==='nte'&&!editId)$('#cbe-enabled').checked=true;}
   if (e.target.matches('[data-act="quick"]')) { CU.quick = e.target.checked; store('gacha_custom_ui', CU); return; }
   if (e.target.matches('[data-act="upload"]')) {
     const f = e.target.files[0]; if (!f) return;
     const row = e.target.closest('.citem');
     /* Этап 4б: картинка конвертируется в WebP и кладётся в IndexedDB; в поле остаётся ссылка "idb:…".
        Без IndexedDB — прежний путь с JPEG-dataURL. */
-    const showThumb = url => { let th = $('.thumb', row); if (!th) { th = document.createElement('img'); th.className = 'thumb'; row.querySelector('.row2').appendChild(th); } th.src = url; };
+    const showThumb = url => { let th = $('.thumb', row); if (!th) { th = document.createElement('img'); th.className = 'thumb'; row.querySelector('.row2').appendChild(th); } th.src = url; th.hidden = false; const ni2 = $('.citem-noimg', row); if (ni2) ni2.hidden = true; };
     const fallback = () => {
       const reader = new FileReader();
       reader.onload = () => {
