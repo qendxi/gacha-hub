@@ -217,6 +217,7 @@ function openModal(g, what) {
   const k = g.key, S = getS(k), U = ui(k), bn = bannerOf(g, U.b), B = getB(S, bn.id);
   const md = $('#md-' + k), mt = $('#mt-' + k), mb = $('#mb-' + k);
   md.hidden = false;
+  try { const f0 = md.querySelector('input,select,textarea,button'); if (f0) f0.focus({ preventScroll: true }); } catch (e) { /* фокус в модалку не встал — не критично */ }
   const note = `<p class="small-note">${t('srcNote')}</p>`;
   if(what==='pool'){mt.textContent=G.lang==='ru'?'Пул наград':'Item pool';mb.innerHTML=fairPoolDescription(g,bn,S);return;}
   if (what === 'pity') {
@@ -849,7 +850,7 @@ function openEditor(bn) {
     <section data-editor-step="items" hidden><h3>${t('items')}</h3>
     <div id="ce-items">${d.items.map((it, i) => itemRowHTML(it, i)).join('')}</div>
     <button class="btn small" data-act="additem">${t('addItem')}</button></section><section id="ce-step-board" data-editor-step="board" hidden></section><section data-editor-step="preview" hidden><div id="ce-preview"></div></section>
-    <div id="ce-warnings" hidden></div><div id="ce-sim" hidden></div><div id="ce-versions" hidden></div>
+    <div id="ce-warnings" hidden></div><div id="ce-sim" aria-live="polite" hidden></div><div id="ce-versions" hidden></div>
     <div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap">
       <button class="btn" data-act="savece">${t('save')}</button>
       <button type="button" class="btn ghost" data-act="simrun">🧪 ${G.lang === 'ru' ? 'Пробный прогон' : 'Test run'}</button>

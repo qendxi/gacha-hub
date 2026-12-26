@@ -20,7 +20,7 @@
   document.addEventListener('click',function(e){
     var p=e.target.closest('.qo-pill');if(!p)return;
     var n=p.getAttribute('data-spage');
-    Array.prototype.forEach.call(document.querySelectorAll('.qo-pill'),function(x){x.classList.toggle('on',x===p);});
+    Array.prototype.forEach.call(document.querySelectorAll('.qo-pill'),function(x){x.classList.toggle('on',x===p);x.setAttribute('aria-pressed',x===p?'true':'false');});
     Array.prototype.forEach.call(document.querySelectorAll('.qo-spage'),function(x){x.hidden=x.getAttribute('data-spage')!==n;});
   });
   var rp=document.getElementById('qo-pv-replay'),sc=document.getElementById('qo-pv-scene');

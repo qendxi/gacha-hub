@@ -24,7 +24,7 @@ function load(k, def) {
 }
 let storageWarned=false; function store(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); storageWarned=false; } catch (e) { if(!storageWarned){storageWarned=true;setTimeout(()=>toast('Не удалось сохранить прогресс: хранилище недоступно или переполнено.'),0);} } }
 function toast(msg) {
-  const d = document.createElement('div'); d.className = 'toast'; d.textContent = msg;
+  const d = document.createElement('div'); d.className = 'toast'; d.setAttribute('role', 'status'); d.textContent = msg;
   document.body.appendChild(d); setTimeout(() => d.remove(), 2400);
 }
 function dstr(ts) { const d = new Date(ts); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
@@ -34,6 +34,7 @@ function importFile(cb){return importDialog(cb);}
 
 /* ---------- global settings ---------- */
 let G = load('gacha_global', { lang: 'ru', theme: 'dark', sound: false, ui: {} });
+document.documentElement.lang = G.lang; /* 10f: язык документа с загрузки, не только по тумблеру */
 const fmt = n => Number(n).toLocaleString(G.lang === 'ru' ? 'ru-RU' : 'en-US');
 
 /* ---------- per-game state ---------- */
