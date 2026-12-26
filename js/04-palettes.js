@@ -1172,7 +1172,7 @@ function renderHub() {
       <span class="st-chip">${G.lang==='ru'?'Мастерская':'Workshop'} · ${(()=>{try{const w=JSON.parse(localStorage.getItem('unified_workshop')||'null');if(!w)return 0;return Array.isArray(w)?w.length:(w.projects?w.projects.length:(w.banners?w.banners.length:0));}catch(e){return 0}})()}</span>
       <button type="button" class="st-csv" data-st="csv">${G.lang==='ru'?'Экспорт CSV':'Export CSV'}</button>
     </div>`;
-  $('#sel-theme').value = G.theme; appLook();applyMotionSetting();localizeMotionSettings();$('#max-impact').checked=!!G.maxImpact;backupStamp();
+  $('#sel-theme').value = G.theme; appLook();applyMotionSetting();localizeMotionSettings();backupStamp();
   $('#sel-lang').value = G.lang;
   $('#chk-sound').checked = !!G.sound; $('#sound-volume').value=Math.round((G.volume??.45)*100);
 }
@@ -1191,7 +1191,6 @@ function applyTheme() { document.documentElement.dataset.theme = G.theme; appLoo
 
 $('#sel-look').addEventListener('change',e=>{G.look=e.target.value;appLook();saveG()});
 $('#sel-motion').addEventListener('change',e=>{G.motion=e.target.value;applyMotionSetting();saveG()});
-$('#max-impact').addEventListener('change',e=>{G.maxImpact=e.target.checked;saveG();});
 $('#fx-audio-preview').addEventListener('click',()=>{if(!G.sound){toast(G.lang==='ru'?'Сначала включите звук':'Turn on sound first');return;}if(audioCache.has('top')){sfx._force=1;sfx('top');}else liveTopChime($('#fx-audio-game').value)});
 
 $('#open-planner').addEventListener('click',()=>toolsOpen('planner'));
