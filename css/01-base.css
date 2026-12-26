@@ -958,3 +958,8 @@ html[data-motion=off] .art-particles,html[data-motion=off] .art-stage:after{anim
  #page-custom .play-context span{display:none}
 }
 
+/* 11c: парение арта на баннерной сцене, лица в коллекции */
+@keyframes ghBsFloat{from{transform:translateY(0) rotate(0deg)}to{transform:translateY(-10px) rotate(.6deg)}}
+@media (prefers-reduced-motion:no-preference){.bs-art{animation:ghBsFloat 7s ease-in-out infinite alternate}}
+html[data-motion=off] .bs-art{animation:none!important}
+.collection-art img{object-position:50% 22%}

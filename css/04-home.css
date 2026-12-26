@@ -78,3 +78,19 @@ html[data-theme=light] #page-home .hub-accordion .panel .small-note,html[data-th
 html[data-theme=light] #page-home .hub-accordion .panel select{background:#fff!important;color:#263b50!important;border:1px solid #a6b4c3!important}
 html[data-theme=light] #page-home .hub-accordion .panel .btn.ghost{color:#5a4a28!important;border-color:#ae925b!important}
 
+/* 11c: живая главная — панорама hero, 3D-подъём карточек, крупнее арты */
+#page-home .hub-v2-hero{overflow:hidden}
+#page-home .hub-v2-cards{perspective:1100px}
+#page-home .hub-v2-card{transition:transform .35s var(--ease-out,cubic-bezier(.22,1,.36,1)),border-color .2s,filter .2s!important}
+#page-home .hub-v2-card-art{transition:transform .45s var(--ease-out,cubic-bezier(.22,1,.36,1))}
+#page-home .hub-v2-gallery-art{object-position:50% 16%;opacity:1}
+#page-home .hub-v2-game-art{height:118%;width:63%}
+#page-home .hub-v2-card:hover{transform:translateY(-5px) rotateX(2.2deg) rotateY(-2.4deg)}
+#page-home .hub-v2-card:hover .hub-v2-card-art{transform:scale(1.06)}
+#page-home .hub-v2-paper-front{transition:transform .35s var(--ease-out,cubic-bezier(.22,1,.36,1))}
+#page-home .hub-v2-card:hover .hub-v2-paper-front{transform:rotate(-4deg) translateY(-4px)}
+@keyframes ghHeroPan{from{transform:scale(1.08) translateX(-1.4%)}to{transform:scale(1.08) translateX(1.4%)}}
+@media (prefers-reduced-motion:no-preference){#page-home .hub-v2-hero-art{animation:ghHeroPan 28s ease-in-out infinite alternate}}
+html[data-motion=off] #page-home .hub-v2-hero-art{animation:none!important}
+html[data-motion=off] #page-home .hub-v2-card:hover{transform:none!important}
+html[data-motion=off] #page-home .hub-v2-card:hover .hub-v2-card-art{transform:none!important}
