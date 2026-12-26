@@ -13,7 +13,6 @@
   function ru() { return !(typeof G !== 'undefined' && G.lang === 'en'); }
   function acc() { return window.__acc || null; }
   function sb() { var a = acc(); return a && a.sb ? a.sb() : null; }
-  function clone(o) { return JSON.parse(JSON.stringify(o || {})); }
   function uuid() {
     if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
     return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (ch) {
@@ -21,8 +20,6 @@
       return v.toString(16);
     });
   }
-  function escSafe(v) { return typeof esc === 'function' ? esc(v) : String(v == null ? '' : v); }
-  function toastSafe(m) { if (typeof toast === 'function') toast(m); }
 
   /* --- кэш свежих discord-ссылок; dscUrl() использует imgOf (js/02) --- */
   var urlCache = new Map();
@@ -87,7 +84,7 @@
     });
   }
   async function expandDsc(def) {
-    var copy = clone(def);
+    var copy = boardClone(def || {});
     var refs = collectRefs(copy);
     await resolveRefs(refs);
     for (var ref of refs) {
@@ -117,10 +114,9 @@
   }
   function statusCls(s) { return s === 'approved' ? 'ok' : s === 'rejected' ? 'bad' : 'wait'; }
   function gameTitle(tpl) { return (typeof GAMES !== 'undefined' && GAMES[tpl] && GAMES[tpl].title) || tpl; }
-  function colorOf(v) { return /^[\da-f]{3,8}$/i.test(v || '') ? v : '#354556'; }
-  function bgStyleOf(b) { // этап 6: фон баннера картинкой/пресетом, иначе градиент
-    if (typeof bannerBgCSS === 'function') { try { return bannerBgCSS(b || {}); } catch (e) {} }
-    return 'background-image:linear-gradient(135deg,' + colorOf(b && b.c1) + ',' + colorOf(b && b.c2) + ')';
+  function bgStyleOf(b) { // этап 6, 10e: единственный источник фона баннера — bannerBgCSS (js/04)
+    if (typeof bannerBgCSS === 'function') { try { return bannerBgCSS(b || {}); } catch (e) { /* битый вход: фолбэк ниже = bannerBgCSS({}) */ } }
+    return 'background-image:linear-gradient(120deg,#c8972b,#2b1d05)';
   }
   function starsText(row) { // этап 6: компактная строка рейтинга для карточек
     var cnt = row.rating_count || 0, sum = row.rating_sum || 0;
@@ -232,18 +228,18 @@
     var item = coverItem(b);
     var img = item ? imgSrcOf(item.img) : '';
     var tags = (row.tags && row.tags.length)
-      ? '<div class="ws-tags">' + row.tags.map(function (x) { return '<button type="button" class="ws-tagchip" data-pw="tag" data-tag="' + escSafe(x) + '">' + escSafe(x) + '</button>'; }).join('') + '</div>'
+      ? '<div class="ws-tags">' + row.tags.map(function (x) { return '<button type="button" class="ws-tagchip" data-pw="tag" data-tag="' + esc(x) + '">' + esc(x) + '</button>'; }).join('') + '</div>'
       : '';
-    return '<article class="ws-card"><div class="ws-cover" style="' + escSafe(bgStyleOf(b)) + '">' +
-      (img ? '<img src="' + escSafe(img) + '" alt="" onerror="this.remove()">' : '') +
-      '<span>' + escSafe(gameTitle(row.tpl)) + (b.board72 ? ' · 72' : '') + '</span></div>' +
-      '<div class="ws-card-body"><h4>' + escSafe(row.name) + '</h4>' +
-      '<p>' + (row.owner_nick ? '<button type="button" class="pw-author" data-pw="author" data-id="' + escSafe(row.owner_id || '') + '" data-nick="' + escSafe(row.owner_nick) + '">' + escSafe(row.owner_nick) + '</button>' : '') + '<br>' + ((b.items || []).length) + ' ' + (ru() ? 'наград' : 'items') + ' · ' + (ru() ? 'установок' : 'installs') + ': ' + (row.installs || 0) + ' · ★ ' + escSafe(starsText(row)) + '</p>' +
+    return '<article class="ws-card"><div class="ws-cover" style="' + esc(bgStyleOf(b)) + '">' +
+      (img ? '<img src="' + esc(img) + '" alt="" onerror="this.remove()">' : '') +
+      '<span>' + esc(gameTitle(row.tpl)) + (b.board72 ? ' · 72' : '') + '</span></div>' +
+      '<div class="ws-card-body"><h4>' + esc(row.name) + '</h4>' +
+      '<p>' + (row.owner_nick ? '<button type="button" class="pw-author" data-pw="author" data-id="' + esc(row.owner_id || '') + '" data-nick="' + esc(row.owner_nick) + '">' + esc(row.owner_nick) + '</button>' : '') + '<br>' + ((b.items || []).length) + ' ' + (ru() ? 'наград' : 'items') + ' · ' + (ru() ? 'установок' : 'installs') + ': ' + (row.installs || 0) + ' · ★ ' + esc(starsText(row)) + '</p>' +
       tags +
       '<div class="ws-actions">' +
-      '<button type="button" data-pw="preview" data-id="' + escSafe(row.id) + '">' + (ru() ? 'Подробнее' : 'Details') + '</button>' +
-      '<button type="button" class="primary" data-pw="install" data-id="' + escSafe(row.id) + '">' + (ru() ? 'Установить' : 'Install') + '</button>' +
-      '<button type="button" data-pw="download" data-id="' + escSafe(row.id) + '">' + (ru() ? 'Скачать JSON' : 'Download JSON') + '</button>' +
+      '<button type="button" data-pw="preview" data-id="' + esc(row.id) + '">' + (ru() ? 'Подробнее' : 'Details') + '</button>' +
+      '<button type="button" class="primary" data-pw="install" data-id="' + esc(row.id) + '">' + (ru() ? 'Установить' : 'Install') + '</button>' +
+      '<button type="button" data-pw="download" data-id="' + esc(row.id) + '">' + (ru() ? 'Скачать JSON' : 'Download JSON') + '</button>' +
       '</div></div></article>';
   }
 
@@ -281,11 +277,11 @@
         : '<div class="ws-empty"><h3>' + (ru() ? 'Каталог пуст' : 'Catalog is empty') + '</h3><p>' + (ru() ? 'Опубликованных баннеров здесь пока нет. Загляните позже или опубликуйте свой из «Моих баннеров».' : 'No published banners yet. Check back later or publish yours from My banners.') + '</p></div>';
       if (count) count.textContent = (ru() ? 'Показано: ' : 'Showing: ') + rows.length + (hasMore ? '+' : '');
       var chip = root.querySelector('#pw-author-chip');
-      if (chip) chip.innerHTML = state.author ? ' · <button type="button" class="ws-tagchip" data-pw="authorclear">✕ ' + escSafe(state.authorNick || (ru() ? 'автор' : 'author')) + '</button>' : '';
+      if (chip) chip.innerHTML = state.author ? ' · <button type="button" class="ws-tagchip" data-pw="authorclear">✕ ' + esc(state.authorNick || (ru() ? 'автор' : 'author')) + '</button>' : '';
       if (more) more.hidden = !hasMore;
     } catch (e) {
       console.error(e);
-      grid.innerHTML = '<div class="ws-empty"><h3>' + (ru() ? 'Не удалось загрузить каталог' : 'Could not load catalog') + '</h3><p>' + escSafe(e && e.message || e) + '</p></div>';
+      grid.innerHTML = '<div class="ws-empty"><h3>' + (ru() ? 'Не удалось загрузить каталог' : 'Could not load catalog') + '</h3><p>' + esc(e && e.message || e) + '</p></div>';
       if (more) more.hidden = true;
     }
   }
@@ -300,22 +296,22 @@
       var all = [...new Set((res.data || []).flatMap(function (r) { return r.tags || []; }))].sort();
       var cur = sel.value;
       sel.innerHTML = '<option value="all">' + (ru() ? 'Все теги' : 'All tags') + '</option>' +
-        all.map(function (x) { return '<option value="' + escSafe(x) + '">' + escSafe(x) + '</option>'; }).join('');
+        all.map(function (x) { return '<option value="' + esc(x) + '">' + esc(x) + '</option>'; }).join('');
       sel.value = all.includes(cur) ? cur : 'all';
       state.tagsLoaded = true;
     } catch (e) {}
   }
 
   function mineRowHtml(row) {
-    var acts = '<button type="button" data-pw="preview" data-id="' + escSafe(row.id) + '">' + (ru() ? 'Подробнее' : 'Details') + '</button>';
-    if (row.visibility === 'link' && row.link_token) acts += '<button type="button" data-pw="copylink" data-id="' + escSafe(row.id) + '">' + (ru() ? 'Копировать ссылку' : 'Copy link') + '</button>';
-    if (row.status === 'rejected') acts += '<button type="button" class="primary" data-pw="republish" data-id="' + escSafe(row.id) + '">' + (ru() ? '↩ Переопубликовать' : '↩ Republish') + '</button>';
-    acts += '<button type="button" class="ws-danger" data-pw="unpublish" data-id="' + escSafe(row.id) + '">' + (ru() ? 'Снять' : 'Unpublish') + '</button>';
-    return '<div class="pw-row"><div><strong>' + escSafe(row.name) + '</strong> ' +
+    var acts = '<button type="button" data-pw="preview" data-id="' + esc(row.id) + '">' + (ru() ? 'Подробнее' : 'Details') + '</button>';
+    if (row.visibility === 'link' && row.link_token) acts += '<button type="button" data-pw="copylink" data-id="' + esc(row.id) + '">' + (ru() ? 'Копировать ссылку' : 'Copy link') + '</button>';
+    if (row.status === 'rejected') acts += '<button type="button" class="primary" data-pw="republish" data-id="' + esc(row.id) + '">' + (ru() ? '↩ Переопубликовать' : '↩ Republish') + '</button>';
+    acts += '<button type="button" class="ws-danger" data-pw="unpublish" data-id="' + esc(row.id) + '">' + (ru() ? 'Снять' : 'Unpublish') + '</button>';
+    return '<div class="pw-row"><div><strong>' + esc(row.name) + '</strong> ' +
       '<span class="pw-status ' + statusCls(row.status) + '">' + statusText(row.status) + '</span> ' +
       '<small>' + (row.visibility === 'link' ? (ru() ? 'только по ссылке' : 'link only') : (ru() ? 'для всех' : 'public')) +
-      ' · ' + escSafe(gameTitle(row.tpl)) + ' · ' + dateOf(row.created_at) + '</small>' +
-      (row.status === 'rejected' && row.reject_reason ? '<div class="pw-reject">' + (ru() ? 'Причина отклонения: ' : 'Rejection reason: ') + escSafe(row.reject_reason) + '</div>' : '') +
+      ' · ' + esc(gameTitle(row.tpl)) + ' · ' + dateOf(row.created_at) + '</small>' +
+      (row.status === 'rejected' && row.reject_reason ? '<div class="pw-reject">' + (ru() ? 'Причина отклонения: ' : 'Rejection reason: ') + esc(row.reject_reason) + '</div>' : '') +
       '</div>' +
       '<div class="ws-actions">' + acts + '</div></div>';
   }
@@ -360,14 +356,14 @@
       rows.forEach(function (x) { rowsById.set(x.id, x); });
       wrap.innerHTML = '<div class="ws-intro"><h3>' + (ru() ? 'Модерация: очередь' : 'Moderation queue') + '</h3><small>' + rows.length + '</small></div>' +
         (rows.length ? rows.map(function (row) {
-          return '<div class="pw-row"><div><strong>' + escSafe(row.name) + '</strong> <small>' +
-            escSafe(row.owner_nick || '') + ' · ' + (row.visibility === 'link' ? (ru() ? 'только по ссылке' : 'link only') : (ru() ? 'для всех' : 'public')) +
-            ' · ' + escSafe(gameTitle(row.tpl)) + ' · ' + dateOf(row.created_at) +
+          return '<div class="pw-row"><div><strong>' + esc(row.name) + '</strong> <small>' +
+            esc(row.owner_nick || '') + ' · ' + (row.visibility === 'link' ? (ru() ? 'только по ссылке' : 'link only') : (ru() ? 'для всех' : 'public')) +
+            ' · ' + esc(gameTitle(row.tpl)) + ' · ' + dateOf(row.created_at) +
             '<br>SFW · ' + (ru() ? 'нет несовершеннолетних' : 'no minors') + '</small></div>' +
             '<div class="ws-actions">' +
-            '<button type="button" data-pw="preview" data-id="' + escSafe(row.id) + '">' + (ru() ? 'Подробнее' : 'Details') + '</button>' +
-            '<button type="button" class="primary" data-pw="approve" data-id="' + escSafe(row.id) + '">' + (ru() ? 'Одобрить' : 'Approve') + '</button>' +
-            '<button type="button" class="ws-danger" data-pw="reject" data-id="' + escSafe(row.id) + '">' + (ru() ? 'Отклонить' : 'Reject') + '</button></div></div>';
+            '<button type="button" data-pw="preview" data-id="' + esc(row.id) + '">' + (ru() ? 'Подробнее' : 'Details') + '</button>' +
+            '<button type="button" class="primary" data-pw="approve" data-id="' + esc(row.id) + '">' + (ru() ? 'Одобрить' : 'Approve') + '</button>' +
+            '<button type="button" class="ws-danger" data-pw="reject" data-id="' + esc(row.id) + '">' + (ru() ? 'Отклонить' : 'Reject') + '</button></div></div>';
         }).join('') : '<div class="ws-empty"><p>' + (ru() ? 'Очередь пуста' : 'Queue is empty') + '</p></div>');
     } catch (e) { wrap.innerHTML = ''; }
   }
@@ -387,10 +383,10 @@
       if (ok) {
         var c = sb();
         if (c) { try { c.rpc('inc_installs', { p_id: row.id }).then(function () {}, function () {}); } catch (e) {} }
-        toastSafe(ru() ? 'Баннер установлен в вашу мастерскую' : 'Banner installed to your workshop');
+        toast(ru() ? 'Баннер установлен в вашу мастерскую' : 'Banner installed to your workshop');
       }
     } catch (e) {
-      toastSafe((ru() ? 'Не удалось установить баннер: ' : 'Could not install banner: ') + (e && e.message || e));
+      toast((ru() ? 'Не удалось установить баннер: ' : 'Could not install banner: ') + (e && e.message || e));
     }
   }
 
@@ -400,7 +396,7 @@
       var def = await expandDsc(row.banner);
       if (typeof download === 'function') download('gacha_banner_' + row.id + '.json', { format: 'gacha-banner-v1', banner: def });
     } catch (e) {
-      toastSafe((ru() ? 'Не удалось скачать баннер: ' : 'Could not download banner: ') + (e && e.message || e));
+      toast((ru() ? 'Не удалось скачать баннер: ' : 'Could not download banner: ') + (e && e.message || e));
     }
   }
 
@@ -412,18 +408,18 @@
     var cover = item ? imgSrcOf(item.img) : '';
     var itemsHtml = (typeof rewardsGalleryHTML === 'function')
       ? rewardsGalleryHTML(b)
-      : ((b.items || []).map(function (it) { var src = imgSrcOf(it.img); return '<span>' + (src ? '<img class="pw-thumb" src="' + escSafe(src) + '" alt="" onerror="this.remove()">' : '') + escSafe(it.ru || it.n || '') + '</span>'; }).join('') || '—');
+      : ((b.items || []).map(function (it) { var src = imgSrcOf(it.img); return '<span>' + (src ? '<img class="pw-thumb" src="' + esc(src) + '" alt="" onerror="this.remove()">' : '') + esc(it.ru || it.n || '') + '</span>'; }).join('') || '—');
     var meta = [];
-    if (row.owner_nick) meta.push((ru() ? 'Автор' : 'Author') + ': ' + escSafe(row.owner_nick));
-    meta.push((ru() ? 'Игра' : 'Game') + ': ' + escSafe(gameTitle(row.tpl)));
+    if (row.owner_nick) meta.push((ru() ? 'Автор' : 'Author') + ': ' + esc(row.owner_nick));
+    meta.push((ru() ? 'Игра' : 'Game') + ': ' + esc(gameTitle(row.tpl)));
     if (typeof fmt === 'function' && b.cost != null) meta.push((ru() ? 'Цена' : 'Cost') + ': ' + fmt(b.cost));
     if (b.hard != null) meta.push((ru() ? 'Гарант' : 'Pity') + ': ' + b.hard);
     meta.push((ru() ? 'Установок' : 'Installs') + ': ' + (row.installs || 0));
     if (row.status && row.status !== 'approved') meta.push('' + statusText(row.status));
     var m = openModal(
-      '<div class="ws-preview-top"><div><small>SHARED WORKSHOP / ' + escSafe(String(row.tpl || '').toUpperCase()) + '</small><h2>' + escSafe(row.name) + '</h2></div>' +
+      '<div class="ws-preview-top"><div><small>SHARED WORKSHOP / ' + esc(String(row.tpl || '').toUpperCase()) + '</small><h2>' + esc(row.name) + '</h2></div>' +
       '<button class="workshop-x" data-pwclose aria-label="' + (ru() ? 'Закрыть' : 'Close') + '">×</button></div>' +
-      (cover ? '<div class="ws-cover" style="' + escSafe(bgStyleOf(b)) + '"><img src="' + escSafe(cover) + '" alt="" onerror="this.remove()"></div>' : '') +
+      (cover ? '<div class="ws-cover" style="' + esc(bgStyleOf(b)) + '"><img src="' + esc(cover) + '" alt="" onerror="this.remove()"></div>' : '') +
       '<p>' + meta.join(' · ') + '</p>' +
       '<div id="pw-rate" class="pw-rate"></div>' +
       (row.visibility === 'link' ? '<p><small>' + (ru() ? 'Этот баннер не в общем каталоге — доступ только по ссылке.' : 'This banner is not in the public catalog — link access only.') + '</small></p>' : '') +
@@ -441,8 +437,8 @@
         var stars = Number(starBtn.dataset.star), a3 = acc(), c3 = sb();
         if (!a3 || !a3.uid() || !c3) return;
         c3.from('pub_ratings').upsert({ banner_id: row.id, user_id: a3.uid(), stars: stars }, { onConflict: 'banner_id,user_id' }).then(function (r2) {
-          if (r2.error) { toastSafe((ru() ? 'Не удалось оценить: ' : 'Could not rate: ') + r2.error.message); return; }
-          toastSafe(ru() ? 'Оценка сохранена' : 'Rating saved');
+          if (r2.error) { toast((ru() ? 'Не удалось оценить: ' : 'Could not rate: ') + r2.error.message); return; }
+          toast(ru() ? 'Оценка сохранена' : 'Rating saved');
           c3.from('pub_banners').select('rating_sum,rating_count').eq('id', row.id).single().then(function (fr) {
             if (fr.data) { row.rating_sum = fr.data.rating_sum; row.rating_count = fr.data.rating_count; }
             m.close(); openPreview(row); loadCatalog();
@@ -483,7 +479,7 @@
     if (status === 'approved') patch.reject_reason = null;
     var res = await c.from('pub_banners').update(patch).eq('id', row.id);
     if (res.error) throw res.error;
-    toastSafe(status === 'approved' ? (ru() ? 'Баннер одобрен' : 'Banner approved') : (ru() ? 'Баннер отклонён' : 'Banner rejected'));
+    toast(status === 'approved' ? (ru() ? 'Баннер одобрен' : 'Banner approved') : (ru() ? 'Баннер отклонён' : 'Banner rejected'));
     loadAll();
   }
 
@@ -491,15 +487,15 @@
     var reason = window.prompt(ru() ? 'Причина отклонения (автор её увидит):' : 'Rejection reason (the author will see it):', '');
     if (reason === null) return;
     reason = reason.trim();
-    if (!reason) { toastSafe(ru() ? 'Укажите причину — автор должен понять, что исправить' : 'Give a reason — the author needs to know what to fix'); return; }
+    if (!reason) { toast(ru() ? 'Укажите причину — автор должен понять, что исправить' : 'Give a reason — the author needs to know what to fix'); return; }
     await setStatus(row, 'rejected', reason);
   }
 
   async function republish(row) { // этап 6 (п.16): снова в очередь; link_token не трогаем — ссылка сохраняется
     var c = sb(); if (!c) return;
     var res = await c.from('pub_banners').update({ status: 'pending', reject_reason: null }).eq('id', row.id);
-    if (res.error) { toastSafe((ru() ? 'Не удалось переопубликовать: ' : 'Could not republish: ') + res.error.message); return; }
-    toastSafe(ru() ? 'Отправлено на модерацию снова' : 'Sent to moderation again');
+    if (res.error) { toast((ru() ? 'Не удалось переопубликовать: ' : 'Could not republish: ') + res.error.message); return; }
+    toast(ru() ? 'Отправлено на модерацию снова' : 'Sent to moderation again');
     loadAll();
   }
 
@@ -507,9 +503,9 @@
     if (!await confirmDlg(ru() ? 'Снять баннер с публикации? Ссылка перестанет работать.' : 'Unpublish this banner? The link will stop working.')) return;
     var c = sb(); if (!c) return;
     var res = await c.from('pub_banners').delete().eq('id', row.id);
-    if (res.error) { toastSafe((ru() ? 'Не удалось снять: ' : 'Could not unpublish: ') + res.error.message); return; }
+    if (res.error) { toast((ru() ? 'Не удалось снять: ' : 'Could not unpublish: ') + res.error.message); return; }
     rowsById.delete(row.id);
-    toastSafe(ru() ? 'Публикация снята' : 'Unpublished');
+    toast(ru() ? 'Публикация снята' : 'Unpublished');
     loadAll();
   }
 
@@ -532,13 +528,13 @@
       else if (act === 'install') installPub(row);
       else if (act === 'download') downloadPub(row);
       else if (act === 'copylink') {
-        if (await copyText(linkUrlOf(row))) toastSafe(ru() ? 'Ссылка скопирована' : 'Link copied');
+        if (await copyText(linkUrlOf(row))) toast(ru() ? 'Ссылка скопирована' : 'Link copied');
       } else if (act === 'unpublish') unpublish(row);
       else if (act === 'republish') republish(row);
       else if (act === 'approve') setStatus(row, 'approved');
       else if (act === 'reject') rejectWithReason(row);
     } catch (err) {
-      toastSafe((ru() ? 'Ошибка: ' : 'Error: ') + (err && err.message || err));
+      toast((ru() ? 'Ошибка: ' : 'Error: ') + (err && err.message || err));
     }
   }
 
@@ -546,7 +542,7 @@
   function publishDialog(b) {
     return new Promise(function (resolve) {
       var m = openModal(
-        '<div class="ws-preview-top"><div><small>' + (ru() ? 'ПУБЛИКАЦИЯ' : 'PUBLISHING') + '</small><h2>' + escSafe(b.name) + '</h2></div>' +
+        '<div class="ws-preview-top"><div><small>' + (ru() ? 'ПУБЛИКАЦИЯ' : 'PUBLISHING') + '</small><h2>' + esc(b.name) + '</h2></div>' +
         '<button class="workshop-x" data-pwclose aria-label="' + (ru() ? 'Закрыть' : 'Close') + '">×</button></div>' +
         '<p>' + (ru() ? 'Кто увидит баннер?' : 'Who will see this banner?') + '</p>' +
         '<label class="pw-vis-opt"><input type="radio" name="pvw" value="public" checked><span><strong>' + (ru() ? 'Для всех' : 'Public') + '</strong><br><small>' +
@@ -579,7 +575,7 @@
   function manageDialog(b, row) {
     return new Promise(function (resolve) {
       var m = openModal(
-        '<div class="ws-preview-top"><div><small>' + (ru() ? 'ПУБЛИКАЦИЯ' : 'PUBLISHING') + '</small><h2>' + escSafe(b.name) + '</h2></div>' +
+        '<div class="ws-preview-top"><div><small>' + (ru() ? 'ПУБЛИКАЦИЯ' : 'PUBLISHING') + '</small><h2>' + esc(b.name) + '</h2></div>' +
         '<button class="workshop-x" data-pwclose aria-label="' + (ru() ? 'Закрыть' : 'Close') + '">×</button></div>' +
         '<p><span class="pw-status ' + statusCls(row.status) + '">' + statusText(row.status) + '</span> ' +
         '<small>' + (row.visibility === 'link' ? (ru() ? 'только по ссылке' : 'link only') : (ru() ? 'для всех' : 'public')) + '</small></p>' +
@@ -603,7 +599,7 @@
 
   async function doPublish(b, vis, uid) {
     var c = sb();
-    var def = (typeof boardClone === 'function') ? boardClone(b) : clone(b);
+    var def = boardClone(b || {});
     if (typeof idbExpandList === 'function') {
       try { var lst = await idbExpandList([def]); if (lst && lst[0]) def = lst[0]; } catch (e) {}
     }
@@ -644,7 +640,7 @@
     };
     var ins = await c.from('pub_banners').insert(row).select('id').single();
     if (ins.error) throw ins.error;
-    toastSafe(vis === 'link'
+    toast(vis === 'link'
       ? (ru() ? 'Отправлено на модерацию — ссылка заработает после одобрения (скопировать можно в «Моих публикациях» в общей мастерской)' : 'Sent for moderation — the link works after approval (copy it later from My publications)')
       : (ru() ? 'Отправлено на модерацию — в каталоге появится после одобрения' : 'Sent for moderation — it will appear in the catalog after approval'));
     if (rootEl()) loadMine();
@@ -655,7 +651,7 @@
       if (typeof requireAccount === 'function' && !requireAccount()) return;
       var a = acc(), c = sb();
       var uid = a && a.uid ? a.uid() : null;
-      if (!c || !uid) { toastSafe(ru() ? 'Онлайн недоступен или вы не вошли в аккаунт' : 'Online unavailable or not signed in'); return; }
+      if (!c || !uid) { toast(ru() ? 'Онлайн недоступен или вы не вошли в аккаунт' : 'Online unavailable or not signed in'); return; }
       var res = await c.from('pub_banners')
         .select('id,name,tpl,tags,visibility,link_token,status,installs,created_at,banner')
         .eq('owner_id', uid).order('created_at', { ascending: false }).limit(50);
@@ -664,7 +660,7 @@
       var existing = mine.find(function (r) { return r.banner && r.banner.id === b.id; });
       if (existing) {
         var act = await manageDialog(b, existing);
-        if (act === 'copy' && await copyText(linkUrlOf(existing))) toastSafe(ru() ? 'Ссылка скопирована' : 'Link copied');
+        if (act === 'copy' && await copyText(linkUrlOf(existing))) toast(ru() ? 'Ссылка скопирована' : 'Link copied');
         if (act === 'unpublish') await unpublish(existing);
         return;
       }
@@ -672,7 +668,7 @@
       if (!vis) return;
       await doPublish(b, vis, uid);
     } catch (e) {
-      toastSafe((ru() ? 'Ошибка публикации: ' : 'Publish failed: ') + (e && e.message || e));
+      toast((ru() ? 'Ошибка публикации: ' : 'Publish failed: ') + (e && e.message || e));
     }
   };
 
@@ -686,14 +682,14 @@
       if (res && res.error) { delete tokenHandled[token]; return; } // временная auth/сетевая ошибка — поллер повторит позже
       var row = res && res.data && res.data[0];
       if (!row) {
-        toastSafe(ru() ? 'Баннер по этой ссылке не найден (ещё на модерации или ссылка неверна)' : 'Banner not found for this link (pending moderation or invalid link)');
+        toast(ru() ? 'Баннер по этой ссылке не найден (ещё на модерации или ссылка неверна)' : 'Banner not found for this link (pending moderation or invalid link)');
         return;
       }
       rowsById.set(row.id, row);
       await openPreview(row);
     } catch (e) {
       delete tokenHandled[token];
-      toastSafe((ru() ? 'Не удалось открыть баннер по ссылке' : 'Could not open linked banner'));
+      toast((ru() ? 'Не удалось открыть баннер по ссылке' : 'Could not open linked banner'));
     }
   }
 
