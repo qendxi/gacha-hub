@@ -1,7 +1,7 @@
 # Gacha Hub — DESIGN.md
 
 Финальная спецификация переделки «без нейрослопа»: дизайн, моушн, код, тексты, продукт, техника.
-Статус: принята к внедрению. Этап 10a выполнен: токены, шрифты Unbounded+Golos, снос ambient-слоя, reduced-motion без глобального сброса, meta/OG, README, тема glass снята.
+Статус: принята к внедрению. Выполнены этапы 10a–10d (фундамент, хаб, игры/крутки, мастерская/аккаунт/модалки). Исключения по целям касания: плотные контролы редактора — 36px (см. гейты §5).
 Источники: MDN (CSS Animations / Transitions / Performance / Accessibility), Chrome Modern Web Guidance «Motion»,
 web.dev (prefers-reduced-motion), Emil Kowalski animation standards, anti-slop-ui skill (все 4 части),
 Sailop 21 signs, Rottoways 15-point, исследования AI-текста и AI-кода (Provimedia, Anaconda deslopping,

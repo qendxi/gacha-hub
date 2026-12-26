@@ -337,6 +337,11 @@
     if (intro) intro.textContent = ru
       ? 'Вход по нику и паролю. Ник и сессия сохраняются на этом устройстве — после обновления страницы вы останетесь в аккаунте, а прогресс продолжит синхронизироваться.'
       : 'Sign in with a nickname and password. Your nickname and session stay on this device — refreshing the page keeps you signed in while your progress keeps syncing.';
+    const pl = $('acc-pass-label'); if (pl) pl.textContent = ru ? 'Пароль' : 'Password';
+    const ml = $('acc-method-label'); if (ml) ml.textContent = ru ? 'Способ входа' : 'Sign-in method';
+    const elab = $('acc-email-label'); if (elab) elab.textContent = ru ? 'Привязать почту' : 'Link email';
+    const nwl = $('acc-news-label'); if (nwl) nwl.textContent = ru ? 'Рассылка новостей' : 'News newsletter';
+    const an = $('acc-access-note'); if (an && an.firstElementChild) an.firstElementChild.textContent = ru ? 'С этого устройства доступна ваша мастерская: создание, изменение, установка и скачивание баннеров. В офлайне локальная мастерская продолжит работать с сохранённым входом на этом устройстве.' : 'From this device your workshop is available: creating, editing, installing and downloading banners. Offline, the local workshop keeps working with your saved sign-in on this device.';
   }
 
   function render() {

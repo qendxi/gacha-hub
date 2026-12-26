@@ -174,7 +174,7 @@ body.qo-lock{overflow:hidden}
 .qo{position:fixed;inset:0;z-index:340;display:grid;place-items:center;padding:20px}
 .qo[hidden]{display:none!important}
 .qo-backdrop{position:absolute;inset:0;background:#05070bb8;backdrop-filter:blur(7px)}
-.qo-card{position:relative;width:min(940px,100%);max-height:min(86vh,860px);display:flex;flex-direction:column;border:1px solid #ffffff24;border-radius:20px;background:linear-gradient(180deg,#141a26,#0e131d);box-shadow:0 30px 90px #000a;overflow:hidden}
+.qo-card{position:relative;width:min(940px,100%);max-height:min(86vh,860px);display:flex;flex-direction:column;border:1px solid var(--line);border-radius:var(--r-card);background:var(--surface);box-shadow:var(--shadow-overlay);overflow:hidden}
 .qo-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-bottom:1px solid #ffffff14}
 .qo-tabs{display:flex;gap:8px}
 .qo-tab{border:1px solid #ffffff22;background:#ffffff0a;color:#cfd8e6;border-radius:11px;padding:10px 16px;font:700 12px "Golos Text",system-ui,sans-serif;letter-spacing:.05em;cursor:pointer;transition:.18s}
@@ -322,7 +322,7 @@ body.qo-lock{overflow:hidden}
   .nte .pull-dock{background-image:none}
   #page-games,#page-cards,#page-genshin,#page-zzz,#page-nte,#page-custom{background-attachment:scroll!important}
   .qo{padding:10px}
-  .qo-card{max-height:92vh;border-radius:16px}
+  .qo-card{max-height:92vh;border-radius:var(--r-card)}
   .qo-scroll{padding:13px}
   .qo-page .stat-grid{grid-template-columns:1fr 1fr}
   .qo-page .stat{min-height:74px;padding:12px}
@@ -411,6 +411,7 @@ html body #ov-nte .ov-grid .gcard{width:100%!important;height:auto!important;min
 @keyframes hubWinDrop{from{opacity:0}to{opacity:1}}
 html body .page.active,html body[data-hub-route] .page.active{animation:hubWinIn calc(var(--d-fade) * var(--tr,1)) var(--ease-out) both}
 #quick-overlay:not([hidden]),.modal:not([hidden]),.fair-screen:not([hidden]){animation:hubWinDrop calc(var(--d-panel) * var(--tr,1)) var(--ease-out) both}
+.modal.closing{animation:modalFadeOut var(--d-exit) var(--ease-exit) both}.modal.closing .mbox{animation:modalScaleOut var(--d-exit) var(--ease-exit) both}.qo.closing{animation:modalFadeOut var(--d-exit) var(--ease-exit) both}.qo.closing .qo-card{animation:modalScaleOut var(--d-exit) var(--ease-exit) both}.ws-preview.closing{animation:modalFadeOut var(--d-exit) var(--ease-exit) both}@keyframes modalFadeOut{from{opacity:1}to{opacity:0}}@keyframes modalScaleOut{from{transform:scale(1)}to{transform:scale(.97)}}
 html[data-motion="off"] body .page.active,
 html[data-motion="off"] #quick-overlay:not([hidden]),
 html[data-motion="off"] .modal:not([hidden]),
@@ -421,15 +422,15 @@ html[data-motion="off"] .fair-screen:not([hidden]){animation:none!important}
 html[data-anim-speed="fast"]{--tr:.55}
 html[data-anim-speed="slow"]{--tr:1.7}
 html[data-bgs="off"] #page-genshin,html[data-bgs="off"] #page-zzz,html[data-bgs="off"] #page-nte,html[data-bgs="off"] #page-custom,html[data-bgs="off"] #page-art,html[data-bgs="off"] #page-home,html[data-bgs="off"] .hcard,html[data-bgs="off"] .qo-pv-hero{background-image:none!important}
-.qo-settings{display:grid;gap:14px}
+.qo-settings{display:grid;gap:16px}
 .qo-pills{display:flex;gap:6px;flex-wrap:wrap}
 .qo-pill{border:1px solid #ffffff26;background:#ffffff10;color:inherit;border-radius:999px;padding:7px 14px;font:600 12px/1.2 inherit;letter-spacing:.04em;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
 .qo-pill:hover{background:#ffffff1a}
 .qo-pill.on{background:linear-gradient(180deg,#ecd9a8,#caa763);border-color:#e6cf9a;color:#2c2412}
 html[data-theme="light"] .qo-pill{background:#00000010;border-color:#00000024}
 html[data-theme="light"] .qo-pill.on{background:linear-gradient(180deg,#f2e2b4,#d9b971);color:#2c2412}
-.qo-rows{display:grid;gap:5px;align-content:start}
-.qo-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 12px;border:1px solid #ffffff14;border-radius:10px;background:#ffffff08;min-height:42px}
+.qo-rows{display:grid;gap:8px;align-content:start}.qo-group{font:600 11px/1.3 "Golos Text",system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--text-3);margin:12px 0 0}.qo-row.acc-block{display:block}.qo-row.acc-mode-row{justify-content:flex-start}.qo-row.acc-actions{justify-content:flex-end;gap:8px}
+.qo-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 12px;border:1px solid #ffffff14;border-radius:10px;background:#ffffff08;min-height:var(--tap)}
 .qo-row>span{font-size:13px;font-weight:600;line-height:1.3}
 .qo-row select{min-width:132px;max-width:52%}
 .qo-row input[type=range]{width:150px;accent-color:#e8c877}
@@ -556,8 +557,8 @@ div[id^="hist-"]::-webkit-scrollbar-thumb{background:rgba(127,127,127,.5);border
    Страница по аналогии с настройками: те же строки .qo-rows/.qo-row, карточка поверх фона страницы. */
 #page-account{background-image:linear-gradient(rgba(10,12,20,.92),rgba(8,10,16,.96)),var(--nte-bg)!important;background-size:cover!important;background-position:center!important;background-attachment:fixed!important}
 .account-wrap{max-width:760px}
-.account-card{border:1px solid #ffffff1c;border-radius:18px;background:#10141dd9;padding:18px;box-shadow:0 18px 44px #0008}
-.account-card .qo-row input[type=text],.account-card .qo-row input[type=password],.account-card .qo-row input[type=email]{flex:1;min-width:0}
+.account-card{border:1px solid var(--line);border-radius:var(--r-card);background:var(--surface);padding:24px;box-shadow:none}
+.account-card .qo-row input[type=text],.account-card .qo-row input[type=password],.account-card .qo-row input[type=email]{flex:1;min-width:0;min-height:var(--tap)}
 .acc-nav-link{text-decoration:none!important}
 .acc-nav-avatar{width:22px;height:22px;flex:none;border-radius:50%;display:grid;place-items:center;background:#ffffff14;border:1px solid #ffffff2e;font-size:10px;font-weight:800;line-height:1}
 .acc-nav-link.is-logged .acc-nav-avatar{background:linear-gradient(180deg,#ecd9a8,#caa763);border-color:#e6cf9a;color:#2c2412}

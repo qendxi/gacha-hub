@@ -163,8 +163,12 @@
     document.body.appendChild(v);
     var old = document.activeElement;
     var close = function () {
-      v.remove();
-      if (old && old.isConnected) { try { old.focus({ preventScroll: true }); } catch (e) {} }
+      if (v.classList.contains('closing')) return;
+      v.classList.add('closing');
+      setTimeout(function () {
+        v.remove();
+        if (old && old.isConnected) { try { old.focus({ preventScroll: true }); } catch (e) {} }
+      }, 180);
     };
     v.addEventListener('click', function (e) {
       if (e.target === v || e.target.closest('[data-pwclose]')) close();
@@ -311,7 +315,7 @@
       '<span class="pw-status ' + statusCls(row.status) + '">' + statusText(row.status) + '</span> ' +
       '<small>' + (row.visibility === 'link' ? (ru() ? 'только по ссылке' : 'link only') : (ru() ? 'для всех' : 'public')) +
       ' · ' + escSafe(gameTitle(row.tpl)) + ' · ' + dateOf(row.created_at) + '</small>' +
-      (row.status === 'rejected' && row.reject_reason ? '<div class="pw-reject">⛔ ' + (ru() ? 'Причина отклонения: ' : 'Rejection reason: ') + escSafe(row.reject_reason) + '</div>' : '') +
+      (row.status === 'rejected' && row.reject_reason ? '<div class="pw-reject">' + (ru() ? 'Причина отклонения: ' : 'Rejection reason: ') + escSafe(row.reject_reason) + '</div>' : '') +
       '</div>' +
       '<div class="ws-actions">' + acts + '</div></div>';
   }
@@ -426,7 +430,7 @@
       '<h3>' + (ru() ? 'Награды' : 'Rewards') + '</h3>' + itemsHtml +
       '<div id="pw-sim"></div>' +
       '<div class="ws-actions" style="margin-top:14px">' +
-      '<button type="button" data-pv="sim">🧪 ' + (ru() ? 'Проверить как игрок (×90)' : 'Test as player (×90)') + '</button>' +
+      '<button type="button" data-pv="sim">' + (ru() ? 'Проверить как игрок (×90)' : 'Test as player (×90)') + '</button>' +
       '<button type="button" class="primary" data-pv="install">' + (ru() ? 'Установить' : 'Install') + '</button>' +
       '<button type="button" data-pv="download">' + (ru() ? 'Скачать JSON' : 'Download JSON') + '</button>' +
       '<button type="button" data-pwclose>' + (ru() ? 'Закрыть' : 'Close') + '</button></div>'

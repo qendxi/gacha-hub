@@ -113,7 +113,7 @@ function renderHist(g) {
     <tr><th>#</th><th>${t('date')}</th><th>${t('banner')}</th><th>${t('char')}</th><th>${t('rar')}</th><th>${t('pityLbl')}</th><th>${t('res')}</th></tr>
     ${shown.map(r => `<tr class="rowR-${r.r}">
       <td>${r.i}</td><td>${tstr(r.ts)}</td><td>${esc(bmap[r.b] || r.b)}</td>
-      <td>${esc(nm(r))}${r.r==='top'&&isChar(r)?`<button type="button" class="btn small history-poster-btn" data-history-poster="${r.i}" data-game="${k}">✦ ${G.lang==='ru'?'Плакат':'Poster'}</button>`:''}<div style="font-size:10px;opacity:.5">${esc(r.n)}</div></td>
+      <td>${esc(nm(r))}${r.r==='top'&&isChar(r)?`<button type="button" class="btn small history-poster-btn" data-history-poster="${r.i}" data-game="${k}">${G.lang==='ru'?'Плакат':'Poster'}</button>`:''}<div style="font-size:10px;opacity:.5">${esc(r.n)}</div></td>
       <td>${rarLabel(g, r.r)}</td><td>${r.r === 'top' && r.p ? r.p : '—'}</td>
       <td>${r.f ? t('featY') : (r.r==='top'&&g.banners.find(b=>b.id===r.b)?.mode==='5050'?(G.lang==='ru'?'Не UP':'Non-featured'):'')}${r.bo ? ' +1' : ''}</td></tr>`).join('')}
   </table>${rows.length > shown.length ? `<p class="small-note">${shown.length} / ${rows.length}</p><button type="button" class="btn small" data-act="histmore">${G.lang==='ru'?'Показать ещё':'Show more'}</button>` : ''}`;
@@ -207,6 +207,11 @@ function inlineInfo(g, what) {
   host.innerHTML = `<div class="inline-info-head"><b>${esc(title)}</b><button type="button" class="inline-x" data-act="inline-close" aria-label="Закрыть">✕</button></div><div class="inline-info-body">${body}</div>`;
   host.hidden = false;
   try { host.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) {}
+}
+function closeModalEl(el) { /* выход по токену: --d-exit/--ease-exit, длина дубля в CSS §2 */
+  if (!el || el.hidden) return;
+  el.classList.add('closing');
+  setTimeout(() => { el.hidden = true; el.classList.remove('closing'); }, 180);
 }
 function openModal(g, what) {
   const k = g.key, S = getS(k), U = ui(k), bn = bannerOf(g, U.b), B = getB(S, bn.id);
@@ -323,12 +328,12 @@ function customBannerRT(bn) {
 
 /* ===== Этап 6: фон баннера, галерея наград, пробный прогон ===== */
 const BG_PRESETS = [
-  ['#7b3ff2', '#12233f', '🔮 Фиолетовая ночь'],
-  ['#ff7a59', '#7a1030', '🌅 Закат'],
-  ['#19c2a6', '#07304a', '🌊 Бирюза'],
-  ['#ffd76b', '#8a4b12', '👑 Золото'],
-  ['#5b8cff', '#101c3f', '🌌 Глубокий космос'],
-  ['#ff5fa2', '#3d0a2e', '🌸 Сакура']
+  ['#7b3ff2', '#12233f', 'Фиолетовая ночь'],
+  ['#ff7a59', '#7a1030', 'Закат'],
+  ['#19c2a6', '#07304a', 'Бирюза'],
+  ['#ffd76b', '#8a4b12', 'Золото'],
+  ['#5b8cff', '#101c3f', 'Глубокий космос'],
+  ['#ff5fa2', '#3d0a2e', 'Сакура']
 ];
 let edTplNow = 'genshin';
 let edBgRef = '';
@@ -366,7 +371,7 @@ function rewardsGalleryHTML(bn) {
   return '<div class="rw-grid">' + items.map(it => {
     const src = it.img ? imgOf(cg, it).card : '';
     const col = (((TPL[bn.tpl] || {}).rc) || {})[it.r] || '#999';
-    return '<figure class="rw-card"><div class="rw-img">' + (src ? '<img src="' + esc(src) + '" alt="" loading="lazy" onerror="this.remove()">' : '<span>🖼</span>') +
+    return '<figure class="rw-card"><div class="rw-img">' + (src ? '<img src="' + esc(src) + '" alt="" loading="lazy" onerror="this.remove()">' : '<svg class="ph-icon" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M3 17l5-4 4 3 3-2 6 4"/></svg>') +
       '</div><figcaption><b>' + esc(it.ru || it.n || '') + '</b>' +
       (it.cap ? '<small>' + esc(it.cap) + '</small>' : '') +
       '<span class="rw-badges"><i class="rw-rar" style="--rc:' + col + '">' + esc(rarLabel(cg, it.r)) + '</i>' +
@@ -723,7 +728,7 @@ function renderCustomHist() {
   const rows = S.hist.slice(-cuHistShown).reverse();
   host.innerHTML = `<h3>${t('tabHist')}</h3><button class="btn small" data-act="custom-csv">CSV</button>${S.hist.length>rows.length?'<p class="small-note">'+rows.length+' / '+S.hist.length+'</p><button type="button" class="btn small" data-act="custhistmore">'+(G.lang==='ru'?'Показать ещё':'Show more')+'</button>':''}` + (rows.length
     ? `<div class="tbl-wrap"><table><tr><th>#</th><th>${t('date')}</th><th>${t('char')}</th><th>${t('rar')}</th><th>${t('res')}</th></tr>
-      ${rows.map(r => `<tr class="rowR-${r.r}"><td>${r.i}</td><td>${tstr(r.ts)}</td><td>${esc(nm(r))}${r.r==='top'&&isChar(r)?`<button type="button" class="btn small history-poster-btn" data-history-poster="${r.i}" data-game="custom">✦ ${G.lang==='ru'?'Плакат':'Poster'}</button>`:''}</td><td>${rarLabel(cg, r.r)}</td><td>${r.f ? t('featY') : ''}</td></tr>`).join('')}</table></div>`
+      ${rows.map(r => `<tr class="rowR-${r.r}"><td>${r.i}</td><td>${tstr(r.ts)}</td><td>${esc(nm(r))}${r.r==='top'&&isChar(r)?`<button type="button" class="btn small history-poster-btn" data-history-poster="${r.i}" data-game="custom">${G.lang==='ru'?'Плакат':'Poster'}</button>`:''}</td><td>${rarLabel(cg, r.r)}</td><td>${r.f ? t('featY') : ''}</td></tr>`).join('')}</table></div>`
     : `<p class="small-note">${t('noHist')}</p>`);
 }
 let cuBusy = false;
@@ -918,7 +923,7 @@ function saveEditor(force) {
   saveCustoms();
   try { if (window.__storage4b && __storage4b.versions && savedDef) __storage4b.versions.put(savedDef); } catch (e) {} /* этап 6: снимок версии только локально */
   try { if (typeof idbMigrateExisting === 'function') idbMigrateExisting().then(() => { try { refreshCustom(); } catch (e) {} }).catch(() => {}); } catch (e) {}
-  $('#md-custom').hidden = true;
+  closeModalEl($('#md-custom'));
   refreshCustom(); customSetTab('pull');
   toast(t('saved'));
 }
@@ -957,7 +962,7 @@ function onCustomClick(e) {
       refreshCustom();
       break;
     }
-    case 'mclose': md.hidden = true; break;
+    case 'mclose': closeModalEl(md); break;
     case 'ovclose': closeOverlay('custom'); break;
     case 'skip': ov.dataset.skip = '1'; break;
     case 'additem': {
@@ -1094,13 +1099,13 @@ function onClick(e) {
     case 'add': S.bal += 10000; saveS(k); renderBal(g); break;
     case 'open': inlineInfo(g, v); break;
     case 'inline-close': document.querySelectorAll('.inline-info').forEach(function(x){x.hidden=true}); break;
-    case 'mclose': md.hidden = true; break;
+    case 'mclose': closeModalEl(md); break;
     case 'ovclose': closeOverlay(k); break;
     case 'skip': ov.dataset.skip = '1'; break;
     case 'resetpity': {
       const bn = bannerOf(g, U.b);
       S.st[bn.id] = { c5:0, c4:0, g5:false };
-      saveS(k); md.hidden = true; refreshGame(g); toast(t('saved'));
+      saveS(k); closeModalEl(md); refreshGame(g); toast(t('saved'));
       break;
     }
     case 'pick': {
@@ -1110,12 +1115,12 @@ function onClick(e) {
       saveS(k); openModal(g, 'bset'); refreshGame(g);
       break;
     }
-    case 'fpick': S.fpDesired = v; S.fp = 0; saveS(k); md.hidden = true; refreshGame(g); toast(t('saved')); break;
-    case 'zzpick': {if(k!=='zzz'||S.zzzSelClaimed||S.hist.filter(x=>x.b==='std').length<300||!ZZ_STD_CH.includes(v))break;S.cons[v]=(S.cons[v]||0)+1;S.zzzSelClaimed=true;saveS(k);md.hidden=true;refreshGame(g);toast(t('saved'));break;}
+    case 'fpick': S.fpDesired = v; S.fp = 0; saveS(k); closeModalEl(md); refreshGame(g); toast(t('saved')); break;
+    case 'zzpick': {if(k!=='zzz'||S.zzzSelClaimed||S.hist.filter(x=>x.b==='std').length<300||!ZZ_STD_CH.includes(v))break;S.cons[v]=(S.cons[v]||0)+1;S.zzzSelClaimed=true;saveS(k);closeModalEl(md);refreshGame(g);toast(t('saved'));break;}
     case 'selpick': {
       if (k === 'nte' && (S.selClaimed || (S.sel50 || 0) < 50 || !NT.banners.find(b => b.id === 'std').std5.includes(v))) break;
       S.cons[v] = (S.cons[v] || 0) + 1; S.selClaimed = true;
-      saveS(k); md.hidden = true; refreshGame(g); toast(t('saved'));
+      saveS(k); closeModalEl(md); refreshGame(g); toast(t('saved'));
       break;
     }
     case 'exp': download(`gacha_${k}_history.json`, { game: k, exportedAt: new Date().toISOString(), state: eventRoot(k) }); break;
