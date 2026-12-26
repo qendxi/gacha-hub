@@ -1182,6 +1182,7 @@ function applyLang() {
   $('#sel-look').options[0].textContent=G.lang==='ru'?'Спокойный':'Calm';$('#sel-look').options[1].textContent=G.lang==='ru'?'Аркада':'Arcade';
   $('#look-label').textContent=G.lang==='ru'?'Дизайн':'Design';$('#hub-tools-label').textContent=G.lang==='ru'?'Дополнительно':'Extras';$('#open-planner').textContent=G.lang==='ru'?'Планировщик':'Planner';$('#open-achievements').textContent=G.lang==='ru'?'Достижения':'Achievements';
   $$('[data-i]').forEach(el => el.textContent = t(el.dataset.i));
+  if (typeof renderLegal === 'function') renderLegal(); /* 10f: юр. страницы перерендерить под новый язык */
   Object.values(GAMES).forEach(buildGame);
   buildCustom();
   renderHub();

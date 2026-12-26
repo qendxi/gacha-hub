@@ -102,7 +102,7 @@ const T = {
     rollAgain: 'Ещё бросок', mystery: 'Мистический ящик', chestA: 'Сундук ученика', chestH: 'Сундук героя',
     journey: 'Вместе в путь', bridge: 'Радужный мост', slumber: 'Слюмберленд', start: 'Старт', exit: 'Выход',
     dice5: '5 кубиков', hardAuto: '90-й бросок: S гарантирован', yourBanner: 'Ваш баннер', tplGi: 'Genshin (звезда)', tplZz: 'ZZZ (ТВ)', tplNte: 'NTE (доска)',
-    only10msg: 'Этот баннер только x10', freeRoll: 'Бесплатный бросок', boardLbl: 'Доска', tileLbl: 'Клетка'
+    only10msg: 'Этот баннер только x10', freeRoll: 'Бесплатный бросок', boardLbl: 'Доска', tileLbl: 'Клетка', legalPrivacy: 'Конфиденциальность', legalTerms: 'Условия использования'
   },
   en: {
     back: '← Menu', balance: 'Balance', pull1: 'Pull x1', pull10: 'Pull x10', quick: 'Quick pull',
@@ -142,7 +142,7 @@ const T = {
     rollAgain: 'Roll again', mystery: 'Mystery box', chestA: 'Apprentice Chest', chestH: 'Hero Chest',
     journey: 'Journey Together', bridge: 'Rainbow Bridge', slumber: 'Slumberland', start: 'Start', exit: 'Exit',
     dice5: '5 dice', hardAuto: '90th roll: S guaranteed', yourBanner: 'Your banner', tplGi: 'Genshin (star)', tplZz: 'ZZZ (TV)', tplNte: 'NTE (board)',
-    only10msg: 'This banner is x10 only', freeRoll: 'Free roll', boardLbl: 'Board', tileLbl: 'Tile'
+    only10msg: 'This banner is x10 only', freeRoll: 'Free roll', boardLbl: 'Board', tileLbl: 'Tile', legalPrivacy: 'Privacy', legalTerms: 'Terms of Use'
   }
 };
 const t = k => (T[G.lang] && T[G.lang][k]) || T.en[k] || k;

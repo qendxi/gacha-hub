@@ -699,3 +699,13 @@ img.pw-thumb{width:34px;height:34px;object-fit:cover;border-radius:6px;vertical-
 .crop-img{position:absolute;left:0;top:0;max-width:none;user-select:none;-webkit-user-drag:none;pointer-events:none}
 .crop-zoom{display:flex;align-items:center;gap:10px;margin:2px 0 4px}
 .crop-zoom input{flex:1;accent-color:#ffd76b}
+
+/* 10f: юридические страницы и ссылки в футере */
+.hub-legal{display:inline-flex;gap:14px}
+.hub-legal a{color:var(--text-2,#A9A69E);text-decoration:none}
+.hub-legal a:hover{text-decoration:underline}
+.legal-page .hub-wrap{max-width:760px}
+.legal-page h1{font-family:"Unbounded",sans-serif;font-size:1.55rem;margin:0 0 8px}
+.legal-page h2{font-size:1.05rem;margin:26px 0 8px}
+.legal-page p{color:var(--text-2,#A9A69E);line-height:1.65;margin:0 0 10px}
+.legal-upd{font-size:.85rem;opacity:.8}

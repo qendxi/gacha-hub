@@ -340,7 +340,8 @@
     const pl = $('acc-pass-label'); if (pl) pl.textContent = ru ? 'Пароль' : 'Password';
     const ml = $('acc-method-label'); if (ml) ml.textContent = ru ? 'Способ входа' : 'Sign-in method';
     const elab = $('acc-email-label'); if (elab) elab.textContent = ru ? 'Привязать почту' : 'Link email';
-    const nwl = $('acc-news-label'); if (nwl) nwl.textContent = ru ? 'Рассылка новостей' : 'News newsletter';
+    const nwl = $('acc-news-label');
+    const dacc = $('acc-delete'); if (dacc) dacc.textContent = ru ? 'Удалить аккаунт' : 'Delete account'; if (nwl) nwl.textContent = ru ? 'Рассылка новостей' : 'News newsletter';
     const an = $('acc-access-note'); if (an && an.firstElementChild) an.firstElementChild.textContent = ru ? 'С этого устройства доступна ваша мастерская: создание, изменение, установка и скачивание баннеров. В офлайне локальная мастерская продолжит работать с сохранённым входом на этом устройстве.' : 'From this device your workshop is available: creating, editing, installing and downloading banners. Offline, the local workshop keeps working with your saved sign-in on this device.';
   }
 
@@ -429,6 +430,38 @@
     } catch (e) { setStatus(errText(e)); }
   }
 
+  async function doDeleteAccount() {
+    const ru = G.lang === 'ru';
+    if (!sb || !user) { toast(ru ? 'Сначала войдите в аккаунт' : 'Sign in first'); return; }
+    let ok = false;
+    if (typeof transferConfirm === 'function') {
+      ok = await transferConfirm(ru
+        ? 'Удалить аккаунт навсегда? Будут удалены ваш прогресс, опубликованные баннеры и оценки. Действие нельзя отменить.'
+        : 'Delete your account permanently? Your progress, published banners and ratings will be removed. This cannot be undone.');
+    } else {
+      ok = window.confirm(ru ? 'Удалить аккаунт навсегда?' : 'Delete your account permanently?');
+    }
+    if (!ok) return;
+    const btn = $('acc-delete');
+    if (btn) btn.disabled = true;
+    try {
+      const { error } = await sb.rpc('delete_my_account');
+      if (error) throw error;
+      try {
+        const ks = [];
+        for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.indexOf('gh:acc:') === 0) ks.push(k); }
+        ks.forEach(k => localStorage.removeItem(k));
+      } catch (e) { /* локальный кэш не очистился: серверные данные уже удалены */ }
+      try { await sb.auth.signOut({ scope: 'local' }); } catch (e) { /* сессия уже недействительна после удаления пользователя */ }
+      toast(ru ? 'Аккаунт удалён' : 'Account deleted');
+      setTimeout(() => location.reload(), 600);
+    } catch (e) {
+      console.error('[acc-delete] rpc failed', e);
+      toast(ru ? 'Не удалось удалить аккаунт. Попробуйте ещё раз.' : 'Could not delete the account. Please try again.');
+      if (btn) btn.disabled = false;
+    }
+  }
+
   async function doLogout() {
     try { flushOnExit(); } catch (e) { /* flushOnExit при выходе не успел — локально всё сохранено, облако доберёт при входе */ }
     dirty.clear(); dead.clear();
@@ -485,6 +518,7 @@
     if ($('acc-mode-login')) $('acc-mode-login').addEventListener('click', () => setAccMode('login'));
     if ($('acc-mode-register')) $('acc-mode-register').addEventListener('click', () => setAccMode('register'));
     document.querySelectorAll('.acc-logout-btn').forEach(b => b.addEventListener('click', doLogout));
+    const delBtn = $('acc-delete'); if (delBtn) delBtn.addEventListener('click', doDeleteAccount);
     setAccMode('login');
     $('acc-email-btn').addEventListener('click', doBindEmail);
     const nl = $('acc-newsletter');

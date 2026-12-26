@@ -32,9 +32,21 @@ const homeSettingsBtn=document.getElementById('hub-settings-shortcut');if(homeSe
 let hubCurrentRoute='';
 const HUB_PARENTS={games:'home',cards:'home',custom:'home',account:'home',genshin:'games',zzz:'games',nte:'games',art:'cards'};
 function hubNavBusy(){return !!(NT._nteBusy || cbRunning || cuBusy);}
+function renderLegal(){
+  const ru = G.lang === 'ru';
+  const upd = ru ? 'Последнее обновление: 21 декабря 2026 г.' : 'Last updated: December 21, 2026';
+  const ph = document.getElementById('legal-privacy-host');
+  if (ph) ph.innerHTML = ru
+    ? `<h1>Конфиденциальность</h1><p class="legal-upd">${upd}</p><p>Gacha Hub — фан-проект без рекламы и трекеров аналитики. Эта страница описывает, какие данные обрабатываются и где они хранятся.</p><h2>Аккаунт</h2><p>При регистрации вы указываете ник, адрес электронной почты и пароль. Пароль хранится в виде хеша в сервисе Supabase и не передаётся разработчику сайта. Ник и сессия сохраняются на этом устройстве.</p><h2>Прогресс игры</h2><p>Если вы вошли в аккаунт, сейвы (валюты, коллекции, настройки) синхронизируются с облаком Supabase. В гостевом режиме прогресс хранится только в вашем браузере (localStorage и IndexedDB) и не отправляется на сервер.</p><h2>Публичные баннеры</h2><p>Изображения, которые вы загружаете для публикации баннера, размещаются на CDN Discord. Файлы на CDN не удаляются автоматически вместе с аккаунтом. Опубликованные баннеры и ваши оценки видны другим посетителям сайта.</p><h2>Удаление данных</h2><p>Кнопка «Удалить аккаунт» на странице аккаунта безвозвратно удаляет вашу учётную запись, сейвы, опубликованные баннеры и оценки. Гостевые данные можно очистить в настройках браузера.</p>`
+    : `<h1>Privacy Policy</h1><p class="legal-upd">${upd}</p><p>Gacha Hub is a fan project with no ads and no analytics trackers. This page describes what data is processed and where it is stored.</p><h2>Account</h2><p>When you register, you provide a nickname, an email address and a password. The password is stored as a hash by the Supabase service and is not shared with the site developer. Your nickname and session stay on this device.</p><h2>Game progress</h2><p>If you are signed in, your saves (currencies, collections, settings) sync to the Supabase cloud. In guest mode progress is stored only in your browser (localStorage and IndexedDB) and is never sent to a server.</p><h2>Published banners</h2><p>Images you upload to publish a banner are hosted on the Discord CDN. Files on the CDN are not deleted automatically together with your account. Published banners and your ratings are visible to other visitors of the site.</p><h2>Data deletion</h2><p>The "Delete account" button on the account page permanently deletes your account, saves, published banners and ratings. Guest data can be cleared in your browser settings.</p>`;
+  const th = document.getElementById('legal-terms-host');
+  if (th) th.innerHTML = ru
+    ? `<h1>Условия использования</h1><p class="legal-upd">${upd}</p><h2>Статус проекта</h2><p>Gacha Hub — некоммерческий фан-проект. Все персонажи и товарные знаки принадлежат их правообладателям (в частности, HoYoverse). Сайт не аффилирован с правообладателями.</p><h2>Гостевой режим</h2><p>Без аккаунта прогресс хранится только на вашем устройстве и может исчезнуть при очистке данных браузера или смене устройства.</p><h2>Публикация баннеров</h2><p>Загружая изображение, вы подтверждаете, что имеете право на его публикацию. Администрация может отклонить или удалить любой баннер без объяснения причин.</p><h2>Ответственность</h2><p>Сайт предоставляется «как есть», без гарантий доступности и сохранности данных. Разработчик не отвечает за потерю гостевого прогресса.</p>`
+    : `<h1>Terms of Use</h1><p class="legal-upd">${upd}</p><h2>Project status</h2><p>Gacha Hub is a non-commercial fan project. All characters and trademarks belong to their respective owners (in particular HoYoverse). The site is not affiliated with the rights holders.</p><h2>Guest mode</h2><p>Without an account, progress is stored only on your device and may be lost when browser data is cleared or when you switch device.</p><h2>Publishing banners</h2><p>By uploading an image, you confirm that you have the right to publish it. Moderation may reject or remove any banner without explanation.</p><h2>Liability</h2><p>The site is provided "as is", without guarantees of availability or data safety. The developer is not responsible for the loss of guest progress.</p>`;
+}
 function hubRouteLabels(){return G.lang==='ru'
- ?{home:'Главная',games:'Игры',cards:'Карточки',custom:'Мастерская',account:'Аккаунт',genshin:'Genshin Impact',zzz:'Zenless Zone Zero',nte:'Neverness to Everness',art:'Special Arts'}
- :{home:'Home',games:'Games',cards:'Cards',custom:'Workshop',account:'Account',genshin:'Genshin Impact',zzz:'Zenless Zone Zero',nte:'Neverness to Everness',art:'Special Arts'};}
+ ?{home:'Главная',games:'Игры',cards:'Карточки',custom:'Мастерская',account:'Аккаунт',genshin:'Genshin Impact',zzz:'Zenless Zone Zero',nte:'Neverness to Everness',art:'Special Arts',privacy:'Конфиденциальность',terms:'Условия использования'}
+ :{home:'Home',games:'Games',cards:'Cards',custom:'Workshop',account:'Account',genshin:'Genshin Impact',zzz:'Zenless Zone Zero',nte:'Neverness to Everness',art:'Special Arts',privacy:'Privacy',terms:'Terms of Use'};}
 function hubNavSync(route){
  const nav=document.getElementById('site-nav');if(!nav)return;
  const isHome=route==='home';nav.hidden=isHome;document.body.dataset.hubRoute=route;
@@ -65,7 +77,7 @@ document.getElementById('site-nav').addEventListener('click',hubNavGoGuard);
 document.addEventListener('click',e=>{const d=document.getElementById('site-nav-switch');if(d?.open&&!d.contains(e.target))d.open=false;});
 document.addEventListener('keydown',e=>{const d=document.getElementById('site-nav-switch');if(e.key==='Escape'&&d?.open){d.open=false;d.querySelector('summary')?.focus();}});
 
-const ROUTES = ['home', 'genshin', 'zzz', 'nte', 'custom', 'art', 'games', 'cards', 'account'];
+const ROUTES = ['home', 'genshin', 'zzz', 'nte', 'custom', 'art', 'games', 'cards', 'account', 'privacy', 'terms'];
 function route() {
   let h = (location.hash || '#/home').replace(/^#\/?/, '') || 'home';
   let pubToken = null;
@@ -88,6 +100,7 @@ function route() {
   else if (h === 'art') artRoute();
   else if (h === 'games' || h === 'cards') renderSections();
   else if (h === 'custom') { refreshCustom(); if (pubToken && typeof window.__pubOpenToken === 'function') window.__pubOpenToken(pubToken); }
+  else if (h === 'privacy' || h === 'terms') renderLegal();
   else if (h === 'account') { /* отдельная страница аккаунта: разметка статична, вид обновляет 11-account.js */ }
   else { const g = GAMES[h]; ui(h); refreshGame(g); ensureImages(g); }
   hubCurrentRoute=h;hubNavSync(h);
