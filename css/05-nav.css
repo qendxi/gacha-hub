@@ -22,8 +22,8 @@ body[data-hub-route="art"] .site-nav,body[data-hub-route="cards"] .site-nav{--sn
 .site-nav-link-arrow{margin-left:auto;color:#aeb6c1;font-size:12px}
 .site-nav :focus-visible{outline:2px solid var(--sn-accent);outline-offset:3px}
 body[data-hub-route]:not([data-hub-route="home"]) .page.active{top:62px}
-body[data-hub-route] .page.active{animation:hub-page-in .32s cubic-bezier(.2,.75,.25,1)}
-@keyframes hub-page-in{from{opacity:.5;transform:translateY(9px)}to{opacity:1;transform:none}}
+body[data-hub-route] .page.active{animation:hub-page-in var(--d-panel) var(--ease-out)}
+@keyframes hub-page-in{from{opacity:.5}to{opacity:1}}
 @keyframes hub-menu-in{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:none}}
 html[data-motion="off"] body[data-hub-route] .page.active,html[data-motion="off"] .site-nav-menu{animation:none!important}
 @media(prefers-reduced-motion:reduce){body[data-hub-route] .page.active,.site-nav-menu{animation:none!important}.site-nav-chevron{transition:none}}

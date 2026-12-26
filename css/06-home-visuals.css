@@ -255,7 +255,7 @@ body.qo-lock{overflow:hidden}
 .zzz .pity-brief{border-color:#c9f24a59!important;background:linear-gradient(160deg,#c9f24a1f,#ffffff0a)!important}
 .zzz .pity-brief strong{color:#c9f24a}
 .zzz .pull-dock .btn.big.gold{background:linear-gradient(180deg,#d7ff62,#a8d92f)!important;color:#141a05!important;border:1px solid #d7ff62!important}
-.zzz .bstage .bs-title{font-family:Impact,'Arial Black',sans-serif!important;letter-spacing:.02em;text-transform:uppercase}
+.zzz .bstage .bs-title{letter-spacing:.02em;text-transform:uppercase}
 
 /* NTE — свой стиль: кремовые билеты, шрифт-антиква (5.1) */
 .nte{background-image:linear-gradient(rgba(13,12,20,.88),rgba(10,13,19,.93)),var(--nte-bg)!important;background-size:cover!important;background-position:center!important;background-attachment:fixed!important}
@@ -265,7 +265,7 @@ body.qo-lock{overflow:hidden}
 .nte .btabs .tb{background:#f2e9d6;color:#2b2433;border:1px solid #b7a377;border-radius:6px;font-family:Georgia,serif;font-weight:700;letter-spacing:.04em;box-shadow:0 3px 0 #b7a37755}
 .nte .btabs .tb.on{background:#2b2433;color:#f2e9d6;border-color:#8a7448;box-shadow:0 3px 0 #00000066}
 .nte .bstage{border:2px solid #d9c79a!important;border-radius:6px;outline:1px solid #8a7448;outline-offset:4px;background:linear-gradient(180deg,#191426f2,#12101af2)!important}
-.nte .bstage .bs-title{font-family:Georgia,'Times New Roman',serif!important;font-weight:700;letter-spacing:.01em}
+.nte .bstage .bs-title{letter-spacing:.01em}
 .nte .pull-dock{background:#f2e9d6f5!important;border:1px dashed #a08c5e!important;border-radius:0 0 8px 8px;color:#2b2433;box-shadow:0 14px 34px #00000066;
   background-image:radial-gradient(circle at 8px 50%,#0e0d16 5px,transparent 5.5px),radial-gradient(circle at calc(100% - 8px) 50%,#0e0d16 5px,transparent 5.5px)}
 .nte .pity-brief{background:#fffdf6!important;border:1px solid #cbb98d!important;color:#2b2433}
@@ -407,10 +407,10 @@ html body #ov-nte .ov-grid .gcard{width:100%!important;height:auto!important;min
 }
 
 /* ============ v13 · анимационные переходы между окнами ============ */
-@keyframes hubWinIn{from{opacity:0;transform:translateY(14px) scale(.99)}to{opacity:1;transform:none}}
-@keyframes hubWinDrop{from{opacity:0;transform:translateY(-14px) scale(.985)}to{opacity:1;transform:none}}
-html body .page.active,html body[data-hub-route] .page.active{animation:hubWinIn calc(.42s * var(--tr,1)) cubic-bezier(.2,.8,.25,1) both}
-#quick-overlay:not([hidden]),.modal:not([hidden]),.fair-screen:not([hidden]){animation:hubWinDrop calc(.26s * var(--tr,1)) cubic-bezier(.2,.8,.3,1) both}
+@keyframes hubWinIn{from{opacity:0}to{opacity:1}}
+@keyframes hubWinDrop{from{opacity:0}to{opacity:1}}
+html body .page.active,html body[data-hub-route] .page.active{animation:hubWinIn calc(var(--d-fade) * var(--tr,1)) var(--ease-out) both}
+#quick-overlay:not([hidden]),.modal:not([hidden]),.fair-screen:not([hidden]){animation:hubWinDrop calc(var(--d-panel) * var(--tr,1)) var(--ease-out) both}
 html[data-motion="off"] body .page.active,
 html[data-motion="off"] #quick-overlay:not([hidden]),
 html[data-motion="off"] .modal:not([hidden]),
@@ -459,7 +459,7 @@ html[data-theme="light"] .qo-pv-card{background:#fffffff2;border-color:#00000018
 html[data-theme="light"] .qo-pv-arrow{background:#00000012}
 html[data-theme="light"][data-look="arcade"] .qo-pv-card{background:linear-gradient(120deg,#fff,#ffe9fb);border-color:#d61bb6}
 html[data-theme="light"] .qo-links{border-top-color:#00000026}
-.qo-pv-scene.qo-pv-go .qo-pv-card,.qo-pv-scene.qo-pv-go .qo-pv-hero{animation:hubWinIn calc(.5s * var(--tr,1)) cubic-bezier(.2,.8,.25,1) both}
+.qo-pv-scene.qo-pv-go .qo-pv-card,.qo-pv-scene.qo-pv-go .qo-pv-hero{animation:hubWinIn calc(.5s * var(--tr,1)) var(--ease-out) both}
 
 /* ===== v18 · Статистика: графики ===== */
 .st-charts{display:grid;gap:14px;margin-top:14px}
