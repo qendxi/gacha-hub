@@ -338,18 +338,25 @@ function resolveImgRef(ref) {
   if (ref.startsWith('dsc:')) return (typeof dscUrl === 'function' ? dscUrl(ref) : '') || '';
   return ref;
 }
-function bannerBgCSS(bn) {
+function bannerBgImage(bn) {
   const bg = (bn && bn.bg) || '';
   const c1 = (bn && bn.c1) || '#c8972b', c2 = (bn && bn.c2) || '#2b1d05';
   if (bg.startsWith('grad:')) {
     const parts = bg.slice(5).split(',');
     if (parts.length === 2 && /^#[0-9a-f]{3,8}$/i.test(parts[0]) && /^#[0-9a-f]{3,8}$/i.test(parts[1]))
-      return 'background-image:linear-gradient(120deg,' + parts[0] + ',' + parts[1] + ')';
+      return 'linear-gradient(120deg,' + parts[0] + ',' + parts[1] + ')';
   }
   const u = bg && !bg.startsWith('grad:') ? resolveImgRef(bg) : '';
-  if (u) return 'background-image:linear-gradient(180deg,#00000073,#000000b8),url("' + u.replace(/["\\]/g, '') + '");background-size:cover;background-position:center';
-  return 'background-image:linear-gradient(120deg,' + c1 + ',' + c2 + ')';
+  if (u) return 'linear-gradient(180deg,#00000073,#000000b8),url("' + u.replace(/["\\]/g, '') + '")';
+  return 'linear-gradient(120deg,' + c1 + ',' + c2 + ')';
 }
+function bannerBgCSS(bn) {
+  const bg = (bn && bn.bg) || '';
+  const img = bannerBgImage(bn);
+  const isImg = bg && !bg.startsWith('grad:') && img.indexOf('url(') >= 0;
+  return 'background-image:' + img + (isImg ? ';background-size:cover;background-position:center' : '');
+}
+
 function rewardsGalleryHTML(bn) {
   const ruL = G.lang === 'ru';
   const cg = customGame(bn);
@@ -425,7 +432,7 @@ function edCollectBg() {
   if (!sel) return edBgRef || '';
   const v = sel.value;
   if (v === '__image') return edBgRef || '';
-  if (v === '__grad') {
+  if (v === '__grad' || v === '') {
     const a = (document.getElementById('ce-bg-ga') || {}).value || '#7b3ff2';
     const b = (document.getElementById('ce-bg-gb') || {}).value || '#12233f';
     return 'grad:' + a + ',' + b;
@@ -460,7 +467,13 @@ function edBgInitUI(bn) {
       if (gb && /^#[0-9a-f]{6}$/i.test(parts[1] || '')) gb.value = parts[1];
     }
   } else if (bg) { sel.value = '__image'; edBgRef = bg; }
-  else sel.value = '';
+  else { // этап 8: фона нет — свой градиент, посеянный из цветов баннера
+    sel.value = '__grad';
+    const ga = document.getElementById('ce-bg-ga'), gb = document.getElementById('ce-bg-gb');
+    const c1v = (document.getElementById('ce-c1') || {}).value || '', c2v = (document.getElementById('ce-c2') || {}).value || '';
+    if (ga) ga.value = /^#[0-9a-f]{6}$/i.test(c1v) ? c1v : '#7b3ff2';
+    if (gb) gb.value = /^#[0-9a-f]{6}$/i.test(c2v) ? c2v : '#12233f';
+  }
   edBgSyncUI();
   if (edBgRef.startsWith('idb:') && window.__storage4b && __storage4b.getBlob) {
     __storage4b.getBlob(edBgRef.slice(4)).then(bl => {
@@ -672,7 +685,7 @@ function renderCustomPanel() {
   $('#page-custom .builder-top > .custom-note').hidden=!bn;
   $('#page-custom .builder-top > .pullopts').hidden=!bn||!!(bn.tpl==='nte'&&bn.board72);
   $('#custom-board-open').hidden=!(bn&&bn.tpl==='nte'&&bn.board72);
-  bt.innerHTML = CUSTOMS.map(b => `<button class="bt ${bn && b.id === bn.id ? 'on' : ''}" style="--g:linear-gradient(120deg,${b.c1},${b.c2})" data-act="b" data-v="${b.id}"><span>${esc(b.name)}</span></button>`).join('');
+  bt.innerHTML = CUSTOMS.map(b => `<button class="bt ${bn && b.id === bn.id ? 'on' : ''}" style="--g:${esc(bannerBgImage(b))};${esc(bannerBgCSS(b))}" data-act="b" data-v="${b.id}"><span>${esc(b.name)}</span></button>`).join(''); // этап 8: фон баннера и на чипсах
   if (!bn) {
     bs.style.setProperty('--g', 'linear-gradient(120deg,#2a0a3a,#120018)');
     bs.classList.remove('has-art');
@@ -682,8 +695,9 @@ function renderCustomPanel() {
     return;
   }
   const S = getCUState(bn.id), B = getB(S, bn.id), cg = customGame(bn);
-  bs.style.cssText = bannerBgCSS(bn); // этап 6: фон картинкой/пресетом поверх базового градиента
-  bs.style.setProperty('--g', `linear-gradient(120deg,${bn.c1},${bn.c2})`);
+  bs.style.cssText = bannerBgCSS(bn); // этап 6/8: фон баннера (пресет/картинка поверх базового градиента)
+  bs.style.setProperty('--g', bannerBgImage(bn)); // этап 8: .bstage рисует background из var(--g) — именно туда кладём выбранный фон
+  try { bs.style.setProperty('background-image', bannerBgImage(bn), 'important'); } catch (e) {}
   const featTop = bn.items.filter(i => i.feat && i.r === 'top');
   const art = featTop[0] || bn.items.find(i => i.r === 'top');
   const artImg = art ? imgOf(cg, art).card : '';
@@ -722,7 +736,8 @@ async function doPullCustom(bn, n) {
   if (S.bal < cost) { toast(t('notEnough')); return; }
   // Tag the overlay with the animation template so template-specific visuals (canvas star, TV, board) work
   const ov = $('#ov-custom');
-  if (ov) { ov.classList.remove('tpl-genshin', 'tpl-zzz', 'tpl-nte'); ov.classList.add('tpl-' + bn.tpl); }
+  if (ov) { ov.classList.remove('tpl-genshin', 'tpl-zzz', 'tpl-nte'); ov.classList.add('tpl-' + bn.tpl);
+    try { ov.style.setProperty('background-image', bannerBgImage(bn), 'important'); ov.style.setProperty('background-size', 'cover', 'important'); ov.style.setProperty('background-position', 'center', 'important'); } catch (e) {} } // этап 8: фон баннера на экране круток
   cuBusy = true;
   const snap = JSON.stringify(S); // for rollback if something fails
   S.bal -= cost;
@@ -808,7 +823,6 @@ function openEditor(bn) {
       <label>${t('grad')} 1<input type="color" id="ce-c1" value="${esc(d.c1)}"></label>
       <label>${t('grad')} 2<input type="color" id="ce-c2" value="${esc(d.c2)}"></label>
       <label>${G.lang === 'ru' ? 'Фон баннера' : 'Banner background'}<select id="ce-bg">
-        <option value="">${G.lang === 'ru' ? 'Градиент (цвета выше)' : 'Gradient (colors above)'}</option>
         <option value="__grad">${G.lang === 'ru' ? 'Свой градиент' : 'Custom gradient'}</option>
         <option value="__image">${G.lang === 'ru' ? 'Картинка' : 'Image'}</option>
         ${BG_PRESETS.map(pr => `<option value="grad:${pr[0]},${pr[1]}">${esc(pr[2])}</option>`).join('')}

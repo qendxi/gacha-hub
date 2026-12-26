@@ -609,6 +609,7 @@
       var im = it.img;
       if (typeof im === 'string' && im.indexOf('data:') === 0 && !seen[im]) { seen[im] = 1; uniq.push(im); }
     });
+    if (typeof def.bg === 'string' && def.bg.indexOf('data:') === 0 && !seen[def.bg]) { seen[def.bg] = 1; uniq.push(def.bg); } // этап 8: фон баннера — тоже файл в Discord, а не dataURL в JSON
     var refsByData = {}, allRefs = [];
     if (uniq.length) {
       var prefix = 'p' + Math.random().toString(36).slice(2, 9) + '_';
@@ -622,6 +623,7 @@
         allRefs.push(r);
       });
       items.forEach(function (it) { if (refsByData[it.img]) it.img = refsByData[it.img]; });
+      if (typeof def.bg === 'string' && refsByData[def.bg]) def.bg = refsByData[def.bg]; // этап 8
     }
     var a = acc();
     var row = {
