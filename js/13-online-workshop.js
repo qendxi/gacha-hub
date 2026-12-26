@@ -190,7 +190,7 @@
     state.booted = true;
     root.innerHTML =
       '<header class="unified-intro"><div><small>GACHA HUB / SHARED WORKSHOP</small><h2>' + (ru() ? 'Общая мастерская' : 'Shared workshop') + '</h2><p>' +
-      (ru() ? 'Баннеры других игроков. Смотреть можно без входа; установка и скачивание — после входа. Публичные баннеры проходят модерацию и доступны только SFW.'
+      (ru() ? 'Баннеры других игроков. Смотреть можно без входа; установка и скачивание: после входа. Публичные баннеры проходят модерацию и доступны только SFW.'
             : 'Other players\u2019 banners. Browsing is free; installing and downloading require sign-in. Public banners are moderated and must be SFW.') +
       '</p></div><span class="local-badge">' + (ru() ? 'ОНЛАЙН' : 'ONLINE') + '</span></header>' +
       '<div id="pw-mod-wrap"></div><div id="pw-mine-wrap"></div>' +
@@ -422,7 +422,7 @@
       (cover ? '<div class="ws-cover" style="' + esc(bgStyleOf(b)) + '"><img src="' + esc(cover) + '" alt="" onerror="this.remove()"></div>' : '') +
       '<p>' + meta.join(' · ') + '</p>' +
       '<div id="pw-rate" class="pw-rate"></div>' +
-      (row.visibility === 'link' ? '<p><small>' + (ru() ? 'Этот баннер не в общем каталоге — доступ только по ссылке.' : 'This banner is not in the public catalog — link access only.') + '</small></p>' : '') +
+      (row.visibility === 'link' ? '<p><small>' + (ru() ? 'Этот баннер не в общем каталоге: доступ только по ссылке.' : 'This banner is not in the public catalog: link access only.') + '</small></p>' : '') +
       '<h3>' + (ru() ? 'Награды' : 'Rewards') + '</h3>' + itemsHtml +
       '<div id="pw-sim"></div>' +
       '<div class="ws-actions" style="margin-top:14px">' +
@@ -487,7 +487,7 @@
     var reason = window.prompt(ru() ? 'Причина отклонения (автор её увидит):' : 'Rejection reason (the author will see it):', '');
     if (reason === null) return;
     reason = reason.trim();
-    if (!reason) { toast(ru() ? 'Укажите причину — автор должен понять, что исправить' : 'Give a reason — the author needs to know what to fix'); return; }
+    if (!reason) { toast(ru() ? 'Укажите причину: автор должен понять, что исправить' : 'Give a reason: the author needs to know what to fix'); return; }
     await setStatus(row, 'rejected', reason);
   }
 
@@ -580,7 +580,7 @@
         '<p><span class="pw-status ' + statusCls(row.status) + '">' + statusText(row.status) + '</span> ' +
         '<small>' + (row.visibility === 'link' ? (ru() ? 'только по ссылке' : 'link only') : (ru() ? 'для всех' : 'public')) + '</small></p>' +
         '<p><small>' + (ru()
-          ? 'Опубликованная копия не обновляется при редактировании этого баннера. Чтобы обновить — снимите публикацию и опубликуйте заново.'
+          ? 'Опубликованная копия не обновляется при редактировании этого баннера. Чтобы обновить, снимите публикацию и опубликуйте заново.'
           : 'The published copy does not update when you edit this banner. To refresh it, unpublish and publish again.') + '</small></p>' +
         '<div class="ws-actions" style="margin-top:14px">' +
         (row.visibility === 'link' && row.link_token ? '<button type="button" data-pv="copy">' + (ru() ? 'Копировать ссылку' : 'Copy link') + '</button>' : '') +
@@ -641,8 +641,8 @@
     var ins = await c.from('pub_banners').insert(row).select('id').single();
     if (ins.error) throw ins.error;
     toast(vis === 'link'
-      ? (ru() ? 'Отправлено на модерацию — ссылка заработает после одобрения (скопировать можно в «Моих публикациях» в общей мастерской)' : 'Sent for moderation — the link works after approval (copy it later from My publications)')
-      : (ru() ? 'Отправлено на модерацию — в каталоге появится после одобрения' : 'Sent for moderation — it will appear in the catalog after approval'));
+      ? (ru() ? 'Отправлено на модерацию. Ссылка заработает после одобрения (скопировать можно в «Моих публикациях» в общей мастерской)' : 'Sent for moderation. The link works after approval (copy it later from My publications)')
+      : (ru() ? 'Отправлено на модерацию. В каталоге появится после одобрения' : 'Sent for moderation. It will appear in the catalog after approval'));
     if (rootEl()) loadMine();
   }
 

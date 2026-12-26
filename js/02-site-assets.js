@@ -68,7 +68,7 @@ const T = {
     pity: 'Пайти', bset: 'Настройки баннера', tabPull: 'Призыв', tabHist: 'История', tabStats: 'Статистика',
     close: 'Закрыть', feat: 'Featured', rates: 'Шансы', guarantee: 'Гарантия',
     guar: 'Гарант: следующий 5★/S-featured достанется вам', noguar: 'Шанс {p} на featured; при проигрыше следующий гарантирован',
-    noFeat: 'Без featured', softInfo: '5★/S — 0.6% базово; софт-пайти с 74-й крутки (+6% за крутку), хард-пайти на 90-й (80 для оружия). 4★/A гарантирован каждые 10 круток.',
+    noFeat: 'Без featured', softInfo: '5★/S: 0.6% базово; софт-пайти с 74-й крутки (+6% за крутку), хард-пайти на 90-й (80 для оружия). 4★/A гарантирован каждые 10 круток.',
     totalPulls: 'Всего круток', spent: 'Потрачено', topCnt: 'Получено 5★/S', midCnt: 'Получено 4★/A',
     avg: 'Средний пайти до 5★/S', best: 'Лучший пайти', worst: 'Худший пайти', rarity: 'Редкость',
     collection: 'Коллекция', chars: 'Собрано персонажей', filters: 'Фильтры', banner: 'Баннер', rar: 'Редкость',
@@ -82,10 +82,10 @@ const T = {
     hcGi: 'Призывы персонажей и оружия, «Хроники», 5★/4★/3★, 50/50 и гарант.', hcZz: 'Signal Search: каналы агентов и W-Engine, S/A/B, стена телевизоров.',
     hcNte: 'Scarborough Fair: доска с кубиками, ограниченные и стандартные доски, Arc Research Program.',
     open: 'Открыть', item: 'Предмет', res: 'Результат', featY: 'UP', cnt: 'Кол-во', err: 'Ошибка файла',
-    pityLbl: 'Счётчик', none: '—', pct: '%', no5050: 'Без 50/50: любой S-ранг на ограниченной доске — featured',
+    pityLbl: 'Счётчик', none: '—', pct: '%', no5050: 'Без 50/50: любой S-ранг на ограниченной доске считается featured',
     boardMod: 'Board Modification активна (шанс в симуляторе приблизительный)', boardBase: 'Базовая доска (шанс в симуляторе приблизительный)',
     sel50: 'S-селектор за 50 круток', selProg: 'Круток на стандартной доске', claim: 'Выбрать', selClaimed: 'S-селектор уже получен',
-    pickChar: 'Выберите S-ранга', rules: 'Правила', srcNote: 'Данные о персонажах и механике — из вики (Fandom, GameWith, Dexerto, nte.wiki, Prydwen, 2026). Портреты подгружаются с Fandom Wiki; если картинка недоступна, показывается градиентная карточка.',
+    pickChar: 'Выберите S-ранга', rules: 'Правила', srcNote: 'Данные о персонажах и механике: из вики (Fandom, GameWith, Dexerto, nte.wiki, Prydwen, 2026). Портреты подгружаются с Fandom Wiki; если картинка недоступна, показывается градиентная карточка.',
     search: 'Поиск', found: 'Найдено', rarTop: 'топ-редкость', dupes: 'Дубликаты', unique: 'Уникальных', of: 'из', imgNote: 'Портреты: Fandom Wiki',
     cont: 'Продолжить', branch: 'Радужный мост', secretFair: 'Секретная ярмарка', takeDice: '+5 кубиков',
     guardian: 'Страж Накупа', caught: 'Пойман! +30 Warp Pieces', escaped: 'Страж ушёл с сокровищами', warp: 'Warp Pieces',
@@ -96,7 +96,7 @@ const T = {
     cname: 'Название баннера', grad: 'Градиент', cost: 'Стоимость крутки', baseTop: 'Шанс топа %', baseMid: 'Шанс мида %',
     hardP: 'Хард-пайти', softP: 'Софт-пайти', mode5050: '50/50', items: 'Предметы', addItem: 'Добавить предмет',
     imgUrl: 'URL фото', upload: 'Загрузить фото', caption: 'Подпись под фото', featChk: 'Featured', rarSel: 'Редкость',
-    typeSel: 'Тип', elSel: 'Стихия', save: 'Сохранить', cancel: 'Отмена', myBanners: 'Мои баннеры', noCustom: 'Пока нет баннеров — создайте первый!',
+    typeSel: 'Тип', elSel: 'Стихия', save: 'Сохранить', cancel: 'Отмена', myBanners: 'Мои баннеры', noCustom: 'Пока нет баннеров. Создайте первый!',
     fading: 'Fading Signal', residual: 'Residual Signal', board: 'Доска', secret: 'Секретная зона',
     rollAgain: 'Ещё бросок', mystery: 'Мистический ящик', chestA: 'Сундук ученика', chestH: 'Сундук героя',
     journey: 'Вместе в путь', bridge: 'Радужный мост', slumber: 'Слюмберленд', start: 'Старт', exit: 'Выход',
@@ -108,7 +108,7 @@ const T = {
     pity: 'Pity', bset: 'Banner settings', tabPull: 'Wish', tabHist: 'History', tabStats: 'Statistics',
     close: 'Close', feat: 'Featured', rates: 'Rates', guarantee: 'Guarantee',
     guar: 'Guaranteed: your next 5★/S featured is secured', noguar: '{p} chance to get featured; lose it and the next one is guaranteed',
-    noFeat: 'No featured', softInfo: '5★/S — 0.6% base; soft pity from pull 74 (+6% per pull), hard pity at 90 (80 for weapons). 4★/A guaranteed every 10 pulls.',
+    noFeat: 'No featured', softInfo: '5★/S: 0.6% base; soft pity from pull 74 (+6% per pull), hard pity at 90 (80 for weapons). 4★/A guaranteed every 10 pulls.',
     totalPulls: 'Total pulls', spent: 'Spent', topCnt: 'Got 5★/S', midCnt: 'Got 4★/A',
     avg: 'Average pity to 5★/S', best: 'Best pity', worst: 'Worst pity', rarity: 'Rarity',
     collection: 'Collection', chars: 'Characters collected', filters: 'Filters', banner: 'Banner', rar: 'Rarity',
@@ -136,7 +136,7 @@ const T = {
     cname: 'Banner name', grad: 'Gradient', cost: 'Pull cost', baseTop: 'Top chance %', baseMid: 'Mid chance %',
     hardP: 'Hard pity', softP: 'Soft pity', mode5050: '50/50', items: 'Items', addItem: 'Add item',
     imgUrl: 'Photo URL', upload: 'Upload photo', caption: 'Caption', featChk: 'Featured', rarSel: 'Rarity',
-    typeSel: 'Type', elSel: 'Element', save: 'Save', cancel: 'Cancel', myBanners: 'My banners', noCustom: 'No banners yet — create your first one!',
+    typeSel: 'Type', elSel: 'Element', save: 'Save', cancel: 'Cancel', myBanners: 'My banners', noCustom: 'No banners yet. Create your first one!',
     fading: 'Fading Signal', residual: 'Residual Signal', board: 'Board', secret: 'Secret area',
     rollAgain: 'Roll again', mystery: 'Mystery box', chestA: 'Apprentice Chest', chestH: 'Hero Chest',
     journey: 'Journey Together', bridge: 'Rainbow Bridge', slumber: 'Slumberland', start: 'Start', exit: 'Exit',
@@ -423,7 +423,7 @@ function eventSelectDraw(g,bn,bt){
  if(!box){box=document.createElement('div');box.id='event-selector-'+g.key;box.className='event-selector';bt.after(box);}
  box.hidden=bn.id!==EVENT_KIND[g.key];if(box.hidden)return;
  const root=eventRoot(g.key),data=EVENT_CATALOG[g.key];
- box.innerHTML='<label for="event-choice-'+g.key+'">'+(G.lang==='ru'?'Ивентовый персонаж':'Event character')+'</label><select id="event-choice-'+g.key+'" aria-label="'+(G.lang==='ru'?'Ивентовый персонаж':'Event character')+'">'+data.map(c=>'<option value="'+esc(c.n)+'">'+esc(G.lang==='ru'?(c.ru||g.items.find(i=>i.n===c.n)?.ru||c.n):c.n)+(c.upcoming?' · '+(G.lang==='ru'?'будущий':'upcoming'):'')+'</option>').join('')+'</select><details class="event-info"><summary>'+(G.lang==='ru'?'О прогрессе':'About progress')+'</summary><small>'+(G.lang==='ru'?'Отдельные баланс, крутки, гарант и прогресс для каждого персонажа. Рераны объединены; остальные награды — пример, не точный исторический состав.':'Independent balance, pulls, pity and progress for each character. Reruns share a profile; other rewards are illustrative, not historical.')+'</small></details>';
+ box.innerHTML='<label for="event-choice-'+g.key+'">'+(G.lang==='ru'?'Ивентовый персонаж':'Event character')+'</label><select id="event-choice-'+g.key+'" aria-label="'+(G.lang==='ru'?'Ивентовый персонаж':'Event character')+'">'+data.map(c=>'<option value="'+esc(c.n)+'">'+esc(G.lang==='ru'?(c.ru||g.items.find(i=>i.n===c.n)?.ru||c.n):c.n)+(c.upcoming?' · '+(G.lang==='ru'?'будущий':'upcoming'):'')+'</option>').join('')+'</select><details class="event-info"><summary>'+(G.lang==='ru'?'О прогрессе':'About progress')+'</summary><small>'+(G.lang==='ru'?'Отдельные баланс, крутки, гарант и прогресс для каждого персонажа. Рераны объединены; остальные награды: пример, не точный исторический состав.':'Independent balance, pulls, pity and progress for each character. Reruns share a profile; other rewards are illustrative, not historical.')+'</small></details>';
  const sel=box.querySelector('select');sel.value=root._eventSelected;
  sel.onchange=()=>{if(g.key==='nte'&&(NT._nteBusy||nteInit(getS('nte')).fair72Pending)){sel.value=root._eventSelected;toast(G.lang==='ru'?'Сначала завершите серию на поле':'Finish the board sequence first');return;}root._eventSelected=sel.value;saveS(g.key);refreshGame(g);};
 }
@@ -468,7 +468,7 @@ function fairPoolDescription(g,bn,S){
   mid=g.items.filter(x=>x.r==='mid'&&(bn.id==='arc'?x.t==='arc':bn.id==='limited'?x.t==='arc'||(x.t==='agent'&&(bn.feat4||[]).includes(x.n)):['agent','arc'].includes(x.t)));
   low=NTE_B_ARCS;
  }else{top=poolOf(g,bn,'top',[]);mid=poolOf(g,bn,'mid',[]);low=poolOf(g,bn,'low',[])}
- return `<div class="pool-info"><p>Здесь показан пул этой симуляции. Ивентовые составы — примеры, а не текущая ротация. Для «Хроник» состав и правила упрощены.</p><h3>UP · TOP</h3><p>${format(f)}</p><h3>UP · MID</h3><p>${format(feat4)}</p><h3>Остальной пул TOP</h3><p>${format(top)}</p><h3>MID</h3><p>${format(mid)}</p><h3>LOW</h3><p>${format(low)}</p><p>Пулы на основе проверенных источников; новые игровые обновления могут ещё не учитываться.</p><p><a href="https://genshin-impact.fandom.com/wiki/Wanderlust_Invocation" target="_blank" rel="noopener">Genshin Wiki</a> · <a href="https://zenless-zone-zero.fandom.com/wiki/Star-Studded_Cast" target="_blank" rel="noopener">ZZZ Wiki</a> · <a href="https://neverness-to-everness.fandom.com/wiki/Strange_Encounters" target="_blank" rel="noopener">NTE Wiki</a> · <a href="https://neverness-to-everness.fandom.com/wiki/Tiger_Special/2026-04-29" target="_blank" rel="noopener">Tiger Special</a></p></div>`;
+ return `<div class="pool-info"><p>Здесь показан пул этой симуляции. Ивентовые составы: примеры, а не текущая ротация. Для «Хроник» состав и правила упрощены.</p><h3>UP · TOP</h3><p>${format(f)}</p><h3>UP · MID</h3><p>${format(feat4)}</p><h3>Остальной пул TOP</h3><p>${format(top)}</p><h3>MID</h3><p>${format(mid)}</p><h3>LOW</h3><p>${format(low)}</p><p>Пулы на основе проверенных источников; новые игровые обновления могут ещё не учитываться.</p><p><a href="https://genshin-impact.fandom.com/wiki/Wanderlust_Invocation" target="_blank" rel="noopener">Genshin Wiki</a> · <a href="https://zenless-zone-zero.fandom.com/wiki/Star-Studded_Cast" target="_blank" rel="noopener">ZZZ Wiki</a> · <a href="https://neverness-to-everness.fandom.com/wiki/Strange_Encounters" target="_blank" rel="noopener">NTE Wiki</a> · <a href="https://neverness-to-everness.fandom.com/wiki/Tiger_Special/2026-04-29" target="_blank" rel="noopener">Tiger Special</a></p></div>`;
 }
 
 function metaOf(rec) {
@@ -1001,7 +1001,7 @@ function fair72Resolve(g,bn,S,steps){
   });
  }
  // A guardian may be encountered at these two marked points (approximated).
- if(!hard && route==='main' && (index===4||index===31) && !v.guardian[bn.id]){v.guardian[bn.id]={distance:9,left:3};note+=(note?' · ':'')+'Страж впереди — догоните за 3 броска';}
+ if(!hard && route==='main' && (index===4||index===31) && !v.guardian[bn.id]){v.guardian[bn.id]={distance:9,left:3};note+=(note?' · ':'')+'Страж впереди: догоните за 3 броска';}
  if(!hard&&route==='main'){
   if(index===FAIR72_ENTRY.left){board.pending='left';note+=(note?' · ':'')+'Открыт левый Радужный мост';}
   if(index===FAIR72_ENTRY.right){board.pending='right';note+=(note?' · ':'')+'Открыт правый Радужный мост';}
@@ -1018,7 +1018,7 @@ function fairShow(g,bn,S){
   <div id="f72-message" class="f72-message"><span>✦</span><div><small>ПОСЛЕДНЯЯ НАГРАДА</small><strong id="f72-reward">Бросьте кубик, чтобы начать</strong><div id="f72-note">Позиция сохраняется · нажмите на клетку, чтобы узнать её награду</div></div></div>
   <div class="f72-toolbar"><div class="f72-speed"><label>СКОРОСТЬ <select data-fair-speed><option value="0.5">0,5× · медленно</option><option value="0.75">0,75×</option><option value="1">1× · обычно</option><option value="1.5">1,5×</option><option value="2">2×</option><option value="4">4× · быстро</option></select></label><button data-fair="skip" hidden>Пропустить движение</button></div><div class="f72-actions"><button data-fair="last-results" disabled>Последний итог</button><button data-fair="legend">? Клетки</button><button data-fair="roll1">🎲 Бросить 1 <small>160</small></button><button class="f72-primary" data-fair="roll10">🎲 Бросить 10 <small>1 600</small></button></div></div>
   <details class="model-note"><summary>Об этой модели</summary><p class="f72-caveat">Карта 54 + 9 + 9, переходы и вероятности приблизительны. На стандартной доске косметика заменена сундуком и ресурсами предположительно. Портреты: NTE Wiki (Fandom).</p></details>
-  <div id="f72-legend" class="f72-box" hidden><b>КЛЕТКИ ЯРМАРКИ</b><p>▣ Сундук ученика: B-Arc / S (0,2%). ◆ Сундук героя: B-Arc / S (3%) и 2 Warp. A / S: персонаж. ? Ящик: A-Arc. ⚄ Кубики. ◈ Lost Pieces. ✧ Косметика. 🌈 — вход в ответвление, если остановиться на отмеченной клетке.</p></div>
+  <div id="f72-legend" class="f72-box" hidden><b>КЛЕТКИ ЯРМАРКИ</b><p>▣ Сундук ученика: B-Arc / S (0,2%). ◆ Сундук героя: B-Arc / S (3%) и 2 Warp. A / S: персонаж. ? Ящик: A-Arc. ⚄ Кубики. ◈ Lost Pieces. ✧ Косметика. 🌈: вход в ответвление, если остановиться на отмеченной клетке.</p></div>
   <div id="f72-results" class="f72-box" hidden></div></div>
   <div id="f72-character" class="f72-character" hidden><div class="f72-character-card"><div class="f72-rays"></div><div id="f72-char-art" class="f72-char-art"></div><div class="f72-char-text"><small>ПОЛУЧЕН ПЕРСОНАЖ</small><div id="f72-char-rank" class="f72-char-rank"></div><h2 id="f72-char-name"></h2><p id="f72-char-desc"></p><button class="f72-char-continue" data-fair="continue">Продолжить <span>→</span></button></div></div></div>`;
  host.appendChild(root);root.addEventListener('click',fairClick);root.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-fair=tile]')){e.preventDefault();e.target.click();}});root.addEventListener('click',fairViewClick);root.addEventListener('change',e=>{if(e.target.matches('[data-fair-speed]')){G.fairSpeed=Number(e.target.value);saveG();}});}
@@ -1059,7 +1059,7 @@ function fairRewardDetail(box,rec,game,returnFocus){
  const dupe=rec.t!=='item'&&Number(rec.cn)>0?(Number(rec.cn)===1?(ru?'Первое получение':'First copy'):(ru?`Дубликат · копия ${rec.cn} на момент получения`:`Duplicate · copy ${rec.cn} at acquisition`)):'';
  // Arc effect summaries: https://www.icy-veins.com/neverness-to-everness/weapons
  const arcNotes={'First Step to Success':['Усиливает атаку владельца после навыка переключения.','Boosts the wearer’s attack after a Redirect Skill.'],'\"Real Music\"':['Повышает урон навыка переключения владельца.','Increases the wearer’s Redirect Skill damage.'],'Be Happy':['Восстанавливает здоровье владельца после победы над противником.','Restores the wearer’s health after defeating an enemy.'],'Dangerous Game':['Повышает интенсивность пробития при снижении шкалы пробития противника.','Raises Break Intensity after reducing Break.'],'Us.':['Повышает урон базовых атак владельца.','Increases the wearer’s Basic Attack damage.']};
- const fallback=isChar(rec)?(ru?'Персонаж, полученный на поле Scarborough Fair.':'A character obtained on the Scarborough Fair board.'):/кубик|dice/i.test(name)?(ru?'Дополнительные кубики для бросков на поле.':'Additional dice for board rolls.'):/warp|lost|piece/i.test(name)?(ru?'Обменная валюта ярмарки.':'Exchange currency from the Fair.'):rec.t==='arc'?(ru?'Arc — снаряжение для персонажей NTE.':'An Arc is equipment for NTE characters.'):rec.t==='skin'?(ru?'Косметическая награда ярмарки.':'A cosmetic Fair reward.'):(ru?'Награда пользовательского поля.':'A custom board reward.');
+ const fallback=isChar(rec)?(ru?'Персонаж, полученный на поле Scarborough Fair.':'A character obtained on the Scarborough Fair board.'):/кубик|dice/i.test(name)?(ru?'Дополнительные кубики для бросков на поле.':'Additional dice for board rolls.'):/warp|lost|piece/i.test(name)?(ru?'Обменная валюта ярмарки.':'Exchange currency from the Fair.'):rec.t==='arc'?(ru?'Arc: снаряжение для персонажей NTE.':'An Arc is equipment for NTE characters.'):rec.t==='skin'?(ru?'Косметическая награда ярмарки.':'A cosmetic Fair reward.'):(ru?'Награда пользовательского поля.':'A custom board reward.');
  const description=rec.cap?String(rec.cap):(arcNotes[rec.n]?(ru?arcNotes[rec.n][0]:arcNotes[rec.n][1]):fallback);
  const layer=document.createElement('div');layer.className='fair-detail-layer';layer.setAttribute('role','dialog');layer.setAttribute('aria-modal','true');layer.setAttribute('aria-label',name);
  layer.innerHTML=`<div class="fair-detail-box"><header class="fair-detail-head"><div><small>${ru?'ИНФОРМАЦИЯ О НАГРАДЕ':'REWARD DETAILS'}</small><h3>${esc(name)}</h3></div><button type="button" class="fair-detail-x" aria-label="${ru?'Закрыть':'Close'}">✕</button></header><div class="fair-detail-body"><div class="fair-detail-art">${image?`<img src="${esc(image)}" alt="" onerror="this.remove()">`:'✦'}</div><dl><dt>${ru?'Тип':'Type'}</dt><dd>${esc(label)}</dd>${rec.t!=='item'?`<dt>${ru?'Редкость':'Rarity'}</dt><dd>${rank} CLASS</dd>`:''}${rec.el&&rec.el!=='Material'?`<dt>${ru?'Атрибут':'Attribute'}</dt><dd>${esc(rec.el)}</dd>`:''}${dupe?`<dt>${ru?'Копии':'Copies'}</dt><dd>${esc(dupe)}</dd>`:''}${rec.p?`<dt>PITY</dt><dd>${esc(String(rec.p))}</dd>`:''}${rec.bonus?`<dt>${ru?'Источник':'Source'}</dt><dd>${ru?'Бонусная награда':'Bonus reward'}</dd>`:''}</dl></div><p class="fair-detail-description">${esc(description)}</p>${rec.r==='top'&&isChar(rec)?`<button type="button" class="btn small fair-detail-poster">✦ ${ru?'Создать плакат':'Create poster'}</button> `:''}<button type="button" class="fair-detail-back">← ${ru?'К результатам':'Back to results'}</button></div>`;

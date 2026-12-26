@@ -51,8 +51,8 @@ function renderPanel(g) {
     <div class="row"><span>${g.key === 'nte' && bn.id !== 'arc' ? (G.lang === 'ru' ? 'Бонус A' : 'A bonus') : rarLabel(g, 'mid') + ' ' + t('pityLbl')}</span><div class="bar"><i style="width:${Math.min(100, B.c4 / 10 * 100)}%"></i></div><span>${B.c4} / 10</span></div>
     ${fateLine}${warpLine}
     <div class="guar">${esc(g.key === 'nte' && bn.id === 'arc' ? (G.lang === 'ru' ? 'Arc: S не позднее 6-й десятки, UP не позднее 8-й' : 'Arc: S within 6 multis, featured within 8') : guaranteeText(g, bn, B)).replace(esc(t('boardMod')), '<span class="hot">' + esc(t('boardMod')) + '</span>')}</div>
-    <div class="foot">${g.key==='nte' && bn.id==='arc' ? '10 Tri-Key за открытие; недостающие ключи — по 160 аннулита. Анимация стилизована, вероятности и A-гарант приближённые.' : bn.mode5 === 'jump'
-      ? (g.key === 'nte' ? (G.lang === 'ru' ? 'Приблизительная модель; бонус A — дополнительно каждые 10 бросков. Скидка стандартной доски: первые пять x10 по 8 кубиков.' : 'Approximate model; an extra A reward every 10 rolls. First five standard multis cost 8 dice.') : '')
+    <div class="foot">${g.key==='nte' && bn.id==='arc' ? '10 Tri-Key за открытие; недостающие ключи: по 160 аннулита. Анимация стилизована, вероятности и A-гарант приближённые.' : bn.mode5 === 'jump'
+      ? (g.key === 'nte' ? (G.lang === 'ru' ? 'Приблизительная модель; бонус A: дополнительно каждые 10 бросков. Скидка стандартной доски: первые пять x10 по 8 кубиков.' : 'Approximate model; an extra A reward every 10 rolls. First five standard multis cost 8 dice.') : '')
       : (G.lang === 'ru' ? `Софт-пайти с ${bn.soft}-й крутки, хард-пайти на ${bn.hard}-й. 4★/A гарантирован каждые 10 круток.` : `Soft pity from pull ${bn.soft}, hard pity at ${bn.hard}. 4★/A guaranteed every 10 pulls.`)}</div>`;
   const x1 = $(`#page-${k} [data-act="pull"][data-v="1"]`);
   if (x1) x1.style.display = bn.only10 ? 'none' : '';
@@ -148,7 +148,7 @@ function renderStats(g) {
       <div class="stat"><span>${t('avg')}</span><b>${avg}</b></div>
       <div class="stat"><span>${t('best')}</span><b>${best}</b></div>
       <div class="stat"><span>${t('worst')}</span><b>${worst}</b></div><div class="stat"><span>${G.lang==='ru'?'UP / не UP':'Featured / non-featured'}</span><b>${wins} / ${losses}</b></div>
-    </div><p class="extra-note">${G.lang==='ru'?'UP / не UP — среди TOP-наград баннеров с выбором UP; гарантированные результаты включены.':'Featured / non-featured counts TOP drops on featured banners, including guaranteed results.'}</p></div>
+    </div><p class="extra-note">${G.lang==='ru'?'UP / не UP: среди TOP-наград баннеров с выбором UP; гарантированные результаты включены.':'Featured / non-featured counts TOP drops on featured banners, including guaranteed results.'}</p></div>
     <div class="panel"><h3>${t('rarity')}</h3>
       <table><tr><th>${t('rar')}</th><th>${t('cnt')}</th><th>${t('pct')}</th></tr>
       ${[['top', tops], ['mid', mids], ['low', lows]].map(([r, arr]) => `<tr class="rowR-${r}"><td>${rarLabel(g, r)}</td><td>${arr.length}</td><td>${(arr.length / n * 100).toFixed(2)}%</td></tr>`).join('')}
@@ -195,9 +195,9 @@ function inlineInfo(g, what) {
   const note = `<p class="small-note">${t('srcNote')}</p>`;
   let title = '', body = '';
   if (what === 'pool') { title = G.lang==='ru'?'Пул наград':'Item pool'; body = fairPoolDescription(g, bn, S); }
-  else if (what === 'pity') { title = t('pity') + ' — ' + bnName(bn); body = `<p>${rarLabel(g, 'top')}: <b>${B.c5} / ${bn.hard}</b> · ${rarLabel(g, 'mid')}: <b>${B.c4} / 10</b></p><p>${esc(guaranteeText(g, bn, B))}</p><p><b>${t('rates')}:</b> ${esc(g.rateLine(bn))}</p><p><b>${t('rules')}:</b><br>${esc(g.rules())}</p><button class="btn small danger" data-act="resetpity">${t('resetPity')}</button>` + note; }
+  else if (what === 'pity') { title = t('pity') + ' · ' + bnName(bn); body = `<p>${rarLabel(g, 'top')}: <b>${B.c5} / ${bn.hard}</b> · ${rarLabel(g, 'mid')}: <b>${B.c4} / 10</b></p><p>${esc(guaranteeText(g, bn, B))}</p><p><b>${t('rates')}:</b> ${esc(g.rateLine(bn))}</p><p><b>${t('rules')}:</b><br>${esc(g.rules())}</p><button class="btn small danger" data-act="resetpity">${t('resetPity')}</button>` + note; }
   else if (what === 'sel50') { title = t('sel50'); body = `<p>${t('pickChar')}</p><div class="pick-list">${bn.std5.map(n => `<button data-act="selpick" data-v="${esc(n)}">${esc(n)}</button>`).join('')}</div>` + note; }
-  else { title = t('bset') + ' — ' + bnName(bn);
+  else { title = t('bset') + ' · ' + bnName(bn);
     let extra = '';
     if (bn.fate) { extra = `<p><b>${t('fate')}:</b> ${t('pickDesired')}</p><div class="pick-list">${byNames(g, bn.feat5(S)).map(i => `<button class="${S.fpDesired === i.n ? 'on' : ''}" data-act="fpick" data-v="${esc(i.n)}">${esc(nm(i))}</button>`).join('')}</div>`; }
     if (g.key === 'nte') { extra += `<div class="video-box"><iframe src="https://www.youtube.com/embed/2CdLcd72_OU?rel=0" title="NTE gacha" loading="lazy" allowfullscreen></iframe></div><p class="small-note">${t('video')}</p>`; }
@@ -220,7 +220,7 @@ function openModal(g, what) {
   const note = `<p class="small-note">${t('srcNote')}</p>`;
   if(what==='pool'){mt.textContent=G.lang==='ru'?'Пул наград':'Item pool';mb.innerHTML=fairPoolDescription(g,bn,S);return;}
   if (what === 'pity') {
-    mt.textContent = t('pity') + ' — ' + bnName(bn);
+    mt.textContent = t('pity') + ' · ' + bnName(bn);
     mb.innerHTML = `<p>${rarLabel(g, 'top')}: <b>${B.c5} / ${bn.hard}</b> · ${rarLabel(g, 'mid')}: <b>${B.c4} / 10</b></p>
       <p>${esc(guaranteeText(g, bn, B))}</p>
       <p><b>${t('rates')}:</b> ${esc(g.rateLine(bn))}</p>
@@ -231,7 +231,7 @@ function openModal(g, what) {
     mt.textContent = t('sel50');
     mb.innerHTML = `<p>${t('pickChar')}</p><div class="pick-list">${bn.std5.map(n => `<button data-act="selpick" data-v="${esc(n)}">${esc(n)}</button>`).join('')}</div>${note}`;
   } else {
-    mt.textContent = t('bset') + ' — ' + bnName(bn);
+    mt.textContent = t('bset') + ' · ' + bnName(bn);
     let extra = '';
     if (bn.fate) {
       extra = `<p><b>${t('fate')}:</b> ${t('pickDesired')}</p>
@@ -427,7 +427,7 @@ function simResultHTML(res, def) {
     row('mid', (def.base4 * 100).toFixed(2) + '%' + (ruL ? ' (+гарант ×10)' : ' (+10 pity)')) +
     row('low', ruL ? 'остальное' : 'rest') +
     '</table>' +
-    (tops.length ? '<p class="sim-tops"><b>' + esc(rarLabel(cg, 'top')) + ':</b> ' + tops.map(x => esc(x.n) + ' ×' + x.c + (x.f ? ' (UP ×' + x.f + ')' : '')).join(' · ') + '</p>' : '<p class="sim-tops">' + (ruL ? 'TOP в этом прогоне не выпал — проверьте гарант и шансы.' : 'No TOP in this run — check pity and odds.') + '</p>') +
+    (tops.length ? '<p class="sim-tops"><b>' + esc(rarLabel(cg, 'top')) + ':</b> ' + tops.map(x => esc(x.n) + ' ×' + x.c + (x.f ? ' (UP ×' + x.f + ')' : '')).join(' · ') + '</p>' : '<p class="sim-tops">' + (ruL ? 'TOP в этом прогоне не выпал. Проверьте гарант и шансы.' : 'No TOP in this run. Check pity and odds.') + '</p>') +
     (def.tpl === 'nte' ? '<p class="small-note">' + (ruL ? 'Для шаблона NTE прогон упрощённый: без механики поля 72.' : 'For the NTE template this is a simplified run without the 72-board.') + '</p>' : '') +
     '</div>';
 }
@@ -496,7 +496,7 @@ function openCropDialog(file, aspect, onDone) {
   const v = document.createElement('div');
   v.className = 'ws-preview crop-overlay'; v.setAttribute('role', 'dialog'); v.setAttribute('aria-modal', 'true');
   v.innerHTML = '<div class="ws-preview-box crop-box">' +
-    '<div class="ws-preview-top"><div><h3 style="margin:0">✂️ ' + (ruL ? 'Кадрирование' : 'Crop') + '</h3><small>' + (ruL ? 'Тяни картинку и крути масштаб — видна будет только часть в рамке' : 'Drag the image and zoom — only the framed part will be used') + '</small></div>' +
+    '<div class="ws-preview-top"><div><h3 style="margin:0">✂️ ' + (ruL ? 'Кадрирование' : 'Crop') + '</h3><small>' + (ruL ? 'Тяни картинку и крути масштаб: видна будет только часть в рамке' : 'Drag the image and zoom: only the framed part will be used') + '</small></div>' +
     '<button type="button" class="workshop-x" data-crop="cancel" aria-label="' + (ruL ? 'Закрыть' : 'Close') + '">×</button></div>' +
     '<div class="crop-frame"><img class="crop-img" alt=""></div>' +
     '<label class="crop-zoom">🔍 <input type="range" class="crop-range" min="100" max="300" value="100" aria-label="' + (ruL ? 'Масштаб' : 'Zoom') + '"></label>' +
@@ -637,7 +637,7 @@ function buildCustom() {
     <section class="builder-section" data-custom-panel="banners" hidden><div id="local-workshop" class="workshop-inline">
       <header class="unified-intro"><div><small>GACHA HUB / BANNER WORKSHOP</small><h2>${G.lang==='ru'?'Мои баннеры':'My banners'}</h2><p>${G.lang==='ru'?'Создавайте, редактируйте и запускайте свои баннеры.':'Create, edit and play your own banners.'}</p></div><span class="local-badge">${G.lang==='ru'?'НА ЭТОМ УСТРОЙСТВЕ':'ON THIS DEVICE'}</span></header>
       <div class="ws-toolbar"><input id="ws-search" type="search" placeholder="${G.lang==='ru'?'Поиск баннера или персонажа':'Search banner or character'}" aria-label="${G.lang==='ru'?'Поиск':'Search'}"><select id="ws-filter" aria-label="${G.lang==='ru'?'Игра':'Game'}"><option value="all">${G.lang==='ru'?'Все игры':'All games'}</option><option value="genshin">Genshin Impact</option><option value="zzz">Zenless Zone Zero</option><option value="nte">Neverness to Everness</option></select><select id="ws-tag" aria-label="${G.lang==='ru'?'Тег':'Tag'}"><option value="all">${G.lang==='ru'?'Все теги':'All tags'}</option></select><select id="ws-sort" aria-label="${G.lang==='ru'?'Сортировка':'Sort'}"><option value="new">${G.lang==='ru'?'Обычный порядок':'Default order'}</option><option value="name">${G.lang==='ru'?'По имени':'By name'}</option><option value="pulls">${G.lang==='ru'?'По числу круток':'By pulls'}</option></select><button type="button" class="ws-tool" data-ws="export-selected">📦 ${G.lang==='ru'?'Скачать выбранные ZIP':'Download selected ZIP'}</button><button type="button" class="ws-tool" data-ws="import">↓ ${G.lang==='ru'?'Импорт JSON':'Import JSON'}</button><button type="button" class="ws-tool primary" data-ws="create">＋ ${G.lang==='ru'?'Создать баннер':'Create banner'}</button></div>
-      <div class="ws-intro"><h3>${G.lang==='ru'?'Ваша коллекция баннеров':'Your banner collection'}</h3><small id="ws-count"></small></div><div id="ws-grid" class="ws-grid"></div><details class="ws-footnote"><summary>${G.lang==='ru'?'Что входит в экспорт':'What is included in export'}</summary><p>${G.lang==='ru'?'В экспорт входят баннер, поле и встроенные изображения; внешние изображения остаются ссылками. История и баланс в экспорт баннера не входят — для сохранения прогресса используйте «Экспорт всех» в настройках. Звуковые файлы хранятся отдельно.':'Banner export includes the board and embedded images; external images remain links. History and balance are excluded — use Export all in settings to back up progress. Audio files are stored separately.'}</p></details>
+      <div class="ws-intro"><h3>${G.lang==='ru'?'Ваша коллекция баннеров':'Your banner collection'}</h3><small id="ws-count"></small></div><div id="ws-grid" class="ws-grid"></div><details class="ws-footnote"><summary>${G.lang==='ru'?'Что входит в экспорт':'What is included in export'}</summary><p>${G.lang==='ru'?'В экспорт входят баннер, поле и встроенные изображения; внешние изображения остаются ссылками. История и баланс в экспорт баннера не входят. Для сохранения прогресса используйте «Экспорт всех» в настройках. Звуковые файлы хранятся отдельно.':'Banner export includes the board and embedded images; external images remain links. History and balance are excluded. Use Export all in settings to back up progress. Audio files are stored separately.'}</p></details>
     </div></section>
     <section class="builder-section" data-custom-panel="shared" hidden><div id="shared-workshop" class="workshop-inline"></div></section>
     <section class="builder-section" data-custom-panel="collection" hidden><div id="collection-custom"></div></section>
@@ -735,7 +735,7 @@ let cuBusy = false;
 async function doPullCustom(bn, n) {
   if (cuBusy) return;
   normalizeCustom(bn);
-  if (!bn.items.length) { toast(G.lang === 'ru' ? 'В баннере нет предметов — добавьте их в редакторе' : 'The banner has no items — add some in the editor'); return; }
+  if (!bn.items.length) { toast(G.lang === 'ru' ? 'В баннере нет предметов. Добавьте их в редакторе' : 'The banner has no items. Add some in the editor'); return; }
   const S = getCUState(bn.id), cg = customGame(bn), rt = customBannerRT(bn);
   const cost = bn.cost * n;
   if (S.bal < cost) { toast(t('notEnough')); return; }
@@ -816,7 +816,7 @@ function openEditor(bn) {
   edTplNow = bn ? bn.tpl : 'genshin'; // этап 6: подписи редкости по шаблону
   const d = bn || { name:'', tpl:'genshin', c1:'#c8972b', c2:'#2b1d05', cost:160, base5:.006, base4:.051, hard:90, soft:74, step:.06, mode:'5050', rate:.5,
     items:[ { n:'', ru:'', r:'top', t:'char', el:'Pyro', wp:'', img:'', cap:'', feat:true }, { n:'', ru:'', r:'mid', t:'char', el:'Hydro', wp:'', img:'', cap:'', feat:false }, { n:'', ru:'', r:'low', t:'weapon', el:'Weapon', wp:'', img:'', cap:'', feat:false } ] };
-  $('#mt-custom').textContent = bn ? t('edit') + ' — ' + bn.name : t('create');
+  $('#mt-custom').textContent = bn ? t('edit') + ' · ' + bn.name : t('create');
   $('#mb-custom').innerHTML = `
     <nav class="ce-nav" aria-label="${G.lang==='ru'?'Создание баннера':'Banner editor'}"><button type="button" data-editor-tab="main">1 · ${G.lang==='ru'?'Основа':'Basics'}</button><button type="button" data-editor-tab="items">2 · ${G.lang==='ru'?'Награды':'Rewards'}</button><button type="button" data-editor-tab="board">3 · ${G.lang==='ru'?'Поле NTE':'NTE board'}</button><button type="button" data-editor-tab="preview">${G.lang==='ru'?'Предпросмотр':'Preview'}</button></nav><section data-editor-step="main"><div class="cedit-grid">
       <label>${t('cname')}<input type="text" id="ce-name" value="${esc(d.name)}"></label>
@@ -901,7 +901,7 @@ function saveEditor(force) {
           w.map(x => '<li><button type="button" class="ce-warn-step" data-act="edwarnstep" data-v="' + esc(x.step || 'main') + '">' + esc(x.text) + '</button></li>').join('') +
           '</ul><button type="button" class="btn gold" data-act="savece" data-v="force">' + (G.lang === 'ru' ? 'Всё равно сохранить' : 'Save anyway') + '</button></div>';
       }
-      toast(G.lang === 'ru' ? 'Есть замечания — исправьте или сохраните принудительно' : 'There are warnings — fix them or save anyway');
+      toast(G.lang === 'ru' ? 'Есть замечания: исправьте или сохраните принудительно' : 'There are warnings: fix them or save anyway');
       return;
     }
   }
@@ -1004,7 +1004,7 @@ function onCustomClick(e) {
       if (!st || !st.versions) { host.innerHTML = ''; break; }
       host.innerHTML = '<p class="small-note">⏳ …</p>';
       st.versions.list(editId).then(list => {
-        if (!list.length) { host.innerHTML = '<div class="ce-ver-empty small-note">' + (G.lang === 'ru' ? 'Пока нет снимков версий — они появятся после ближайшего сохранения.' : 'No version snapshots yet — they appear after the next save.') + '</div>'; return; }
+        if (!list.length) { host.innerHTML = '<div class="ce-ver-empty small-note">' + (G.lang === 'ru' ? 'Пока нет снимков версий. Они появятся после ближайшего сохранения.' : 'No version snapshots yet. They appear after the next save.') + '</div>'; return; }
         host.innerHTML = '<div class="ce-ver"><strong>🕘 ' + (G.lang === 'ru' ? 'История правок (только на этом устройстве)' : 'Edit history (this device only)') + '</strong>' + list.map(vv => {
           const d = new Date(vv.ts);
           const dc = (vv.def.items || []).reduce((a, it) => { a[it.r] = (a[it.r] || 0) + 1; return a; }, {});

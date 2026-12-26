@@ -103,7 +103,7 @@ return '<div class="st-week" title="'+T('круток','pulls')+': '+w.total+' �
 }).join('');
 if(!wkeys.length)wk='<div class="st-empty">'+T('круток пока нет','no pulls yet')+'</div>';
 host.innerHTML=
- '<div class="st-card"><h4>'+T('Сухая серия','Dry streak')+'</h4><p class="st-sub">'+T('крутки без 5★ сейчас · полоса — до жёсткого пайти','pulls without a 5★ right now · bar shows progress to hard pity')+'</p><div class="st-dry">'+dry+'</div></div>'+
+ '<div class="st-card"><h4>'+T('Сухая серия','Dry streak')+'</h4><p class="st-sub">'+T('крутки без 5★ сейчас · полоса: до жёсткого пайти','pulls without a 5★ right now · bar shows progress to hard pity')+'</p><div class="st-dry">'+dry+'</div></div>'+
  '<div class="st-card"><h4>'+T('Пайти при последних 5★','Pity of recent 5★s')+'</h4><p class="st-sub">'+T('на какой крутке выпал каждый 5★ · последние 60','pull number each 5★ dropped on · last 60')+'</p><div class="st-legend">'+legend+'</div><div class="st-chart">'+svg+'</div></div>'+
  '<div class="st-2col">'+
  '<div class="st-card"><h4>'+T('Гистограмма пайти','Pity histogram')+'</h4><p class="st-sub">'+T('сколько 5★ выпало на каждом отрезке кручка','how many 5★ dropped in each pity range')+'</p><div class="st-hist-wrap" style="padding-bottom:17px"><div class="st-hist">'+hcols+'</div></div></div>'+
@@ -112,7 +112,7 @@ host.innerHTML=
  '<div class="st-card"><h4>'+T('Индекс удачи','Luck index')+'</h4><p class="st-sub">'+T('по шансам баннеров против факта · учитывает базовый шанс, софт и жёсткий пайти','banner odds vs reality · counts base rate, soft pity and hard pity')+'</p><div class="st-luck">'+
  '<div class="ln"><span>'+T('По шансам','Expected')+'</span><b>'+(E>0?E.toFixed(1):'0')+'</b></div>'+
  '<div class="ln"><span>'+T('Фактически','Actual')+'</span><b>'+Y+'</b></div>'+luck+'</div></div>'+
- '<div class="st-card"><h4>'+T('Крутки по неделям','Weekly pulls')+'</h4><p class="st-sub">'+T('последние 8 недель · золото — доля 5★','last 8 weeks · gold share is 5★')+'</p><div class="st-weeks-wrap"><div class="st-weeks">'+wk+'</div></div></div>';
+ '<div class="st-card"><h4>'+T('Крутки по неделям','Weekly pulls')+'</h4><p class="st-sub">'+T('последние 8 недель · золото: доля 5★','last 8 weeks · gold share is 5★')+'</p><div class="st-weeks-wrap"><div class="st-weeks">'+wk+'</div></div></div>';
 };
 try{var _oldRH=renderHub;renderHub=function(){_oldRH();window.renderHubCharts()};}catch(e){ /* патч renderHub не применился — графики на хабе не появятся, остальное работает */ }
 window.renderHubCharts();
