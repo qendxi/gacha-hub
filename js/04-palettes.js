@@ -470,7 +470,7 @@ function edBgInitUI(bn) {
   else { // этап 8: фона нет — свой градиент, посеянный из цветов баннера
     sel.value = '__grad';
     const ga = document.getElementById('ce-bg-ga'), gb = document.getElementById('ce-bg-gb');
-    const c1v = (document.getElementById('ce-c1') || {}).value || '', c2v = (document.getElementById('ce-c2') || {}).value || '';
+    const c1v = (bn && bn.c1) || '', c2v = (bn && bn.c2) || ''; // этап 9: полей ce-c1/ce-c2 больше нет — сид из данных баннера
     if (ga) ga.value = /^#[0-9a-f]{6}$/i.test(c1v) ? c1v : '#7b3ff2';
     if (gb) gb.value = /^#[0-9a-f]{6}$/i.test(c2v) ? c2v : '#12233f';
   }
@@ -820,8 +820,6 @@ function openEditor(bn) {
         <option value="genshin" ${d.tpl === 'genshin' ? 'selected' : ''}>${t('tplGi')}</option>
         <option value="zzz" ${d.tpl === 'zzz' ? 'selected' : ''}>${t('tplZz')}</option>
         <option value="nte" ${d.tpl === 'nte' ? 'selected' : ''}>${t('tplNte')}</option></select></label>
-      <label>${t('grad')} 1<input type="color" id="ce-c1" value="${esc(d.c1)}"></label>
-      <label>${t('grad')} 2<input type="color" id="ce-c2" value="${esc(d.c2)}"></label>
       <label>${G.lang === 'ru' ? 'Фон баннера' : 'Banner background'}<select id="ce-bg">
         <option value="__grad">${G.lang === 'ru' ? 'Свой градиент' : 'Custom gradient'}</option>
         <option value="__image">${G.lang === 'ru' ? 'Картинка' : 'Image'}</option>
@@ -854,7 +852,7 @@ function openEditor(bn) {
       <button class="btn ghost" data-act="mclose">${t('cancel')}</button>
     </div>`;
   boardEditorInit(bn);editorTabs();editorStep('main');
-  edBgInitUI(bn); edFillThumbs(); // этап 6
+  edBgInitUI(d); edFillThumbs(); // этап 6 (этап 9: d, чтобы без полей ce-c1/ce-c2 сид брался из данных)
   $('#md-custom').hidden = false;
 }
 function edRowImg(row) {
@@ -875,9 +873,10 @@ function collectEditor() {
       cap: $('.ci-cap', row).value.trim(), feat: $('.ci-feat', row).checked
     };
   });
+  const curBn = editId ? CUSTOMS.find(x => x.id === editId) : null; // этап 9: c1/c2 — служебный фолбэк, UI-полей нет
   return {
     name: $('#ce-name').value.trim() || t('yourBanner'),
-    tpl: $('#ce-tpl').value, c1: $('#ce-c1').value, c2: $('#ce-c2').value,
+    tpl: $('#ce-tpl').value, c1: (curBn && curBn.c1) || '#c8972b', c2: (curBn && curBn.c2) || '#2b1d05',
     cost: Math.max(1, Number($('#ce-cost').value) || 160),
     base5: Number($('#ce-b5').value) / 100, base4: Number($('#ce-b4').value) / 100,
     hard: Math.max(10, Number($('#ce-hard').value) || 90), soft: Math.max(1, Number($('#ce-soft').value) || 74),
@@ -1033,7 +1032,6 @@ function onCustomChange(e) {
   if (e.target.id === 'ce-bg') { edBgSyncUI(); return; }
   if (e.target.id === 'ce-bg-file') { edBgFilePicked(e.target.files && e.target.files[0]); return; }
   if (e.target.id === 'ce-bg-ga' || e.target.id === 'ce-bg-gb') { const bs2 = document.getElementById('ce-bg'); if (bs2 && bs2.value !== '__grad') bs2.value = '__grad'; edBgSyncUI(); return; }
-  if (e.target.id === 'ce-c1' || e.target.id === 'ce-c2') { edBgPreview(); return; }
   if (e.target.matches('.ci-rar')) { const rv2 = (TPL[(document.getElementById('ce-tpl') || {}).value || 'genshin'] || {}).rc; if (rv2) e.target.style.setProperty('--rc', rv2[e.target.value] || '#999'); }
   if (e.target.matches('.ci-img')) { e.target.dataset.ref = e.target.value.trim(); const rw9 = e.target.closest('.citem'); const th9 = rw9 && $('.thumb', rw9); if (th9) th9.dataset.ref = e.target.value.trim(); }
   if(e.target.id==='ce-tpl'){boardEditorToggle();editorTabs();edTplNow=e.target.value;edRarLabels(e.target.value);if(e.target.value==='nte'&&!editId)$('#cbe-enabled').checked=true;}
