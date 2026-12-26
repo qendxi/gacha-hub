@@ -4,16 +4,27 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Gacha Hub — Genshin · ZZZ · Neverness to Everness</title>
+<meta name="description" content="Крутки, коллекции персонажей и мастерская баннеров для Genshin Impact, Zenless Zone Zero и Neverness to Everness.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:title" content="Gacha Hub — Genshin · ZZZ · Neverness to Everness">
+<meta property="og:description" content="Крутки, коллекции персонажей и мастерская баннеров для Genshin Impact, Zenless Zone Zero и Neverness to Everness.">
+<meta property="og:image" content="https://qendxi.github.io/gacha-hub/icon-512.png">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Gacha Hub — Genshin · ZZZ · Neverness to Everness">
+<meta name="twitter:description" content="Крутки, коллекции персонажей и мастерская баннеров для Genshin Impact, Zenless Zone Zero и Neverness to Everness.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800;900&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800;900&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet"></noscript>
+<link rel="preload" as="font" type="font/woff2" crossorigin href="https://fonts.gstatic.com/s/golostext/v7/q5uCsoe9Lv5t7Meb31EcExd8hLxR.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="https://fonts.gstatic.com/s/unbounded/v12/Yq6W-LOTXCb04q32xlpwv8ZfrxE.woff2">
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;600&family=Unbounded:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;600&family=Unbounded:wght@600;700&display=swap" rel="stylesheet"></noscript>
 <link rel="stylesheet" href="css/01-base.css">
 <link rel="stylesheet" href="css/02-event-selector.css"><link rel="stylesheet" href="css/03-personalization.css">
 <link rel="stylesheet" href="css/04-home.css">
 <link rel="stylesheet" href="css/05-nav.css">
 <link rel="stylesheet" href="css/06-home-visuals.css">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#050506">
+<meta name="theme-color" content="#0B0B0D">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -149,15 +160,13 @@
       <div class="qo-pv-scene" id="qo-pv-scene">
         <div class="qo-pv-hero"><small>GACHA HUB</small><b data-i="pvHero">Всё начинается с одного шанса.</b><span class="qo-pv-btn" data-i="pvBtn">Крутить</span></div>
         <div class="qo-pv-card"><i class="qo-pv-logo">✦</i><div><b data-i="pvCard">Игры</b><small>Genshin · ZZZ · NTE</small></div><i class="qo-pv-arrow">↗</i></div>
-        <div class="ambient-world" aria-hidden="true"><i class="ambient-a"></i><i class="ambient-b"></i><i class="ambient-c"></i></div>
       </div>
     </div>
     <div class="qo-rows">
       <label class="qo-row"><span data-i="lang">Язык</span><select id="sel-lang"><option value="ru">Русский</option><option value="en">English</option></select></label>
       <label class="qo-row"><span data-i="theme">Тема</span><select id="sel-theme"><option value="dark" data-i="dark">Тёмная</option><option value="light" data-i="light">Светлая</option></select></label>
-      <label class="qo-row"><span id="look-label">Дизайн</span><select id="sel-look"><option value="calm">Спокойный</option><option value="glass">Мягкий</option><option value="arcade">Аркада</option></select></label>
+      <label class="qo-row"><span id="look-label">Дизайн</span><select id="sel-look"><option value="calm">Спокойный</option><option value="arcade">Аркада</option></select></label>
       <label class="qo-row"><span data-i="setSpeed">Скорость анимаций</span><select id="sel-anim"><option value="fast" data-i="speedFast">Быстро</option><option value="normal" data-i="speedNorm">Обычно</option><option value="slow" data-i="speedSlow">Медленно</option></select></label>
-      <label class="qo-row"><span data-i="setAmbient">Фоновые анимации сцены</span><input type="checkbox" id="tgl-ambient" checked></label>
       <label class="qo-row"><span data-i="setBgs">Фоны страниц</span><input type="checkbox" id="tgl-bgs" checked></label>
       <label class="qo-row"><span id="motion-label">Живые эффекты</span><select id="sel-motion"><option value="off">Выключены</option><option value="soft">Мягкие</option><option value="full">Выразительные</option></select></label>
       <p class="small-note" id="motion-note">Декор можно отключить; результаты и обязательные продолжения сохраняются.</p>

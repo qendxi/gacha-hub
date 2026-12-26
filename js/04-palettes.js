@@ -33,7 +33,7 @@ function renderPanel(g) {
   bs.classList.toggle('has-art', !!(aim && aim.card));
   const featured=bn.mode==='none'?'':byNames(g,bn.feat5(S)).map(x=>G.lang==='ru'&&bn.id===EVENT_KIND[k]?(EVENT_CATALOG[k].find(c=>c.n===x.n)?.ru||nm(x)):nm(x)).join(' · ');
   const primary=featured||bnName(bn);
-  bs.innerHTML = `${personalBanner(g,bn,art,bs)}<div class="ambient-world" aria-hidden="true"><i class="ambient-a"></i><i class="ambient-b"></i><i class="ambient-c"></i></div><div class="scene-kicker">${k==='genshin'?'WISH UPON THE STARS':k==='zzz'?'SIGNAL SEARCH / NEW ERIDU':'SCARBOROUGH FAIR / HETHEREAU'}</div><div class="example-chip">${bn.id==='std' ? (G.lang==='ru'?'ПОСТОЯННЫЙ БАННЕР':'PERMANENT') : (G.lang==='ru'?'ПРИМЕР · НЕ ТЕКУЩАЯ РОТАЦИЯ':'EXAMPLE · NOT LIVE')}</div><div class="bs-title">${esc(primary)}</div>
+  bs.innerHTML = `${personalBanner(g,bn,art,bs)}<div class="scene-kicker">${k==='genshin'?'WISH UPON THE STARS':k==='zzz'?'SIGNAL SEARCH / NEW ERIDU':'SCARBOROUGH FAIR / HETHEREAU'}</div><div class="example-chip">${bn.id==='std' ? (G.lang==='ru'?'ПОСТОЯННЫЙ БАННЕР':'PERMANENT') : (G.lang==='ru'?'ПРИМЕР · НЕ ТЕКУЩАЯ РОТАЦИЯ':'EXAMPLE · NOT LIVE')}</div><div class="bs-title">${esc(primary)}</div>
     <div class="bs-sub">${featured?esc(bnName(bn)):(G.lang==='ru'?'Без повышенного шанса':'No rate-up')}</div>
     ${aim && aim.card ? `<img class="bs-art" src="${esc(aim.card)}" alt="" onerror="this.style.display='none'">` : ''}`;
   $('#rates-'+k).textContent=t('rates')+': '+g.rateLine(bn);
@@ -169,7 +169,7 @@ function drawHist(g) {
   const cnt = Array(91).fill(0);
   getS(g.key).hist.forEach(r => { if (r.r === 'top' && r.p >= 1 && r.p <= 90) cnt[r.p]++; });
   const max = Math.max(1, ...cnt), bw = w / 90, col = g.rc.top;
-  x.font = '11px Montserrat, sans-serif';
+  x.font = '11px "Golos Text", system-ui, sans-serif';
   for (let i = 1; i <= 90; i++) {
     const bh = (cnt[i] / max) * (h - 34);
     x.fillStyle = cnt[i] ? col : 'rgba(127,127,127,.18)';
@@ -1173,7 +1173,7 @@ function renderHub() {
 function applyLang() {
   document.documentElement.lang = G.lang;
   $('#home-intro').textContent=G.lang==='ru'?'Выберите игру, чтобы начать':'Choose a game to get started';
-  $('#sel-look').options[0].textContent=G.lang==='ru'?'Спокойный':'Calm';$('#sel-look').options[1].textContent=G.lang==='ru'?'Мягкий':'Soft';$('#sel-look').options[2].textContent=G.lang==='ru'?'Аркада':'Arcade';
+  $('#sel-look').options[0].textContent=G.lang==='ru'?'Спокойный':'Calm';$('#sel-look').options[1].textContent=G.lang==='ru'?'Аркада':'Arcade';
   $('#look-label').textContent=G.lang==='ru'?'Дизайн':'Design';$('#hub-tools-label').textContent=G.lang==='ru'?'Дополнительно':'Extras';$('#open-planner').textContent=G.lang==='ru'?'Планировщик':'Planner';$('#open-achievements').textContent=G.lang==='ru'?'Достижения':'Achievements';
   $$('[data-i]').forEach(el => el.textContent = t(el.dataset.i));
   Object.values(GAMES).forEach(buildGame);

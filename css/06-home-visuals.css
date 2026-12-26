@@ -151,7 +151,7 @@ body:has(.page.active .ov.show) .site-nav{visibility:hidden}
 
 /* --- 1.4 Кнопки «Настройки» и «Статистика» — общий стиль, везде --- */
 .site-nav-actions{display:flex;align-items:center;gap:8px;flex:none}
-.site-nav-quick{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:36px;padding:0 13px;border:1px solid var(--sn-edge,#ffffff26);border-radius:11px;background:#ffffff10;color:var(--sn-fg,#e9eef6);font:700 11px/1 system-ui,sans-serif;letter-spacing:.05em;cursor:pointer;transition:border-color .18s,background .18s,color .18s;white-space:nowrap}
+.site-nav-quick{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:36px;padding:0 13px;border:1px solid var(--sn-edge,#ffffff26);border-radius:11px;background:#ffffff10;color:var(--sn-fg,#e9eef6);font:700 11px/1 "Golos Text",system-ui,sans-serif;letter-spacing:.05em;cursor:pointer;transition:border-color .18s,background .18s,color .18s;white-space:nowrap}
 .site-nav-quick svg{flex:none;opacity:.9}
 .site-nav-quick:hover{border-color:var(--sn-accent,#d9b877);background:#ffffff1a;color:#fff}
 #page-home .site-nav-quick{background:#ffffff14;border-color:#ffffff2e;color:#eef2f8}
@@ -178,7 +178,7 @@ body.qo-lock{overflow:hidden}
 .qo-card{position:relative;width:min(940px,100%);max-height:min(86vh,860px);display:flex;flex-direction:column;border:1px solid #ffffff24;border-radius:20px;background:linear-gradient(180deg,#141a26,#0e131d);box-shadow:0 30px 90px #000a;overflow:hidden}
 .qo-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-bottom:1px solid #ffffff14}
 .qo-tabs{display:flex;gap:8px}
-.qo-tab{border:1px solid #ffffff22;background:#ffffff0a;color:#cfd8e6;border-radius:11px;padding:10px 16px;font:700 12px system-ui,sans-serif;letter-spacing:.05em;cursor:pointer;transition:.18s}
+.qo-tab{border:1px solid #ffffff22;background:#ffffff0a;color:#cfd8e6;border-radius:11px;padding:10px 16px;font:700 12px "Golos Text",system-ui,sans-serif;letter-spacing:.05em;cursor:pointer;transition:.18s}
 .qo-tab.on{background:linear-gradient(180deg,#ecd9a8,#caa763);border-color:#e6cf9a;color:#2c2412}
 .qo-x{border:1px solid #ffffff22;background:#ffffff0a;color:#dbe3ef;width:36px;height:36px;border-radius:11px;font-size:15px;cursor:pointer}
 .qo-x:hover{background:#ffffff18}
@@ -209,7 +209,7 @@ body.qo-lock{overflow:hidden}
 .gpage .ghead{align-items:center;gap:18px}
 .gtitle{font-size:clamp(30px,4.6vw,54px)!important;letter-spacing:-.02em;line-height:1.02}
 .gtools{display:flex;gap:9px;align-self:center;margin-left:auto}
-.gtools .tool-btn{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 17px;border:1px solid #ffffff2b;border-radius:12px;background:#ffffff10;color:#eef2f8;font:750 12px/1 system-ui,sans-serif;letter-spacing:.05em;cursor:pointer;transition:.18s;white-space:nowrap}
+.gtools .tool-btn{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 17px;border:1px solid #ffffff2b;border-radius:12px;background:#ffffff10;color:#eef2f8;font:750 12px/1 "Golos Text",system-ui,sans-serif;letter-spacing:.05em;cursor:pointer;transition:.18s;white-space:nowrap}
 .gtools .tool-btn:hover{border-color:#d9b877;background:#ffffff1a}
 .genshin .gtools .tool-btn{background:#ffffffd9;border-color:#c9cfd9;color:#33404f}
 .genshin .gtools .tool-btn:hover{background:#fff;border-color:#b89a5e;color:#6b5424}
@@ -416,12 +416,11 @@ html[data-motion="off"] body .page.active,
 html[data-motion="off"] #quick-overlay:not([hidden]),
 html[data-motion="off"] .modal:not([hidden]),
 html[data-motion="off"] .fair-screen:not([hidden]){animation:none!important}
-@media(prefers-reduced-motion:reduce){html body .page.active,#quick-overlay:not([hidden]),.modal:not([hidden]),.fair-screen:not([hidden]){animation:none!important}}
+@media(prefers-reduced-motion:reduce){#quick-overlay:not([hidden]),.modal:not([hidden]),.fair-screen:not([hidden]){animation:fade var(--d-fade) var(--ease-out) both}}
 
 /* ============ v15 · переработанное окно настроек + предпросмотр ============ */
 html[data-anim-speed="fast"]{--tr:.55}
 html[data-anim-speed="slow"]{--tr:1.7}
-html[data-ambient="off"] .ambient-world,html[data-ambient="off"] .pb-scene,html[data-ambient="off"] .hero-rays,html[data-ambient="off"] .ambient-rare{display:none!important}
 html[data-bgs="off"] #page-genshin,html[data-bgs="off"] #page-zzz,html[data-bgs="off"] #page-nte,html[data-bgs="off"] #page-custom,html[data-bgs="off"] #page-art,html[data-bgs="off"] #page-home,html[data-bgs="off"] .hcard,html[data-bgs="off"] .qo-pv-hero{background-image:none!important}
 .qo-settings{display:grid;gap:14px}
 .qo-pills{display:flex;gap:6px;flex-wrap:wrap}
@@ -453,8 +452,6 @@ html[data-theme="light"] .qo-pill.on{background:linear-gradient(180deg,#f2e2b4,#
 .qo-pv-card b{font-size:14px}
 .qo-pv-card small{font-size:10px;opacity:.65}
 .qo-pv-arrow{margin-left:auto;width:26px;height:26px;border-radius:50%;background:#ffffff14;display:grid;place-items:center;font-style:normal;font-size:12px;flex:0 0 auto}
-.qo-pv-scene .ambient-world{z-index:0}
-html[data-look="glass"] .qo-pv-card{background:#171a2499;backdrop-filter:blur(8px);border-color:#ffffff2e}
 html[data-look="arcade"] .qo-pv-card{border-color:#ff2bd6;background:linear-gradient(120deg,#1a1024,#241233)}
 html[data-theme="light"] .qo-preview{background:#f4f1ea;border-color:#00000026}
 html[data-theme="light"] .qo-pv-head{background:#00000010}
@@ -468,15 +465,15 @@ html[data-theme="light"] .qo-links{border-top-color:#00000026}
 /* ===== v18 · Статистика: графики ===== */
 .st-charts{display:grid;gap:14px;margin-top:14px}
 .st-card{background:rgba(255,255,255,.04);border:1px solid rgba(216,182,112,.18);border-radius:14px;padding:14px}
-.st-card h4{margin:0 0 3px;font:700 12px/1.3 system-ui;letter-spacing:.14em;text-transform:uppercase;color:#c9a45f}
-.st-card .st-sub{margin:0 0 10px;color:#8b8fa3;font:400 11px/1.45 system-ui}
+.st-card h4{margin:0 0 3px;font:700 12px/1.3 "Golos Text",system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#c9a45f}
+.st-card .st-sub{margin:0 0 10px;color:#8b8fa3;font:400 11px/1.45 "Golos Text",system-ui,sans-serif}
 .st-dry{display:grid;gap:9px}
-.st-row{display:grid;grid-template-columns:74px 1fr 74px;gap:10px;align-items:center;font:600 12px/1 system-ui;color:#dfe2ee}
+.st-row{display:grid;grid-template-columns:74px 1fr 74px;gap:10px;align-items:center;font:600 12px/1 "Golos Text",system-ui,sans-serif;color:#dfe2ee}
 .st-bar{height:9px;background:#23242f;border-radius:6px;overflow:hidden;border:1px solid rgba(255,255,255,.06)}
 .st-bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#c9954f,#f0dcae);transition:width .6s}
 .st-bar.hot i{background:linear-gradient(90deg,#c9564f,#f0a48c)}
-.st-row b{font:700 12px/1 system-ui;color:#f0e1bb;text-align:right}
-.st-legend{display:flex;gap:14px;flex-wrap:wrap;margin:0 0 8px;font:600 11px/1 system-ui;color:#c9cddd}
+.st-row b{font:700 12px/1 "Golos Text",system-ui,sans-serif;color:#f0e1bb;text-align:right}
+.st-legend{display:flex;gap:14px;flex-wrap:wrap;margin:0 0 8px;font:600 11px/1 "Golos Text",system-ui,sans-serif;color:#c9cddd}
 .st-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 .st-chart svg{width:100%;height:auto;display:block}
 .st-weeks-wrap{padding-bottom:17px}
@@ -485,39 +482,39 @@ html[data-theme="light"] .qo-links{border-top-color:#00000026}
 .st-week .w-fill{display:flex;flex-direction:column;width:100%}
 .st-week .w-rest{background:rgba(255,255,255,.10);border-radius:4px 4px 0 0}
 .st-week .w-top{background:linear-gradient(180deg,#ffd46b,#c9954f);border-radius:0 0 3px 3px}
-.st-week .w-lbl{position:absolute;bottom:-16px;left:0;right:0;text-align:center;color:#7d8299;font:600 9px/1 system-ui}
+.st-week .w-lbl{position:absolute;bottom:-16px;left:0;right:0;text-align:center;color:#7d8299;font:600 9px/1 "Golos Text",system-ui,sans-serif}
 
 /* ===== v19 · Статистика: новый вид + топ-3 + CSV ===== */
 .st-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
 .st-metric{background:linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,.02));border:1px solid rgba(216,182,112,.20);border-radius:14px;padding:13px 15px;position:relative;overflow:hidden}
 .st-metric::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,#c9954f,transparent70%)}
-.st-metric span{display:block;font:600 10px/1.35 system-ui;letter-spacing:.12em;text-transform:uppercase;color:#8b8fa3;margin-bottom:7px}
-.st-metric b{font:800 26px/1 system-ui;color:#f4e8cd}
-.st-metric b i{font:700 13px/1 system-ui;font-style:normal;color:#c9a45f;margin-left:8px}
+.st-metric span{display:block;font:600 10px/1.35 "Golos Text",system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#8b8fa3;margin-bottom:7px}
+.st-metric b{font:800 26px/1 "Golos Text",system-ui,sans-serif;color:#f4e8cd}
+.st-metric b i{font:700 13px/1 "Golos Text",system-ui,sans-serif;font-style:normal;color:#c9a45f;margin-left:8px}
 .st-chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
-.st-chip{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.10);border-radius:99px;padding:6px 12px;font:600 11px/1 system-ui;color:#c9cddd}
-.st-csv{margin-left:auto;background:linear-gradient(160deg,rgba(233,201,139,.20),rgba(233,201,139,.07));border:1px solid rgba(216,182,112,.5);border-radius:10px;padding:9px 15px;font:700 11px/1 system-ui;letter-spacing:.06em;color:#f0e1bb;cursor:pointer;transition:.2s}
+.st-chip{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.10);border-radius:99px;padding:6px 12px;font:600 11px/1 "Golos Text",system-ui,sans-serif;color:#c9cddd}
+.st-csv{margin-left:auto;background:linear-gradient(160deg,rgba(233,201,139,.20),rgba(233,201,139,.07));border:1px solid rgba(216,182,112,.5);border-radius:10px;padding:9px 15px;font:700 11px/1 "Golos Text",system-ui,sans-serif;letter-spacing:.06em;color:#f0e1bb;cursor:pointer;transition:.2s}
 .st-csv:hover{background:rgba(233,201,139,.30);transform:translateY(-1px)}
 .st-hist{display:flex;gap:6px;align-items:flex-end;height:116px}
 .st-hcol{flex:1;max-width:64px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;position:relative;border-radius:5px}
 .st-hcol.hardcol{background:rgba(201,86,79,.13)}
 .st-hcol .hb{width:100%;background:linear-gradient(180deg,#ffd46b,#c9954f);border-radius:4px 4px 0 0;min-height:3px;position:relative}
-.st-hcol .hb em{position:absolute;top:-15px;left:0;right:0;text-align:center;font:700 10px/1 system-ui;color:#f0e1bb;font-style:normal}
-.st-hcol>span{position:absolute;bottom:-16px;left:0;right:0;text-align:center;color:#7d8299;font:600 9px/1 system-ui}
-.st-frow{display:grid;grid-template-columns:74px 1fr 66px 96px;gap:10px;align-items:center;font:600 12px/1 system-ui;color:#dfe2ee}
-.st-frow b{font:700 12px/1 system-ui;color:#f0e1bb;text-align:right}
-.st-fstreak{font:600 10px/1 system-ui;color:#8b8fa3;justify-self:end;padding:4px 9px;border-radius:99px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.10)}
+.st-hcol .hb em{position:absolute;top:-15px;left:0;right:0;text-align:center;font:700 10px/1 "Golos Text",system-ui,sans-serif;color:#f0e1bb;font-style:normal}
+.st-hcol>span{position:absolute;bottom:-16px;left:0;right:0;text-align:center;color:#7d8299;font:600 9px/1 "Golos Text",system-ui,sans-serif}
+.st-frow{display:grid;grid-template-columns:74px 1fr 66px 96px;gap:10px;align-items:center;font:600 12px/1 "Golos Text",system-ui,sans-serif;color:#dfe2ee}
+.st-frow b{font:700 12px/1 "Golos Text",system-ui,sans-serif;color:#f0e1bb;text-align:right}
+.st-fstreak{font:600 10px/1 "Golos Text",system-ui,sans-serif;color:#8b8fa3;justify-self:end;padding:4px 9px;border-radius:99px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.10)}
 .st-fstreak.win{color:#8fe3d8;border-color:rgba(111,209,199,.4)}
 .st-fstreak.lose{color:#f0a48c;border-color:rgba(201,86,79,.4)}
 .st-luck{display:flex;gap:22px;align-items:center;flex-wrap:wrap}
 .st-luck .ln{display:flex;flex-direction:column;gap:5px}
-.st-luck .ln span{font:600 10px/1 system-ui;letter-spacing:.1em;text-transform:uppercase;color:#8b8fa3}
-.st-luck .ln b{font:800 26px/1 system-ui;color:#f4e8cd}
-.st-verdict{padding:9px 16px;border-radius:99px;font:700 12px/1 system-ui;border:1px solid}
+.st-luck .ln span{font:600 10px/1 "Golos Text",system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#8b8fa3}
+.st-luck .ln b{font:800 26px/1 "Golos Text",system-ui,sans-serif;color:#f4e8cd}
+.st-verdict{padding:9px 16px;border-radius:99px;font:700 12px/1 "Golos Text",system-ui,sans-serif;border:1px solid}
 .st-verdict.good{background:rgba(111,209,199,.12);border-color:#6fd3c7;color:#8fe3d8}
 .st-verdict.bad{background:rgba(201,86,79,.12);border-color:#c9564f;color:#f0a48c}
 .st-verdict.mid{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.2);color:#c9cddd}
-.st-empty{color:#7d8299;font:400 12px/1.5 system-ui;padding:4px 0}
+.st-empty{color:#7d8299;font:400 12px/1.5 "Golos Text",system-ui,sans-serif;padding:4px 0}
 .st-2col{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 @media(max-width:720px){.st-2col{grid-template-columns:1fr}.st-frow{grid-template-columns:64px 1fr 56px 84px}}
 
