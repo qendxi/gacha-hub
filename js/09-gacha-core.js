@@ -10,7 +10,7 @@ var rows=[['game','date','rarity','pity','banner','name','name_ru','win5050']];
 GC.forEach(function(gm){getS(gm[0]).hist.forEach(function(r){
 rows.push([gm[2],r.ts?new Date(r.ts).toISOString():'',r.r,r.p||'',r.b||'',r.n||'',r.ru||'',(r.f==null?'':(r.f?1:0))])})});
 try{CUSTOMS.forEach(function(c){getCUState(c.id).hist.forEach(function(r){
-rows.push([String(c.name||c.nm||c.id||'custom'),r.ts?new Date(r.ts).toISOString():'',r.r,r.p||'',r.b||'',r.n||'',r.ru||'',(r.f==null?'':(r.f?1:0))])})})}catch(e){}
+rows.push([String(c.name||c.nm||c.id||'custom'),r.ts?new Date(r.ts).toISOString():'',r.r,r.p||'',r.b||'',r.n||'',r.ru||'',(r.f==null?'':(r.f?1:0))])})})}catch(e){ /* строки CSV не собрались — экспорт уйдёт пустым или частичным */ }
 return rows.map(function(row){return row.map(function(cell){cell=String(cell);return /[,;"\n]/.test(cell)?'"'+cell.replace(/"/g,'""')+'"':cell}).join(',')}).join('\n');
 }
 function exportCSV(){
@@ -18,7 +18,7 @@ try{var blob=new Blob(['\ufeff'+buildCSV()],{type:'text/csv;charset=utf-8'});
 var a=document.createElement('a');a.href=URL.createObjectURL(blob);
 a.download='gacha-history-'+new Date().toISOString().slice(0,10)+'.csv';
 document.body.appendChild(a);a.click();a.remove();
-setTimeout(function(){URL.revokeObjectURL(a.href)},5000);}catch(e){try{toast('CSV: '+e.message)}catch(e2){}}
+setTimeout(function(){URL.revokeObjectURL(a.href)},5000);}catch(e){try{toast('CSV: '+e.message)}catch(e2){ /* и тост об ошибке CSV не показался — падаем молча, приложение живо */ }}
 }
 window.__statsCSV=buildCSV;
 window.renderHubCharts=function(){
@@ -114,7 +114,7 @@ host.innerHTML=
  '<div class="ln"><span>'+T('Фактически','Actual')+'</span><b>'+Y+'</b></div>'+luck+'</div></div>'+
  '<div class="st-card"><h4>'+T('Крутки по неделям','Weekly pulls')+'</h4><p class="st-sub">'+T('последние 8 недель · золото — доля 5★','last 8 weeks · gold share is 5★')+'</p><div class="st-weeks-wrap"><div class="st-weeks">'+wk+'</div></div></div>';
 };
-try{var _oldRH=renderHub;renderHub=function(){_oldRH();window.renderHubCharts()};}catch(e){}
+try{var _oldRH=renderHub;renderHub=function(){_oldRH();window.renderHubCharts()};}catch(e){ /* патч renderHub не применился — графики на хабе не появятся, остальное работает */ }
 window.renderHubCharts();
 document.addEventListener('click',function(e){if(e.target&&e.target.closest&&e.target.closest('[data-st=csv]'))exportCSV()});
 })();

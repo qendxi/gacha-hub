@@ -73,7 +73,7 @@
   }
   async function idbDeleteKey(key) {
     const old = urls.get(key); if (old) { URL.revokeObjectURL(old); urls.delete(key); }
-    try { await idbTx('readwrite', os => os.delete(key)); } catch (e) {}
+    try { await idbTx('readwrite', os => os.delete(key)); } catch (e) { /* удаление записи из IDB не удалось — запись осиротеет, GC разберётся позже */ }
   }
   async function idbKeys() {
     try { return (await idbTx('readonly', os => os.getAllKeys())) || []; }
@@ -82,14 +82,14 @@
   function idbUrl(ref) {
     if (typeof ref !== 'string' || !ref.startsWith('idb:')) return '';
     const u = urls.get(ref.slice(4));
-    if (!u && !preloadPromise) idbPreload().catch(() => {});
-    else if (!u && preloadDoneAt && Date.now() - preloadDoneAt > 3000 && Date.now() - lastForcedPreload > 5000) { lastForcedPreload = Date.now(); idbPreload(true).catch(() => {}); } // этап 7: промах после завершённого прелоада — перечитать хранилище (блобы могли появиться позже)
+    if (!u && !preloadPromise) idbPreload().catch(() => { /* прелоад IDB не удался — картинки подтянутся при следующем показе */ });
+    else if (!u && preloadDoneAt && Date.now() - preloadDoneAt > 3000 && Date.now() - lastForcedPreload > 5000) { lastForcedPreload = Date.now(); idbPreload(true).catch(() => { /* форсированный прелоад IDB не удался — картинки подтянутся при следующем показе */ }); } // этап 7: промах после завершённого прелоада — перечитать хранилище (блобы могли появиться позже)
     return u || '';
   }
   function idbAfterLoad() {
-    try { if (typeof refreshCustom === 'function') refreshCustom(); } catch (e) {}
-    try { if (typeof workshopRender === 'function') workshopRender(); } catch (e) {}
-    try { document.dispatchEvent(new CustomEvent('idb-images-ready')); } catch (e) {}
+    try { if (typeof refreshCustom === 'function') refreshCustom(); } catch (e) { /* перерисовка своей мастерской после загрузки IDB не удалась — применится при следующем открытии */ }
+    try { if (typeof workshopRender === 'function') workshopRender(); } catch (e) { /* перерисовка каталога после загрузки IDB не удалась — применится при следующем открытии */ }
+    try { document.dispatchEvent(new CustomEvent('idb-images-ready')); } catch (e) { /* ивент idb-images-ready не ушёл — подписчики обновятся при следующем рендере */ }
   }
   function idbPreload(force) {
     if (idbBroken) return Promise.resolve();
@@ -141,12 +141,12 @@
       for (const it of (b.items || [])) {
         if (it && typeof it.img === 'string' && it.img.startsWith('idb:')) {
           const blob = await idbGetBlobObj(it.img.slice(4));
-          if (blob) { try { it.img = await blobToDataUrl(blob); } catch (e) {} }
+          if (blob) { try { it.img = await blobToDataUrl(blob); } catch (e) { console.error('[idb] expand item image failed', e); } }
         }
       }
       if (b && typeof b.bg === 'string' && b.bg.startsWith('idb:')) { // этап 6: фон баннера
         const blob = await idbGetBlobObj(b.bg.slice(4));
-        if (blob) { try { b.bg = await blobToDataUrl(blob); } catch (e) {} }
+        if (blob) { try { b.bg = await blobToDataUrl(blob); } catch (e) { console.error('[idb] expand bg image failed', e); } }
       }
     }
     return out;
@@ -181,13 +181,13 @@
       return false;
     }
     const jobs = [];
-    try { for (const b of CUSTOMS) for (const it of (b.items || [])) jobs.push(['c', it]); } catch (e) {}
+    try { for (const b of CUSTOMS) for (const it of (b.items || [])) jobs.push(['c', it]); } catch (e) { /* список картинок для миграции не собрался — миграция пропущена в этом заходе */ }
     try {
       if (typeof CUSTATES === 'object' && CUSTATES) for (const id of Object.keys(CUSTATES)) {
         const st = CUSTATES[id];
         if (st && Array.isArray(st.hist)) for (const r of st.hist) if (r && typeof r.img === 'string' && r.img.startsWith('data:')) jobs.push(['s', r]);
       }
-    } catch (e) {}
+    } catch (e) { /* история картинок для миграции не собрана — повторится при следующей загрузке */ }
     for (let i = 0; i < jobs.length; i++) {
       const kind = jobs[i][0], obj = jobs[i][1];
       if (await conv(obj)) { if (kind === 'c') changedC = true; else changedS = true; }
@@ -201,21 +201,21 @@
           if (ref) { b.bg = ref; changedC = true; }
         }
       }
-    } catch (e) {}
+    } catch (e) { /* миграция фонов оборвалась — сконвертированные применит код ниже, хвост доберётся при следующей загрузке */ }
     try { // этап 7: висячие idb:-ссылки (блоб потерян, напр. GC-гонка при первом входе) — синк перетянет облако и контракт запишет блобы заново
       if (!idbBusy && typeof CUSTOMS !== 'undefined' && Array.isArray(CUSTOMS)) {
         const have = new Set(await idbKeys());
         let dangling = false;
         const chkRef = v => { if (typeof v === 'string' && v.startsWith('idb:') && !have.has(v.slice(4))) dangling = true; };
         for (const b of CUSTOMS) { chkRef(b.bg); for (const it of (b.items || [])) chkRef(it && it.img); }
-        if (dangling && window.__acc && __acc.fullSync && __acc.loggedIn && __acc.loggedIn()) setTimeout(() => { try { __acc.fullSync(); } catch (e) {} }, 2000);
+        if (dangling && window.__acc && __acc.fullSync && __acc.loggedIn && __acc.loggedIn()) setTimeout(() => { try { __acc.fullSync(); } catch (e) { /* синк после миграции не запустился — запланируется обычным путём */ } }, 2000);
       }
-    } catch (e) {}
+    } catch (e) { /* синк после миграции не запустился — запланируется обычным путём */ }
     if (changedC && typeof saveCustoms === 'function') saveCustoms();
     if (changedS && typeof saveCUState === 'function') saveCUState();
     if (changedC || changedS) {
-      try { if (typeof refreshCustom === 'function') refreshCustom(); } catch (e) {}
-      try { if (typeof workshopRender === 'function') workshopRender(); } catch (e) {}
+      try { if (typeof refreshCustom === 'function') refreshCustom(); } catch (e) { /* перерисовка после миграции не удалась — состояние уже применено */ }
+      try { if (typeof workshopRender === 'function') workshopRender(); } catch (e) { /* перерисовка каталога после миграции не удалась — состояние уже применено */ }
     }
     return changedC || changedS;
   }
@@ -225,21 +225,21 @@
     try {
       const keep = new Set();
       const addRef = v => { if (typeof v === 'string' && v.startsWith('idb:')) keep.add(v.slice(4)); };
-      try { for (const b of CUSTOMS) { for (const it of (b.items || [])) addRef(it.img); addRef(b.bg); } } catch (e) {}
+      try { for (const b of CUSTOMS) { for (const it of (b.items || [])) addRef(it.img); addRef(b.bg); } } catch (e) { /* источник keep для GC не дочитан — GC опирается на остальные источники и grace-период */ }
       try { // этап 7: сырой localStorage — синк мог обновить его раньше in-memory CUSTOMS, иначе GC сносит свежие блобы
         const rawG = (typeof localGet === 'function' ? localGet('gacha_custom') : (function () { try { return localStorage.getItem('gacha_custom'); } catch (e) { return ''; } })()) || '';
         const parsedG = JSON.parse(rawG);
         const lstG = parsedG && parsedG.list ? parsedG.list : parsedG;
         if (Array.isArray(lstG)) for (const b of lstG) { if (!b) continue; for (const it of (b.items || [])) addRef(it && it.img); addRef(b.bg); }
-      } catch (e) {}
-      try { const vs = await idbTxS(VSTORE, 'readonly', st2 => st2.getAll()) || []; for (const v of vs) { const d = v && v.def; if (d) { for (const it of (d.items || [])) addRef(it.img); addRef(d.bg); } } } catch (e) {} // этап 6: картинки версий тоже живые
+      } catch (e) { /* источник keep для GC не дочитан — GC опирается на остальные источники и grace-период */ }
+      try { const vs = await idbTxS(VSTORE, 'readonly', st2 => st2.getAll()) || []; for (const v of vs) { const d = v && v.def; if (d) { for (const it of (d.items || [])) addRef(it.img); addRef(d.bg); } } } catch (e) { /* источник keep для GC не дочитан — GC опирается на остальные источники и grace-период */ } // этап 6: картинки версий тоже живые
       try {
         if (typeof CUSTATES === 'object' && CUSTATES) for (const id of Object.keys(CUSTATES)) {
           const st = CUSTATES[id];
           if (st && Array.isArray(st.hist)) for (const r of st.hist) addRef(r && r.img);
         }
-      } catch (e) {}
-      try { document.querySelectorAll('#ce-items .citem').forEach(row => { const ii = row.querySelector('.ci-img'); if (ii) { addRef(ii.value); addRef(ii.dataset && ii.dataset.ref); } const th = row.querySelector('.thumb'); if (th && th.dataset) addRef(th.dataset.ref); }); } catch (e) {} // этап 7: несохранённые картинки открытого редактора (data-ref)
+      } catch (e) { /* источник keep для GC не дочитан — GC опирается на остальные источники и grace-период */ }
+      try { document.querySelectorAll('#ce-items .citem').forEach(row => { const ii = row.querySelector('.ci-img'); if (ii) { addRef(ii.value); addRef(ii.dataset && ii.dataset.ref); } const th = row.querySelector('.thumb'); if (th && th.dataset) addRef(th.dataset.ref); }); } catch (e) { /* DOM редактора не дочитан для GC — несохранённые картинки защищены grace-периодом */ } // этап 7: несохранённые картинки открытого редактора (data-ref)
       const nowTs = Date.now();
       const recs = (await idbTx('readonly', os => os.getAll())) || [];
       for (const r of recs) {
@@ -247,7 +247,7 @@
         if (r.ts && nowTs - r.ts < 120000) continue; // этап 7: свежезаписанное не трогаем — защита от гонок с синком/применением облака
         await idbDeleteKey(r.key);
       }
-    } catch (e) {}
+    } catch (e) { /* удаление одной осиротевшей записи не удалось — GC повторит позже */ }
   }
 
   /* ---------- Этап 6: версии баннеров (IndexedDB, на сервер не уезжают) ---------- */
@@ -265,7 +265,7 @@
     try {
       const ts = Date.now();
       let clean = clonePlain(def);
-      try { clean = (await idbContractList([clean]))[0] || clean; } catch (e) {} // картинки — в IDB по хэшу, не dataURL-копиями
+      try { clean = (await idbContractList([clean]))[0] || clean; } catch (e) { /* контракт в IDB не удался — dataURL останется в localStorage, синк повторит */ } // картинки — в IDB по хэшу, не dataURL-копиями
       const rec = { key: def.id + ':' + ts, bannerId: def.id, ts, def: clean };
       await idbTxS(VSTORE, 'readwrite', st2 => st2.put(rec));
       const all = await idbListVersions(def.id); // максимум 5 версий на баннер
@@ -338,8 +338,8 @@
     setTimeout(() => URL.revokeObjectURL(url), 4000);
   }
   function collectRefs(keep) {
-    try { for (const b of CUSTOMS) for (const it of (b.items || [])) if (it && typeof it.img === 'string' && it.img.startsWith('idb:')) keep.add(it.img.slice(4)); } catch (e) {}
-    try { for (const b of CUSTOMS) if (b && typeof b.bg === 'string' && b.bg.startsWith('idb:')) keep.add(b.bg.slice(4)); } catch (e) {} // этап 6: фон
+    try { for (const b of CUSTOMS) for (const it of (b.items || [])) if (it && typeof it.img === 'string' && it.img.startsWith('idb:')) keep.add(it.img.slice(4)); } catch (e) { /* источник keep для GC не дочитан — GC опирается на остальные источники и grace-период */ }
+    try { for (const b of CUSTOMS) if (b && typeof b.bg === 'string' && b.bg.startsWith('idb:')) keep.add(b.bg.slice(4)); } catch (e) { /* источник keep для GC не дочитан — GC опирается на остальные источники и grace-период */ } // этап 6: фон
     return keep;
   }
   async function idbExportZip() {
@@ -349,7 +349,7 @@
       custom: (typeof CUSTOMS !== 'undefined' ? CUSTOMS : []),
       customState: (typeof CUSTATES !== 'undefined' ? CUSTATES : {})
     };
-    for (const k of ['genshin', 'zzz', 'nte']) { try { backup[k] = eventRoot(k); } catch (e) {} }
+    for (const k of ['genshin', 'zzz', 'nte']) { try { backup[k] = eventRoot(k); } catch (e) { /* стейт игры не снялся в бэкап — в итоговом ZIP этой игры не будет */ } }
     const entries = [{ name: 'backup.json', data: new TextEncoder().encode(JSON.stringify(backup)) }];
     for (const key of collectRefs(new Set())) {
       const blob = await idbGetBlobObj(key);
@@ -366,7 +366,7 @@
           if (blob) entries.push({ name: 'audio/' + kind, data: new Uint8Array(await blob.arrayBuffer()) });
         }
       }
-    } catch (e) {}
+    } catch (e) { /* аудио не прочиталось — бэкап уйдёт без аудио-файлов */ }
     downloadBlob('gacha-hub-backup.zip', new Blob([zipStore(entries)], { type: 'application/zip' }));
   }
   async function idbImportZipBytes(bytes) {
@@ -380,11 +380,11 @@
     if (!bj) throw new Error(ruText() ? 'В архиве нет backup.json' : 'backup.json missing in archive');
     const obj = JSON.parse(new TextDecoder().decode(bj));
     for (const [name, data] of map) {
-      if (name.startsWith('images/')) { try { await idbPutRaw(name.slice(7), new Blob([data], { type: 'image/webp' })); } catch (e) {} }
+      if (name.startsWith('images/')) { try { await idbPutRaw(name.slice(7), new Blob([data], { type: 'image/webp' })); } catch (e) { console.error('[idb] import image put failed', e); } }
     }
     if (typeof audioSet === 'function') {
       for (const [name, data] of map) {
-        if (name.startsWith('audio/')) { try { await audioSet(name.slice(6), new Blob([data])); } catch (e) {} }
+        if (name.startsWith('audio/')) { try { await audioSet(name.slice(6), new Blob([data])); } catch (e) { console.error('[idb] import audio put failed', e); } }
       }
     }
     if (Array.isArray(obj.custom)) obj.custom = await idbContractList(obj.custom);
@@ -430,9 +430,9 @@
 
   function idbBoot() {
     idbPreload().then(async () => {
-      try { await idbMigrateExisting(); } catch (e) {}
-      setTimeout(() => { try { idbGC(); } catch (e) {} }, 4000);
-    }).catch(() => {});
+      try { await idbMigrateExisting(); } catch (e) { /* миграция в IDB при старте не удалась — повторится при следующей загрузке */ }
+      setTimeout(() => { try { idbGC(); } catch (e) { /* GC при старте не удался — повторится позже */ } }, 4000);
+    }).catch(() => { /* GC не удался — повторится при следующем заходе */ });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', idbBoot);
   else idbBoot();

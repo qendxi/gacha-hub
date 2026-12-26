@@ -28,7 +28,7 @@
   document.addEventListener('click',function(e){
     if(!G.uiSound)return;
     var b=e.target.closest('button');if(!b||b.id==='sound-test'||b.id==='fx-audio-preview')return;
-    try{sfx('low');}catch(err){}
+    try{sfx('low');}catch(err){ /* звук клика недоступен (политика автоплея) — не критично */ }
   });
   document.addEventListener('click',function(e){
     var b=e.target.closest('[data-reset]');if(!b)return;
@@ -44,14 +44,14 @@
        иначе после перезагрузки fullSync поднимал старый прогресс из облака обратно. */
     var fresh={};
     keys.forEach(function(k){
-      if(k==='gacha_genshin'||k==='gacha_zzz'||k==='gacha_nte'){try{if(typeof newState==='function')fresh[k]=JSON.stringify(newState());}catch(err){}}
+      if(k==='gacha_genshin'||k==='gacha_zzz'||k==='gacha_nte'){try{if(typeof newState==='function')fresh[k]=JSON.stringify(newState());}catch(err){ /* свежее состояние ключа не собралось — при сбросе ключ будет удалён */ }}
       else if(k==='gacha_custom')fresh[k]=JSON.stringify({list:[]});
       else if(k.indexOf('gacha_custom')===0)fresh[k]='{}';
     });
-    var logged=false;try{logged=!!(window.__acc&&__acc.loggedIn&&__acc.loggedIn());}catch(err){}
+    var logged=false;try{logged=!!(window.__acc&&__acc.loggedIn&&__acc.loggedIn());}catch(err){ /* статус входа не узнали — считаем гостем и сбрасываем локально */ }
     var done=(function(){var tries=0;function attempt(){if(window.__acc&&__acc.applyReset&&logged)return __acc.applyReset(fresh,[]);if(tries++<25)return new Promise(function(r){setTimeout(r,100);}).then(attempt);return Promise.resolve(false);}return attempt();})();
-    Promise.resolve(done).catch(function(){}).then(function(ok){
-      if(!ok)keys.forEach(function(k){if(!(k in fresh))localStorage.removeItem(k);else try{localStorage.setItem(k,fresh[k]);}catch(err){}});
+    Promise.resolve(done).catch(function(){ /* цепочка облачного сброса упала — ok останется undefined, ниже локальный фолбэк по ключам */ }).then(function(ok){
+      if(!ok)keys.forEach(function(k){if(!(k in fresh))localStorage.removeItem(k);else try{localStorage.setItem(k,fresh[k]);}catch(err){ /* localStorage недоступен при сбросе настроек — применится только в памяти */ }});
       location.reload();
     });
   });

@@ -1119,7 +1119,7 @@ function showNanallyVideo(modal,rec,proceed){
  let disposed=false;
  function cleanup(){if(disposed)return;disposed=true;video.pause();video.removeAttribute('src');video.load();layer.remove();}
  next.addEventListener('click',e=>{e.stopPropagation();cleanup();proceed();});
- play.addEventListener('click',e=>{e.stopPropagation();video.play().then(()=>{play.hidden=true;if(G.sound&&video.muted)sound.hidden=false;}).catch(()=>{});});
+ play.addEventListener('click',e=>{e.stopPropagation();video.play().then(()=>{play.hidden=true;if(G.sound&&video.muted)sound.hidden=false;}).catch(()=>{ /* видео не стартовало (политика автоплея/кодек) — кнопка воспроизведения остаётся */ });});
  sound.addEventListener('click',e=>{e.stopPropagation();if(G.sound){video.muted=false;video.play().then(()=>{play.hidden=true;sound.hidden=true;}).catch(()=>{video.muted=true;});}});
  video.addEventListener('error',cleanup,{once:true});video.addEventListener('ended',()=>{if(!disposed){play.textContent=G.lang==='ru'?'↻ Повторить':'↻ Replay';play.hidden=false;}});
  video.play().catch(()=>{if(disposed)return;video.muted=true;return video.play().then(()=>{if(!disposed&&G.sound)sound.hidden=false;}).catch(()=>{if(!disposed)play.hidden=false;});});
@@ -1180,7 +1180,7 @@ function fairClick(e){const btn=e.target.closest('[data-fair]');if(!btn)return;c
 let AC = null;
 /* Original synthesized sound design, inspired by the game interfaces, not game audio. */
 function tone(f1,dur,type='sine',vol=.06,when=0,f2){
- if(!G.sound)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const time=AC.currentTime+when,o=AC.createOscillator(),g=AC.createGain(),volume=Math.max(0,Math.min(1,Number(G.volume??.45)));o.type=type;o.frequency.setValueAtTime(f1,time);if(f2)o.frequency.exponentialRampToValueAtTime(Math.max(20,f2),time+dur*.9);g.gain.setValueAtTime(.0001,time);g.gain.exponentialRampToValueAtTime(Math.max(.0001,vol*volume),time+.012);g.gain.exponentialRampToValueAtTime(.0001,time+dur);o.connect(g);g.connect(AC.destination);o.start(time);o.stop(time+dur+.02)}catch(e){}
+ if(!G.sound)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const time=AC.currentTime+when,o=AC.createOscillator(),g=AC.createGain(),volume=Math.max(0,Math.min(1,Number(G.volume??.45)));o.type=type;o.frequency.setValueAtTime(f1,time);if(f2)o.frequency.exponentialRampToValueAtTime(Math.max(20,f2),time+dur*.9);g.gain.setValueAtTime(.0001,time);g.gain.exponentialRampToValueAtTime(Math.max(.0001,vol*volume),time+.012);g.gain.exponentialRampToValueAtTime(.0001,time+dur);o.connect(g);g.connect(AC.destination);o.start(time);o.stop(time+dur+.02)}catch(e){ /* WebAudio недоступен или контекст не запущен — звук пропускаем */ }
 }
 function sfx(kind){
  if(!G.sound)return;let key=(location.hash||'').replace('#/','');if(key==='custom'){const b=curCustom();key=b?b.tpl:'genshin'}
@@ -1688,7 +1688,7 @@ async function doPull(g, n) {
   for (let i = 0; i < n; i++) res.push(rollOne(g, bn, S));
   saveS(g.key);
   refreshGame(g);
-  await Promise.race([ensureImages(g).catch(() => {}), sleep(2200)]);
+  await Promise.race([ensureImages(g).catch(() => { /* картинки не успели подгрузиться — крутка идёт с тем, что есть */ }), sleep(2200)]);
   $('#ov-'+g.key)._lastPull={cost,n};
   await playOverlay(g, res, U.quick);
   if (res.some(r => r.bo)) toast(t('bonus'));

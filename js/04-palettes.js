@@ -206,7 +206,7 @@ function inlineInfo(g, what) {
     else { body = `${extra}<p><b>${t('rates')}:</b> ${esc(g.rateLine(bn))}</p><p><b>${t('rules')}:</b><br>${esc(g.rules())}</p>` + note; } }
   host.innerHTML = `<div class="inline-info-head"><b>${esc(title)}</b><button type="button" class="inline-x" data-act="inline-close" aria-label="Закрыть">✕</button></div><div class="inline-info-body">${body}</div>`;
   host.hidden = false;
-  try { host.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) {}
+  try { host.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) { /* скролл к панели не удался — не критично */ }
 }
 function closeModalEl(el) { /* выход по токену: --d-exit/--ease-exit, длина дубля в CSS §2 */
   if (!el || el.hidden) return;
@@ -389,7 +389,7 @@ function openRewardsGallery(bn) {
     rewardsGalleryHTML(bn) + '</div>';
   document.body.appendChild(v);
   const old = document.activeElement;
-  const close = () => { v.remove(); if (old && old.focus) { try { old.focus(); } catch (e) {} } };
+  const close = () => { v.remove(); if (old && old.focus) { try { old.focus(); } catch (e) { /* возврат фокуса не удался — модалка уже закрыта */ } } };
   v.addEventListener('click', e => { if (e.target === v || e.target.closest('.workshop-x')) close(); });
   v.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); close(); } });
   const f = v.querySelector('button'); if (f) f.focus();
@@ -486,7 +486,7 @@ function edBgInitUI(bn) {
       const pv = document.getElementById('ce-bg-preview'); if (!pv) return;
       pv.style.backgroundImage = 'linear-gradient(180deg,#00000073,#000000b8),url("' + URL.createObjectURL(bl) + '")';
       pv.style.backgroundSize = 'cover'; pv.style.backgroundPosition = 'center';
-    }).catch(() => {});
+    }).catch(() => { /* превью фона из IDB не применилось — редактор работает дальше */ });
   }
 }
 function openCropDialog(file, aspect, onDone) {
@@ -536,7 +536,7 @@ function openCropDialog(file, aspect, onDone) {
   let drag = null;
   frame.addEventListener('pointerdown', e => {
     drag = { px: e.clientX, py: e.clientY, x: st.x, y: st.y };
-    try { frame.setPointerCapture(e.pointerId); } catch (err) {}
+    try { frame.setPointerCapture(e.pointerId); } catch (err) { /* захват указателя недоступен — перетаскивание продолжится без него */ }
   });
   frame.addEventListener('pointermove', e => {
     if (!drag) return;
@@ -553,7 +553,7 @@ function openCropDialog(file, aspect, onDone) {
   let finished = false;
   function cleanup() {
     window.removeEventListener('resize', onResize);
-    try { URL.revokeObjectURL(url); } catch (e) {}
+    try { URL.revokeObjectURL(url); } catch (e) { /* objectURL уже отозван или неизвестен — молчим */ }
     v.remove();
   }
   function finish(ok) {
@@ -596,7 +596,7 @@ function edFillThumbs() {
     const img = $('.thumb', row); if (!img) return;
     const ref = img.dataset.ref || '';
     if (img.getAttribute('src') || !ref.startsWith('idb:')) return;
-    if (st && st.getBlob) st.getBlob(ref.slice(4)).then(bl => { if (bl) { img.src = URL.createObjectURL(bl); img.hidden = false; const ni = $('.citem-noimg', row); if (ni) ni.hidden = true; } }).catch(() => {});
+    if (st && st.getBlob) st.getBlob(ref.slice(4)).then(bl => { if (bl) { img.src = URL.createObjectURL(bl); img.hidden = false; const ni = $('.citem-noimg', row); if (ni) ni.hidden = true; } }).catch(() => { /* блоба нет в IDB — превью картинки останется пустым */ });
   });
 }
 function edRarLabels(tpl) {
@@ -702,7 +702,7 @@ function renderCustomPanel() {
   const S = getCUState(bn.id), B = getB(S, bn.id), cg = customGame(bn);
   bs.style.cssText = bannerBgCSS(bn); // этап 6/8: фон баннера (пресет/картинка поверх базового градиента)
   bs.style.setProperty('--g', bannerBgImage(bn)); // этап 8: .bstage рисует background из var(--g) — именно туда кладём выбранный фон
-  try { bs.style.setProperty('background-image', bannerBgImage(bn), 'important'); } catch (e) {}
+  try { bs.style.setProperty('background-image', bannerBgImage(bn), 'important'); } catch (e) { /* фон страницы не применился — остальной UI не страдает */ }
   const featTop = bn.items.filter(i => i.feat && i.r === 'top');
   const art = featTop[0] || bn.items.find(i => i.r === 'top');
   const artImg = art ? imgOf(cg, art).card : '';
@@ -742,7 +742,7 @@ async function doPullCustom(bn, n) {
   // Tag the overlay with the animation template so template-specific visuals (canvas star, TV, board) work
   const ov = $('#ov-custom');
   if (ov) { ov.classList.remove('tpl-genshin', 'tpl-zzz', 'tpl-nte'); ov.classList.add('tpl-' + bn.tpl);
-    try { ov.style.setProperty('background-image', bannerBgImage(bn), 'important'); ov.style.setProperty('background-size', 'cover', 'important'); ov.style.setProperty('background-position', 'center', 'important'); } catch (e) {} } // этап 8: фон баннера на экране круток
+    try { ov.style.setProperty('background-image', bannerBgImage(bn), 'important'); ov.style.setProperty('background-size', 'cover', 'important'); ov.style.setProperty('background-position', 'center', 'important'); } catch (e) { /* фон оверлея не применился — остальной UI не страдает */ } } // этап 8: фон баннера на экране круток
   cuBusy = true;
   const snap = JSON.stringify(S); // for rollback if something fails
   S.bal -= cost;
@@ -921,8 +921,8 @@ function saveEditor(force) {
   }
   store('gacha_custom_ui', CU);
   saveCustoms();
-  try { if (window.__storage4b && __storage4b.versions && savedDef) __storage4b.versions.put(savedDef); } catch (e) {} /* этап 6: снимок версии только локально */
-  try { if (typeof idbMigrateExisting === 'function') idbMigrateExisting().then(() => { try { refreshCustom(); } catch (e) {} }).catch(() => {}); } catch (e) {}
+  try { if (window.__storage4b && __storage4b.versions && savedDef) __storage4b.versions.put(savedDef); } catch (e) { console.error('[editor] version snapshot on save failed', e); } /* этап 6: снимок версии только локально */
+  try { if (typeof idbMigrateExisting === 'function') idbMigrateExisting().then(() => { try { refreshCustom(); } catch (e) { /* перерисовка после миграции в IDB не удалась — применённое состояние уже сохранено */ } }).catch(() => { /* миграция картинок в IDB повторится при следующей загрузке */ }); } catch (e) { /* миграция картинок в IDB повторится при следующей загрузке */ }
   closeModalEl($('#md-custom'));
   refreshCustom(); customSetTab('pull');
   toast(t('saved'));
@@ -994,7 +994,7 @@ function onCustomClick(e) {
       host.innerHTML = snap.map((it, i2) => itemRowHTML(it, i2)).join('');
       edFillThumbs();
       const nr = host.children[ni]; const nf = nr && nr.querySelector('.ci-name');
-      if (nf) { nf.focus(); try { nf.setSelectionRange(nf.value.length, nf.value.length); } catch (e) {} }
+      if (nf) { nf.focus(); try { nf.setSelectionRange(nf.value.length, nf.value.length); } catch (e) { /* выделение в поле не поставилось — не критично */ } }
       break;
     }
     case 'edversions': {
@@ -1019,12 +1019,12 @@ function onCustomClick(e) {
       const cur = CUSTOMS.find(b => b.id === editId);
       st.versions.get(v).then(async rec => {
         if (!rec || !rec.def) return;
-        try { if (cur) await st.versions.put(cur); } catch (e) {}
+        try { if (cur) await st.versions.put(cur); } catch (e) { console.error('[editor] version snapshot before restore failed', e); }
         const def = normalizeCustom(Object.assign({}, rec.def, { id: editId }));
         const i = CUSTOMS.findIndex(b => b.id === editId);
         if (i >= 0) CUSTOMS[i] = def;
         saveCustoms();
-        try { if (typeof idbMigrateExisting === 'function') await idbMigrateExisting(); } catch (e) {}
+        try { if (typeof idbMigrateExisting === 'function') await idbMigrateExisting(); } catch (e) { /* миграция в IDB после восстановления версии повторится при следующей загрузке */ }
         refreshCustom();
         openEditor(def);
         toast(G.lang === 'ru' ? 'Версия восстановлена' : 'Version restored');
@@ -1132,7 +1132,7 @@ function onClick(e) {
       STATES[k] = newState(); saveS(k);
       /* свежее состояние сразу уходит в облако и ждётся там меткой времени — иначе второй девайс
          при входе поднимет старое из облака и воскресит прогресс */
-      try { const fk = 'gacha_' + k; if (window.__acc && __acc.applyReset) __acc.applyReset({ [fk]: localStorage.getItem(fk) }, []).catch(() => {}); } catch (e) {}
+      try { const fk = 'gacha_' + k; if (window.__acc && __acc.applyReset) __acc.applyReset({ [fk]: localStorage.getItem(fk) }, []).catch(() => { /* applyReset сам применит локальный фолбэк — здесь гасим только необработанный отказ */ }); } catch (e) { /* облачный сброс игры не подтвердился — локальное состояние уже сброшено */ }
       refreshGame(g);
       break;
     }
@@ -1221,9 +1221,9 @@ $('#b-resetall').addEventListener('click', async () => {
   try {
     for (let i = 0; i < 25 && !(window.__acc && __acc.applyReset); i++) await new Promise(r => setTimeout(r, 100)); // модуль аккаунта мог ещё не подняться после перезагрузки
     ok = !!(window.__acc && __acc.applyReset && await __acc.applyReset(fresh, delKeys));
-  } catch (e) {}
-  if (!ok) keys.forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
-  try{await clearCustomAudio()}catch(e){}
+  } catch (e) { console.error('[acc] reset apply failed', e); }
+  if (!ok) keys.forEach(k => { try { localStorage.removeItem(k); } catch (e) { /* localStorage недоступен — ключ и так не удалить */ } });
+  try{await clearCustomAudio()}catch(e){ /* очистка аудио при сбросе не удалась — записи осиротеют в IDB, приложение не страдает */ }
   location.reload();
 });
 

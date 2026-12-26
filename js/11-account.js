@@ -44,7 +44,7 @@
   const validNick = v => /^[a-z0-9_-]{3,20}$/.test(slug(v));
   const emailOf = n => slug(n) + '@' + EMAIL_DOMAIN;
   const localGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
-  const localSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+  const localSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* localStorage недоступен или переполнен (приватный режим/квота) — запись пропущена */ } };
 
   /* Этап 4а: последний ник + факт входа кэшируются на этом устройстве, чтобы шапка сразу после
      перезагрузки показывала ник, не дожидаясь сервера. Ключи sb-… синхронизация пропускает. */
@@ -65,13 +65,13 @@
   }
   function forgetSession() {
     cachedNick = '';
-    try { localStorage.removeItem(LAST_NICK); localStorage.removeItem(SESSION_FLAG); } catch (e) {}
+    try { localStorage.removeItem(LAST_NICK); localStorage.removeItem(SESSION_FLAG); } catch (e) { /* localStorage не почистился — ник забыт в памяти, на диске след может остаться */ }
   }
   /* Доступ к своей мастерской: подтверждённая сессия ИЛИ сохранённый вход этого устройства (офлайн). */
   function hasLocalLogin() { return !!user || !!(cachedNick && localGet(SESSION_FLAG) === '1'); }
 
   let guestResetDone = false; // гостевой прогресс сбрасываем один раз при явном входе, не при тихом восстановлении сессии
-  function putLocal(k, obj) { try { localSet(k, JSON.stringify(obj)); } catch (e) {} }
+  function putLocal(k, obj) { try { localSet(k, JSON.stringify(obj)); } catch (e) { /* localStorage недоступен или переполнен — значение не записано на диск */ } }
   /* Гость: валюты всегда 100 000 — при каждом открытии без аккаунта доводятся до 100к
      (история и пити внутри сессии не трогаем). */
   function guestTopUp() {
@@ -80,7 +80,7 @@
       try {
         if (typeof STATES !== 'undefined' && STATES && STATES[k]) { STATES[k].bal = 100000; putLocal('gacha_' + k, STATES[k]); }
         else { const o = JSON.parse(localGet('gacha_' + k) || 'null'); if (o && typeof o === 'object') { o.bal = 100000; putLocal('gacha_' + k, o); } }
-      } catch (e) {}
+      } catch (e) { /* битый или недоступный стейт игры — гостевой добор баланса этой игры пропущен, повторится при следующем открытии */ }
     }
     try {
       if (typeof CUSTATES !== 'undefined' && CUSTATES && typeof CUSTATES === 'object') {
@@ -88,24 +88,24 @@
         Object.values(CUSTATES).forEach(st => { if (st && typeof st === 'object') { st.bal = 100000; changed = true; } });
         if (changed) putLocal('gacha_custom_state', CUSTATES);
       }
-    } catch (e) {}
+    } catch (e) { /* гостевой добор балансов кастомных не записался — повторится при следующем открытии гостем */ }
   }
   /* Сброс прогресса до исходного: валюты/истории/пити игр и мастерской. Определения баннеров
      (gacha_custom) и настройки (gacha_global) сохраняются. Метки времени синка сбрасываем,
      чтобы при следующем входе облако безусловно выигрывало у локального свежего состояния. */
   function wipeLocalProgress() {
     for (const k of ['genshin', 'zzz', 'nte']) {
-      try { localStorage.removeItem('gacha_' + k); } catch (e) {}
-      try { if (typeof STATES !== 'undefined' && STATES && typeof newState === 'function') { STATES[k] = newState(); putLocal('gacha_' + k, STATES[k]); } } catch (e) {}
+      try { localStorage.removeItem('gacha_' + k); } catch (e) { /* localStorage недоступен — ключ не удалён */ }
+      try { if (typeof STATES !== 'undefined' && STATES && typeof newState === 'function') { STATES[k] = newState(); putLocal('gacha_' + k, STATES[k]); } } catch (e) { /* не удалось пересоздать стейт игры после wipe — при загрузке поднимется дефолт */ }
     }
-    try { localStorage.removeItem('gacha_custom_state'); } catch (e) {}
-    try { if (typeof CUSTATES !== 'undefined') CUSTATES = {}; } catch (e) {}
-    try { if (typeof saveCUState === 'function') saveCUState(); } catch (e) {}
+    try { localStorage.removeItem('gacha_custom_state'); } catch (e) { /* localStorage недоступен — ключ не удалён */ }
+    try { if (typeof CUSTATES !== 'undefined') CUSTATES = {}; } catch (e) { /* CUSTATES мог отсутствовать — пустой объект уже не нужен */ }
+    try { if (typeof saveCUState === 'function') saveCUState(); } catch (e) { /* saveCUState недоступен — состояние останется только в памяти */ }
     try {
       const st = loadState();
       ['gacha_genshin', 'gacha_zzz', 'gacha_nte', 'gacha_custom_state'].forEach(k => { delete st[k]; dirty.delete(k); dead.delete(k); });
       saveState(st);
-    } catch (e) {}
+    } catch (e) { /* метки синка не обновились — при следующем синке сверимся по эпохе в облаке */ }
   }
   function discardGuestProgress() { wipeLocalProgress(); }
 
@@ -123,7 +123,7 @@
   }
   function saveState(s) { localSet(SYNC_STATE, JSON.stringify(s)); }
   function localEpochAt() { try { const v = JSON.parse(localGet(EPOCH_KEY) || 'null'); return v && v.at ? (Date.parse(v.at) || 0) : 0; } catch (e) { return 0; } }
-  function parseEpochValue(v, updatedAt) { try { const o = typeof v === 'string' ? JSON.parse(v) : v; if (o && o.at) return Date.parse(o.at) || 0; } catch (e) {} return Date.parse(updatedAt) || 0; }
+  function parseEpochValue(v, updatedAt) { try { const o = typeof v === 'string' ? JSON.parse(v) : v; if (o && o.at) return Date.parse(o.at) || 0; } catch (e) { /* невалидный JSON эпохи — возвращаем 0 (старая линия) */ } return Date.parse(updatedAt) || 0; }
   async function fetchEpochAt() {
     if (!sb || !user) return 0;
     try {
@@ -133,8 +133,8 @@
       return parseEpochValue(data.value, data.updated_at);
     } catch (e) { return -1; }
   }
-  function setLocalEpoch(atIso) { try { localSet(EPOCH_KEY, JSON.stringify({ at: atIso })); } catch (e) {} }
-  function dbgEpoch(stage, extra) { try { const arr = JSON.parse(sessionStorage.getItem('acc-epoch-debug') || '[]'); arr.push({ stage, t: new Date().toISOString().slice(11, 19), ...(extra || {}) }); sessionStorage.setItem('acc-epoch-debug', JSON.stringify(arr.slice(-12))); } catch (e) {} }
+  function setLocalEpoch(atIso) { try { localSet(EPOCH_KEY, JSON.stringify({ at: atIso })); } catch (e) { /* локальная эпоха не записалась — страж при следующем входе сверится с облаком */ } }
+  function dbgEpoch(stage, extra) { try { const arr = JSON.parse(sessionStorage.getItem('acc-epoch-debug') || '[]'); arr.push({ stage, t: new Date().toISOString().slice(11, 19), ...(extra || {}) }); sessionStorage.setItem('acc-epoch-debug', JSON.stringify(arr.slice(-12))); } catch (e) { /* дебаг-лог эпохи не должен ломать синк — молчим */ } }
   function reloadSoon() {
     try {
       const lastReload = Number(sessionStorage.getItem('acc-sync-reload') || 0);
@@ -150,8 +150,8 @@
       for (const r of (rows || [])) {
         if (SKIP(r.key)) continue;
         let cloudRaw = typeof r.value === 'string' ? r.value : JSON.stringify(r.value);
-        if (r.key === 'gacha_custom' && typeof idbContractList === 'function') { try { const parsed = JSON.parse(cloudRaw); cloudRaw = JSON.stringify({ list: await idbContractList(parsed.list || parsed) }); } catch (e) {} }
-        try { localStorage.setItem(r.key, cloudRaw); } catch (e) {}
+        if (r.key === 'gacha_custom' && typeof idbContractList === 'function') { try { const parsed = JSON.parse(cloudRaw); cloudRaw = JSON.stringify({ list: await idbContractList(parsed.list || parsed) }); } catch (e) { console.error('[acc] adopt: idb-contract failed', e); } }
+        try { localStorage.setItem(r.key, cloudRaw); } catch (e) { /* localStorage недоступен/переполнен — ключ облака пропущен при adopt */ }
         st[r.key] = r.updated_at;
       }
       saveState(st);
@@ -178,7 +178,7 @@
       if (user && !SKIP(String(k))) { dead.add(String(k)); dirty.delete(String(k)); schedule(4000); }
       return r;
     };
-  } catch (e) {}
+  } catch (e) { /* ловушки записи в localStorage не установлены — автосинк грязных ключей не подхватит */ }
 
   function schedule(ms) {
     if (timer) clearTimeout(timer);
@@ -218,7 +218,7 @@
         let val = raw;
         /* Этап 4б: в облаке определения баннеров хранятся со встроенными картинками (dataURL),
            локально — короткими idb-ссылками. Перед отправкой разворачиваем. */
-        if (k === 'gacha_custom' && typeof idbExpandList === 'function') { try { const parsed = JSON.parse(raw); val = JSON.stringify({ list: await idbExpandList(parsed.list || parsed) }); } catch (e) {} }
+        if (k === 'gacha_custom' && typeof idbExpandList === 'function') { try { const parsed = JSON.parse(raw); val = JSON.stringify({ list: await idbExpandList(parsed.list || parsed) }); } catch (e) { console.error('[acc] flush: idb-expand failed', e); } }
         if (k === 'gacha_custom' && val.includes('"idb:')) continue; // этап 7: блоб потерян локально — не затираем облачную копию висячей ссылкой; синк перетянет её обратно
         rows.push({ key: k, value: val, updated_at: now });
         st[k] = now;
@@ -247,15 +247,15 @@
             'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates'
           },
           body: JSON.stringify(rows)
-        }).catch(() => {});
+        }).catch(e => { console.error('[acc] keepalive upsert failed', e); });
       }
       if (dead.size) {
         fetch(URL_ + '/rest/v1/saves?key=in.' + encodeURIComponent('(' + [...dead].join(',') + ')'), {
           method: 'DELETE', keepalive: true,
           headers: { apikey: KEY, Authorization: 'Bearer ' + accessToken }
-        }).catch(() => {});
+        }).catch(() => { /* keepalive-удаление ключей из облака не ушло — dead повторит обычный синк */ });
       }
-    } catch (e) {}
+    } catch (e) { /* keepalive-flush на выходе не удался — обычный синк повторит при следующем входе */ }
   }
   addEventListener('pagehide', flushOnExit);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { flushOnExit(); } });
@@ -292,7 +292,7 @@
         if (SKIP(r.key)) continue;
         const local = localGet(r.key);
         let cloudRaw = typeof r.value === 'string' ? r.value : JSON.stringify(r.value);
-        if (r.key === 'gacha_custom' && typeof idbContractList === 'function') { try { const parsed = JSON.parse(cloudRaw); cloudRaw = JSON.stringify({ list: await idbContractList(parsed.list || parsed) }); } catch (e) {} } // этап 4б: облачные dataURL сворачиваем в локальные idb-ссылки
+        if (r.key === 'gacha_custom' && typeof idbContractList === 'function') { try { const parsed = JSON.parse(cloudRaw); cloudRaw = JSON.stringify({ list: await idbContractList(parsed.list || parsed) }); } catch (e) { console.error('[acc] sync: idb-contract failed', e); } } // этап 4б: облачные dataURL сворачиваем в локальные idb-ссылки
         if (local === cloudRaw) continue;
         if (local != null && sameData(local, cloudRaw)) continue; // те же данные, другой порядок ключей
         const pushedAt = st[r.key] ? Date.parse(st[r.key]) : 0;
@@ -382,7 +382,7 @@
     const loginState = hasLocalLogin();
     if (loginState !== lastLoginState) {
       lastLoginState = loginState;
-      try { if (typeof refreshCustom === 'function' && document.querySelector('#local-workshop')) refreshCustom(); } catch (e) {}
+      try { if (typeof refreshCustom === 'function' && document.querySelector('#local-workshop')) refreshCustom(); } catch (e) { /* перерисовка мастерской при смене сессии не удалась — применится при следующем открытии */ }
     }
   }
 
@@ -430,7 +430,7 @@
   }
 
   async function doLogout() {
-    try { flushOnExit(); } catch (e) {}
+    try { flushOnExit(); } catch (e) { /* flushOnExit при выходе не успел — локально всё сохранено, облако доберёт при входе */ }
     dirty.clear(); dead.clear();
     /* UI отпускаем сразу, не дожидаясь сети: раньше ожидание signOut выглядело как «выйти нельзя».
        Дальше signOut с таймаутом; при таймауте токен сносим локально, чтобы вход не воскрес после перезагрузки. */
@@ -443,9 +443,9 @@
         sb.auth.signOut().then(() => { signedOut = true; }),
         new Promise(r => setTimeout(r, 2500))
       ]);
-    } catch (e) {}
+    } catch (e) { /* signOut не ответил за 2.5 с или упал — ниже чистим токены вручную */ }
     if (!signedOut) {
-      try { Object.keys(localStorage).filter(k => /^sb-.*auth-token/.test(k)).forEach(k => localStorage.removeItem(k)); } catch (e) {}
+      try { Object.keys(localStorage).filter(k => /^sb-.*auth-token/.test(k)).forEach(k => localStorage.removeItem(k)); } catch (e) { /* токены из localStorage не вычистились — сессия может подняться при следующем входе */ }
     }
     setTimeout(() => location.reload(), 350);
   }
@@ -517,7 +517,7 @@
          а первый после обновления получал воскрешённые данные. Если живой сессии нет (кэш устройства
          без сети / протух токен) — сначала пробуем восстановить сессию через getSession. */
       applyReset: async (fresh, delKeys) => {
-        const dbg = d => { try { sessionStorage.setItem('acc-reset-debug', JSON.stringify(d)); } catch (e) {} };
+        const dbg = d => { try { sessionStorage.setItem('acc-reset-debug', JSON.stringify(d)); } catch (e) { /* дебаг сброса в sessionStorage не записался — молчим */ } };
         if (!sb) { dbg({ stage: 'no-sb' }); return false; }
         try {
           if (!user) {
@@ -525,11 +525,11 @@
               let sess = (await sb.auth.getSession()).data?.session || null;
               if (!sess) sess = (await sb.auth.refreshSession()).data?.session || null; // протухший токен ещё мог не подтянуться после перезагрузки
               if (sess) { user = sess.user; accessToken = sess.access_token; rememberSession(user); }
-            } catch (e) {}
+            } catch (e) { /* сессию в applyReset не восстановили — ниже ветка работы без неё */ }
           }
           const now = new Date().toISOString();
-          Object.keys(fresh || {}).forEach(k => { try { localStorage.setItem(k, fresh[k]); } catch (e) {} });
-          (delKeys || []).forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+          Object.keys(fresh || {}).forEach(k => { try { localStorage.setItem(k, fresh[k]); } catch (e) { /* localStorage недоступен/переполнен — ключ при сбросе пропущен */ } });
+          (delKeys || []).forEach(k => { try { localStorage.removeItem(k); } catch (e) { /* localStorage недоступен — ключ не удалён при сбросе */ } });
           const st = loadState();
           Object.keys(fresh || {}).forEach(k => { st[k] = now; dirty.delete(k); dead.delete(k); });
           (delKeys || []).forEach(k => { delete st[k]; dirty.delete(k); dead.delete(k); });
@@ -567,7 +567,7 @@
           if (typeof toast === 'function') toast(ru
             ? 'Сначала войдите в аккаунт: установка, скачивание и своя мастерская — после входа. Каталог можно смотреть без входа.'
             : 'Sign in first: installing, downloading and your workshop require an account. The catalog stays browsable without signing in.');
-        } catch (e) {}
+        } catch (e) { /* тост о входе не показался — редирект на #/account уже задан */ }
         location.hash = '#/account';
         return false;
       },
@@ -576,7 +576,7 @@
       uid: () => (user ? user.id : null),
       token: () => accessToken
     };
-  } catch (e) {}
+  } catch (e) { /* инициализация модуля аккаунта не завершилась — работаем гостем без синка */ }
 
   if (sb) {
     wire();
@@ -606,8 +606,8 @@
     /* Уже открытое устройство должно узнавать о сбросах с других девайсов: тихий опрос облака
        раз в 2 минуты на видимой странице + сразу при возврате на экран. fullSync сам проверит эпоху
        сброса и при необходимости примет облако целиком, не затёртое локальным старым состоянием. */
-    setInterval(() => { if (user && !dirty.size && document.visibilityState === 'visible') { try { fullSync(false); } catch (e) {} } }, 120000);
-    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && user) { try { fullSync(false); } catch (e) {} } });
+    setInterval(() => { if (user && !dirty.size && document.visibilityState === 'visible') { try { fullSync(false); } catch (e) { /* полный синк по таймеру не удался — повторит следующий интервал */ } } }, 120000);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && user) { try { fullSync(false); } catch (e) { /* полный синк при возврате на вкладку не удался — повторит следующий интервал */ } } });
   } else {
     wire();
     guestTopUp();

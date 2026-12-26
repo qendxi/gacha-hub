@@ -133,13 +133,13 @@
   }
   function rememberToken(row) {
     var tk = row && row.link_token;
-    if (!tk) { try { tk = sessionStorage.getItem('gh-pub-token'); } catch (e) {} }
-    if (tk) { try { sessionStorage.setItem('gh-pub-token', tk); } catch (e) {} }
+    if (!tk) { try { tk = sessionStorage.getItem('gh-pub-token'); } catch (e) { /* sessionStorage недоступен (приватный режим) — токен публичной ссылки не сохранился */ } }
+    if (tk) { try { sessionStorage.setItem('gh-pub-token', tk); } catch (e) { /* sessionStorage недоступен (приватный режим) — токен публичной ссылки не записан */ } }
     // гейт входа: после логина превью должно открыться повторно — снимаем флаг «уже открыто»
     if (tk && typeof tokenHandled !== 'undefined') delete tokenHandled[tk];
   }
   async function copyText(txt) {
-    try { await navigator.clipboard.writeText(txt); return true; } catch (e) {}
+    try { await navigator.clipboard.writeText(txt); return true; } catch (e) { /* Clipboard API отказал (нет HTTPS/фокуса) — ниже фолбэк через textarea */ }
     try {
       var ta = document.createElement('textarea');
       ta.value = txt; document.body.appendChild(ta); ta.select();
@@ -163,7 +163,7 @@
       v.classList.add('closing');
       setTimeout(function () {
         v.remove();
-        if (old && old.isConnected) { try { old.focus({ preventScroll: true }); } catch (e) {} }
+        if (old && old.isConnected) { try { old.focus({ preventScroll: true }); } catch (e) { /* возврат фокуса из модалки не удался — не критично */ } }
       }, 180);
     };
     v.addEventListener('click', function (e) {
@@ -173,7 +173,7 @@
       if (e.key === 'Escape') { e.stopPropagation(); close(); }
     });
     var f = v.querySelector('button, input');
-    if (f) { try { f.focus({ preventScroll: true }); } catch (e) {} }
+    if (f) { try { f.focus({ preventScroll: true }); } catch (e) { /* фокус первого элемента модалки не встал — не критично */ } }
     return { el: v, close: close };
   }
 
@@ -299,7 +299,7 @@
         all.map(function (x) { return '<option value="' + esc(x) + '">' + esc(x) + '</option>'; }).join('');
       sel.value = all.includes(cur) ? cur : 'all';
       state.tagsLoaded = true;
-    } catch (e) {}
+    } catch (e) { /* теги каталога не подгрузились — фильтр тегов останется пустым, каталог работает */ }
   }
 
   function mineRowHtml(row) {
@@ -382,7 +382,7 @@
       var ok = importBannerSafe({ format: 'gacha-banner-v1', banner: def });
       if (ok) {
         var c = sb();
-        if (c) { try { c.rpc('inc_installs', { p_id: row.id }).then(function () {}, function () {}); } catch (e) {} }
+        if (c) { try { c.rpc('inc_installs', { p_id: row.id }).then(function () {}, function () { /* счётчик установок: отказ rpc игнорируем */ }); } catch (e) { /* счётчик установок не инкрементнулся — баннер и каталог не страдают */ } }
         toast(ru() ? 'Баннер установлен в вашу мастерскую' : 'Banner installed to your workshop');
       }
     } catch (e) {
@@ -467,7 +467,7 @@
       var canRate = a && a.loggedIn() && a.uid() && row.status === 'approved' && row.visibility === 'public' && a.uid() !== row.owner_id;
       if (!canRate) { host.innerHTML = head + (cnt ? '' : ' <small>' + (ru() ? 'оценок пока нет' : 'no ratings yet') + '</small>'); return; }
       var mine = 0;
-      try { var rr = await sb().from('pub_ratings').select('stars').eq('banner_id', row.id).eq('user_id', a.uid()).maybeSingle(); if (rr && rr.data) mine = rr.data.stars || 0; } catch (e) {}
+      try { var rr = await sb().from('pub_ratings').select('stars').eq('banner_id', row.id).eq('user_id', a.uid()).maybeSingle(); if (rr && rr.data) mine = rr.data.stars || 0; } catch (e) { /* моя оценка не подтянулась — звёзды покажем без моей подсветки */ }
       host.innerHTML = head + ' <span class="pw-stars">' + [1, 2, 3, 4, 5].map(function (sv) { return '<button type="button" data-star="' + sv + '" class="' + (sv <= mine ? 'on' : '') + '" aria-label="' + sv + '">★</button>'; }).join('') + '</span> <small>' + (ru() ? 'оцените баннер' : 'rate this banner') + '</small>';
     })();
   }
@@ -601,7 +601,7 @@
     var c = sb();
     var def = boardClone(b || {});
     if (typeof idbExpandList === 'function') {
-      try { var lst = await idbExpandList([def]); if (lst && lst[0]) def = lst[0]; } catch (e) {}
+      try { var lst = await idbExpandList([def]); if (lst && lst[0]) def = lst[0]; } catch (e) { console.error('[pub] idb-expand before publish failed', e); }
     }
     var items = def.items || [];
     var uniq = [], seen = {};
@@ -695,13 +695,13 @@
 
   window.__pubOpenToken = function (token) {
     boot();
-    if (typeof customSetTab === 'function') { try { customSetTab('shared'); } catch (e) {} }
+    if (typeof customSetTab === 'function') { try { customSetTab('shared'); } catch (e) { /* переход на вкладку shared не применился — применится при следующем открытии мастерской */ } }
     openByToken(token);
   };
 
   function handleTokenFromStorage() {
     var tk = null;
-    try { tk = sessionStorage.getItem('gh-pub-token'); } catch (e) {}
+    try { tk = sessionStorage.getItem('gh-pub-token'); } catch (e) { /* sessionStorage недоступен (приватный режим) — токен публичной ссылки не сохранился */ }
     if (tk && !tokenHandled[tk]) openByToken(tk);
   }
 
@@ -723,21 +723,21 @@
      первым заходом. Проверяем оба случая при инициализации. */
   try {
     if (typeof CU !== 'undefined' && CU && CU.tab === 'shared') window.__pubWsShow();
-  } catch (e) {}
+  } catch (e) { /* перерисовка общей мастерской не удалась — применится при следующем открытии вкладки */ }
   try {
     var hm = String(location.hash || '').match(/^#\/custom\/shared\/([0-9a-fA-F-]{36})$/);
     if (hm) {
-      try { sessionStorage.setItem('gh-pub-token', hm[1]); } catch (e) {}
-      if (typeof customSetTab === 'function') { try { customSetTab('shared'); } catch (e) {} }
+      try { sessionStorage.setItem('gh-pub-token', hm[1]); } catch (e) { /* sessionStorage недоступен (приватный режим) — токен публичной ссылки не записан */ }
+      if (typeof customSetTab === 'function') { try { customSetTab('shared'); } catch (e) { /* переход на вкладку shared не применился — применится при следующем открытии мастерской */ } }
       openByToken(hm[1]);
     }
-  } catch (e) {}
+  } catch (e) { /* переход на вкладку shared не применился — применится при следующем открытии мастерской */ }
 
   /* после входа по ссылке «установить» должно дооткрыть — следим за логином */
   setInterval(function () {
     try {
       var a = acc();
       if (a && a.loggedIn && a.loggedIn()) handleTokenFromStorage();
-    } catch (e) {}
+    } catch (e) { /* токен по ссылке после входа не применился — превью откроется при повторном переходе по ссылке */ }
   }, 2000);
 })();
