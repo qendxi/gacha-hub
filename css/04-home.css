@@ -83,7 +83,7 @@ html[data-theme=light] #page-home .hub-accordion .panel .btn.ghost{color:#5a4a28
 #page-home .hub-v2-cards{perspective:1100px}
 #page-home .hub-v2-card{transition:transform .35s var(--ease-out,cubic-bezier(.22,1,.36,1)),border-color .2s,filter .2s!important}
 #page-home .hub-v2-card-art{transition:transform .45s var(--ease-out,cubic-bezier(.22,1,.36,1))}
-#page-home .hub-v2-gallery-art{object-position:50% 16%;opacity:1}
+#page-home .hub-v2-gallery-art{object-position:50% 26%;opacity:1;width:60%}
 #page-home .hub-v2-game-art{height:118%;width:63%}
 #page-home .hub-v2-card:hover{transform:translateY(-5px) rotateX(2.2deg) rotateY(-2.4deg)}
 #page-home .hub-v2-card:hover .hub-v2-card-art{transform:scale(1.06)}
