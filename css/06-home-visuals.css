@@ -10,9 +10,9 @@ body:has(.page.active .ov.show) .site-nav{visibility:hidden}
 /* Home: cinematic image, clear destinations, one link per destination. */
 #page-home .hub-v2-header{height:76px!important;margin-bottom:20px!important}
 #page-home .hub-v2-brandmark{width:36px;height:36px}
-#page-home .hub-v2-hero{min-height:300px!important;border-radius:16px!important}
+#page-home .hub-v2-hero{min-height:300px!important;border-radius:var(--r-card)!important}
 #page-home .hub-v2-copy{padding:54px clamp(28px,5vw,64px) 72px!important;max-width:720px}
-#page-home .hub-v2-title{font-size:clamp(38px,4.7vw,65px)!important}
+#page-home .hub-v2-title{font-size:clamp(26px,5vw,40px)!important}
 #page-home .hub-v2-description{max-width:470px;margin-top:15px!important}
 #page-home .hub-v2-hero-art{background-image:linear-gradient(90deg,#0d1320ef 0%,#101626c9 28%,#1016261a 73%),var(--hub-new-image)!important;background-position:center 52%!important}
 #page-home .hub-v2-sectionhead{margin:28px 0 16px!important}
@@ -20,7 +20,7 @@ body:has(.page.active .ov.show) .site-nav{visibility:hidden}
 #page-home .hub-v2-card-copy{bottom:22px!important}
 #page-home .hub-v2-card:hover{border-color:#e1cfafaa!important}
 #page-home .hub-v2-card-index{color:#e4e5ea!important}
-#page-home .hub-v2-card-glow{opacity:.65}
+
 #page-home .hub-v2-card-copy small{color:#f1f1f1!important}
 #page-home .hub-v2-utility-heading{margin-top:33px!important}
 /* A compact header and tabs keep the play area and actions in view. */
@@ -86,7 +86,7 @@ body:has(.page.active .ov.show) .site-nav{visibility:hidden}
  #page-home .hub-v2-header{height:68px!important;margin-bottom:15px!important}
  #page-home .hub-v2-hero{min-height:290px!important}
  #page-home .hub-v2-copy{padding:44px 26px 68px!important}
- #page-home .hub-v2-title{font-size:clamp(36px,7vw,53px)!important}
+ #page-home .hub-v2-title{font-size:clamp(26px,7vw,36px)!important}
  :is(#page-genshin,#page-zzz,#page-nte) .event-selector{margin:0 0 10px!important}
  :is(#page-genshin,#page-zzz,#page-nte) .chapter-title{margin:0 0 12px!important}
  :is(#page-genshin,#page-zzz,#page-nte) .chapter-title h2{font-size:28px!important}
@@ -96,7 +96,7 @@ body:has(.page.active .ov.show) .site-nav{visibility:hidden}
 @media(max-width:500px){
  #page-home .hub-v2-hero{min-height:280px!important}
  #page-home .hub-v2-copy{padding:35px 22px 62px!important}
- #page-home .hub-v2-title{font-size:clamp(32px,8.4vw,42px)!important}
+ #page-home .hub-v2-title{font-size:clamp(26px,8.4vw,34px)!important}
  #page-home .hub-v2-description{font-size:12px!important;line-height:1.5!important}
  #page-home .hub-v2-card{height:170px!important;min-height:170px!important}
  #page-home .hub-v2-card-copy{bottom:16px!important}
@@ -124,7 +124,6 @@ body:has(.page.active .ov.show) .site-nav{visibility:hidden}
 }
 @media(max-width:500px){
  #page-home .hub-v2-hero-art{background-image:linear-gradient(90deg,#0c1220ed 0%,#111a2bd6 48%,#12192975 100%),var(--hub-new-image)!important}
- #page-home .hub-v2-sideword{display:none!important}
  :is(#page-genshin,#page-zzz,#page-nte) .gtabs{grid-template-columns:repeat(4,minmax(0,1fr))!important}
  :is(#page-genshin,#page-zzz,#page-nte) .gtabs .tb{grid-row:1!important;font-size:clamp(9px,2.6vw,10.5px)!important;white-space:nowrap!important;letter-spacing:0!important;transform:none!important;padding-inline:2px!important}
  :is(#page-genshin,#page-zzz,#page-nte) .gtabs .nav-planner{grid-column:1/3!important;grid-row:2!important}
