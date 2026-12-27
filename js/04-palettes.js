@@ -22,7 +22,9 @@ function renderPanel(g) {
   const B = getB(S, bn.id);
   const bt = $('#bt-' + k);
   if (!bt) return;
+  const btHadFocus = bt.contains(document.activeElement);
   bt.innerHTML = g.banners.map(b => `<button class="bt ${b.id === bn.id ? 'on' : ''}" style="--g:${b.grad}" data-act="b" data-v="${b.id}"><span>${esc(bnName(b))}</span></button>`).join('');
+  if (btHadFocus) { const nb = bt.querySelector('.bt.on'); if (nb) nb.focus({preventScroll:true}); }
   eventSelectDraw(g,bn,bt);
   const bs = $('#bs-' + k);
   bs.style.setProperty('--g', bn.grad);
@@ -33,7 +35,7 @@ function renderPanel(g) {
   bs.classList.toggle('has-art', !!(aim && aim.card));
   const featured=bn.mode==='none'?'':byNames(g,bn.feat5(S)).map(x=>G.lang==='ru'&&bn.id===EVENT_KIND[k]?(EVENT_CATALOG[k].find(c=>c.n===x.n)?.ru||nm(x)):nm(x)).join(' · ');
   const primary=featured||bnName(bn);
-  bs.innerHTML = `${personalBanner(g,bn,art,bs)}<div class="scene-kicker">${k==='genshin'?'WISH UPON THE STARS':k==='zzz'?'SIGNAL SEARCH / NEW ERIDU':'SCARBOROUGH FAIR / HETHEREAU'}</div><div class="example-chip">${bn.id==='std' ? (G.lang==='ru'?'ПОСТОЯННЫЙ БАННЕР':'PERMANENT') : (G.lang==='ru'?'ПРИМЕР · НЕ ТЕКУЩАЯ РОТАЦИЯ':'EXAMPLE · NOT LIVE')}</div><div class="bs-title">${esc(primary)}</div>
+  bs.innerHTML = `${personalBanner(g,bn,art,bs)}<div class="scene-kicker">${k==='genshin'?'WISH UPON THE STARS':k==='zzz'?'SIGNAL SEARCH / NEW ERIDU':'SCARBOROUGH FAIR / HETHEREAU'}</div><div class="example-chip">${bn.id==='std' ? (G.lang==='ru'?'ПОСТОЯННЫЙ БАННЕР':'PERMANENT') : (G.lang==='ru'?'ПРИМЕР · НЕ ТЕКУЩАЯ РОТАЦИЯ':'EXAMPLE · NOT LIVE')}</div><div class="bs-title${primary.length>30?' bs-title-l':primary.length>17?' bs-title-m':''}">${esc(primary)}</div>
     <div class="bs-sub">${featured?esc(bnName(bn)):(G.lang==='ru'?'Без повышенного шанса':'No rate-up')}</div>
     ${aim && aim.card ? `<img class="bs-art" src="${esc(aim.card)}" alt="" onerror="this.style.display='none'">` : ''}`;
   $('#rates-'+k).textContent=t('rates')+': '+g.rateLine(bn);
@@ -705,7 +707,7 @@ function renderCustomPanel() {
   const art = featTop[0] || bn.items.find(i => i.r === 'top');
   const artImg = art ? imgOf(cg, art).card : '';
   bs.classList.toggle('has-art', !!artImg);
-  bs.innerHTML = `<div class="bs-title">${esc(bn.name)}</div>
+  bs.innerHTML = `<div class="bs-title${bn.name.length>30?' bs-title-l':bn.name.length>17?' bs-title-m':''}">${esc(bn.name)}</div>
     <div class="bs-sub">${t('feat')}: ${featTop.length ? featTop.map(i => esc(i.n)).join(', ') : t('noFeat')}</div>
     <div class="bs-rates">${t('rates')}: ${rarLabel(cg, 'top')} ${(bn.base5 * 100).toFixed(2)}% · ${rarLabel(cg, 'mid')} ${(bn.base4 * 100).toFixed(2)}%</div>
     ${art && art.img ? `<img class="bs-art" src="${esc(artImg)}" alt="" onerror="this.style.display='none'">` : ''}`;

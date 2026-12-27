@@ -833,3 +833,25 @@ html body :is(#page-genshin,#page-zzz,#page-nte) section[data-p="pull"] .pull-do
 
 /* Этап 12d-fix10d — текст активной вкладки баннера не перебивается per-game span-правилами */
 html body :is(#page-genshin,#page-zzz,#page-nte) section[data-p="pull"] .btabs .bt.on *{color:inherit!important}
+
+/* Этап 12d-fix11 — порядок баннер→док→селектор, вкладки по центру сцены, заголовки по длине, без CHANNEL SELECT, без мигания скролла */
+:is(#page-genshin,#page-zzz,#page-nte) section[data-p="pull"]{
+  grid-template-areas:". btabs" "chapter stage" "opts dock" ". eventsel" "sel50 sel50"}
+:is(#page-genshin,#page-zzz,#page-nte) .btabs{justify-content:center!important;flex-wrap:wrap!important}
+@media (min-width:761px){
+  :is(#page-genshin,#page-zzz,#page-nte) .btabs{overflow:visible!important}
+}
+@media (max-width:900px){
+  :is(#page-genshin,#page-zzz,#page-nte) section[data-p="pull"]{
+    grid-template-areas:"chapter" "btabs" "stage" "dock" "opts" "eventsel" "sel50"}
+}
+#page-zzz .btabs::before,#page-zzz .btabs::after{display:none!important;content:none!important}
+:is(#page-genshin,#page-zzz,#page-nte) .bstage{position:relative;z-index:2}
+:is(#page-genshin,#page-zzz,#page-nte) .event-selector{position:relative;z-index:1}
+:is(#page-genshin,#page-zzz,#page-nte) .pull-dock{position:relative;z-index:1}
+.page,.gpage{scrollbar-gutter:stable}
+/* заголовок сцены: без волнистого подчёркивания по строкам, размер по длине (классы из JS) */
+:is(#page-genshin,#page-zzz,#page-nte) .bstage .bs-title{text-decoration:none!important;font-size:clamp(32px,3.6vw,52px)!important;line-height:1.06!important}
+:is(#page-genshin,#page-zzz,#page-nte) .bstage .bs-title.bs-title-m{font-size:clamp(26px,3vw,42px)!important}
+:is(#page-genshin,#page-zzz,#page-nte) .bstage .bs-title.bs-title-l{font-size:clamp(21px,2.3vw,33px)!important;max-width:80%!important}
+:is(#page-genshin,#page-zzz,#page-nte) .bstage:not(.has-art) .bs-title{max-width:86%!important}
