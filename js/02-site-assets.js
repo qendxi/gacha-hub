@@ -1668,7 +1668,7 @@ async function playOverlay(g, res, quick) {
   const kk = g.tpl || g.key;
   quick=quick||effectsDisabled()||!!G.fastResult;ov.dataset.fast=quick?'1':'0';const silh = kk === 'genshin' && res.length > 1 && !effectsDisabled();
   if (quick) { if(!silh){const best=res.reduce((a,b)=>RANK[b.r]>RANK[a.r]?b:a,res[0]);sfx(best.r);} await showGrid(g, res, grid, { silh }); ok.hidden = false; return; }
-  if (G.cine!==false && typeof playCinematicPull==='function' && !effectsDisabled()){ try{ const _cineOk=await playCinematicPull(g,res); if(_cineOk){ if(!ov.classList.contains('show')) return; stage.innerHTML=''; await showGrid(g,res,grid,{silh:false}); ok.hidden=false; return; } }catch(e){ console.warn('cine fallback',e); } }
+  if (G.cine!==false && typeof playCinematicPull==='function' && !effectsDisabled()){ try{ const _cineOk=await playCinematicPull(g,res); if(_cineOk){ closeOverlay(g.key); return; } }catch(e){ console.warn('cine fallback',e); } }
   if (kk === 'genshin') await ovGenshin(g, res, quick, ov, stage, grid, cv);
   else await ovZZZ(g, res, quick, ov, stage, grid, cv);
   if (!ov.classList.contains('show')) return;
