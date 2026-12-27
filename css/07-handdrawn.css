@@ -530,3 +530,89 @@ html:not([data-theme="light"]) #page-nte{background:radial-gradient(ellipse at 8
 @media (max-width:760px){
   :is(#page-genshin,#page-zzz,#page-nte,#page-custom) .gtabs .tb{font-size:11px!important}
 }
+
+/* ============================================================
+   Этап 12d-fix3 — кастомные выпадающие списки, панель пула,
+   рамка поля NTE, оставшийся текст экранов круток.
+   ============================================================ */
+/* --- выпадающие списки: свиток с анимацией и видимой стрелкой --- */
+.gh-dd{position:relative;display:inline-flex;min-width:0}
+.gh-dd-btn{display:inline-flex;align-items:center;justify-content:space-between;gap:9px;min-width:150px;min-height:44px;padding:8px 13px;cursor:pointer;
+  background-color:var(--hd-field);color:var(--hd-field-text);border:2px solid var(--hd-line);border-radius:var(--hd-r-xs);box-shadow:var(--hd-shadow-sm);
+  font:600 14px/1.3 var(--font-marker);transition:transform var(--d-press) var(--ease-pop),box-shadow var(--d-press) var(--ease-out)}
+.gh-dd-btn:hover{transform:translate(-1px,-1px);box-shadow:3px 3px 0 var(--hd-ink)}
+.gh-dd-btn:active{transform:translate(2px,2px);box-shadow:none}
+.gh-dd-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gh-dd-arrow{display:inline-flex;flex:0 0 auto;color:var(--gp-accent,var(--hd-gold));transition:transform .25s var(--ease-pop)}
+.gh-dd.open .gh-dd-arrow{transform:rotate(180deg)}
+.gh-dd-list{position:absolute;top:calc(100% + 7px);left:0;z-index:1400;width:max-content;min-width:100%;max-width:min(330px,92vw);max-height:272px;overflow:auto;margin:0;padding:6px;list-style:none;
+  background:var(--hd-panel);border:2px solid var(--hd-line);border-radius:var(--hd-r-md);box-shadow:var(--hd-shadow-lg);transform-origin:top center;animation:ghDdIn .26s var(--ease-pop) both}
+@keyframes ghDdIn{from{opacity:0;transform:translateY(-8px) scaleY(.9)}to{opacity:1;transform:none}}
+.gh-dd-item{display:flex;align-items:center;gap:8px;width:100%;padding:9px 11px;cursor:pointer;text-align:left;
+  background:transparent;border:0;border-radius:var(--hd-r-xs);color:var(--hd-field-text);font:600 13.5px/1.35 var(--font-marker);
+  animation:ghDdItem .3s var(--ease-pop) both;animation-delay:calc(var(--i,0)*28ms)}
+@keyframes ghDdItem{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:none}}
+.gh-dd-item:hover,.gh-dd-item:focus-visible{background:color-mix(in srgb,var(--hd-gold) 22%,transparent)}
+.gh-dd-item[aria-selected="true"]{background:color-mix(in srgb,var(--hd-gold) 30%,transparent);box-shadow:inset 3px 0 0 var(--hd-gold)}
+.gh-dd-item:disabled{opacity:.5;cursor:not-allowed}
+.gh-dd-native{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important;overflow:hidden}
+.qo-row .gh-dd{flex:0 1 auto;min-width:132px;max-width:52%}
+.qo-row .gh-dd-btn{width:100%}
+.event-selector .gh-dd{flex:1 1 240px;min-width:min(240px,100%)}
+.event-selector .gh-dd-btn{width:100%}
+.mbox .gh-dd{width:100%}
+.mbox .gh-dd-btn{width:100%}
+.mbox .gh-dd-btn{background-color:var(--hd-field);color:var(--hd-field-text)}
+.mbox .gh-dd-list{background:var(--hd-panel)}
+.mbox .gh-dd-item{color:var(--hd-field-text)}
+.qo-row .gh-dd-btn,.qo-row .gh-dd-list{position:relative}
+.qo-row .gh-dd-list{position:absolute}
+.quick-toggle input{width:22px;height:22px;accent-color:var(--hd-coral);flex:0 0 auto}
+@media (max-width:500px){.event-selector .gh-dd{grid-column:1;width:100%}}
+/* родной select (фолбэк без JS): стрелка видна всегда, тема учитывается */
+.event-selector select{background-color:var(--gp-panel2,var(--hd-field));background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e9b44c' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9l8 8 8-8'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;background-size:15px}
+html[data-theme="light"] .event-selector select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23241d2e' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9l8 8 8-8'/%3E%3C/svg%3E")}
+/* --- панель быстрой крутки и пула (вместо секции «О баннере») --- */
+:is(#page-genshin,#page-zzz,#page-nte) .pullopts-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:12px;padding:11px 14px;
+  background:var(--gp-panel);color:var(--gp-text);border:2px solid var(--hd-line);border-radius:var(--hd-r-md);box-shadow:var(--hd-shadow-sm)}
+:is(#page-genshin,#page-zzz,#page-nte) .pullopts-bar .quick-toggle{display:inline-flex;align-items:center;gap:9px;cursor:pointer;font:600 14px/1.3 var(--font-marker)}
+:is(#page-genshin,#page-zzz,#page-nte) .pullopts-bar .detail-rates{flex:1 1 100%;font:700 17px/1.35 var(--font-hand);color:var(--gp-muted)}
+/* --- пул наград в модалке: картинки как в мастерской, по теме страницы --- */
+.pool-info{color:var(--gp-text,var(--hd-field-text))}
+.pool-info h3{font:700 19px/1.3 var(--font-marker);color:var(--gp-accent,var(--hd-gold));margin:16px 0 8px}
+.pool-info .rw-card{background:var(--gp-panel2,var(--hd-field));border:2px solid var(--hd-line);border-radius:var(--hd-r-md);color:var(--gp-text,var(--hd-field-text))}
+.pool-info .rw-card figcaption b{font-family:var(--font-marker)}
+.mbox .pool-info .rw-card{background:var(--hd-field);color:var(--hd-field-text);border-color:var(--hd-line)}
+/* --- оставшийся текст экранов круток --- */
+:is(#page-genshin,#page-zzz,#page-nte) .balbox{font-family:var(--font-marker)!important}
+:is(#page-genshin,#page-zzz,#page-nte) .balbox>span{color:var(--gp-muted)!important}
+:is(#page-genshin,#page-zzz,#page-nte) .chapter-mark{font:700 17px/1.3 var(--font-hand)!important;color:var(--gp-accent)!important;opacity:.9!important;letter-spacing:.02em!important}
+:is(#page-genshin,#page-zzz,#page-nte) .bstage .scene-kicker{font-size:19px!important}
+#page-zzz .btabs::before{font:700 18px/1.3 var(--font-hand)!important;color:var(--gp-accent)!important;letter-spacing:.02em!important}
+:is(#page-genshin,#page-zzz,#page-nte) .pull-dock .pullbtns small{font-family:var(--font-marker);font-size:11px;opacity:.88}
+:is(#page-genshin,#page-zzz,#page-nte) .filters label{font-family:var(--font-marker);color:var(--gp-text)}
+:is(#page-genshin,#page-zzz,#page-nte) .tbl-wrap table{font-family:var(--font-marker);font-size:13px}
+:is(#page-genshin,#page-zzz,#page-nte) .collection-count{font-family:var(--font-marker);color:var(--gp-muted)}
+/* --- экран поля NTE: только обвязка вокруг поля --- */
+#page-nte .f72-shell{position:relative;border:3px solid var(--hd-line);border-radius:var(--hd-r-lg);box-shadow:var(--hd-shadow-lg);background:var(--gp-panel);color:var(--gp-text);padding:clamp(16px,3vw,30px)}
+#page-nte .f72-shell::before{content:"";position:absolute;top:-13px;left:52px;width:140px;height:25px;z-index:6;pointer-events:none;transform:rotate(-4deg);
+  background:repeating-linear-gradient(45deg,rgba(233,180,76,.78) 0 9px,rgba(244,232,207,.78) 9px 18px);border:1px dashed rgba(23,18,33,.55);border-radius:3px}
+#page-nte .f72-header h2{font:700 clamp(26px,4vw,38px)/1.15 var(--font-marker);color:var(--gp-text)}
+#page-nte .f72-overline{font:700 19px/1.3 var(--font-hand);color:var(--gp-accent);letter-spacing:.02em}
+#page-nte .f72-sub{font-family:var(--font-marker);color:var(--gp-muted)}
+#page-nte .f72-stats>div{border:2px solid var(--hd-line);border-radius:var(--hd-r-xs);background:var(--gp-panel2);box-shadow:var(--hd-shadow-sm)}
+#page-nte .f72-stats small{font-family:var(--font-hand);font-size:16px;color:var(--gp-muted)}
+#page-nte .f72-stats b{font-family:var(--font-marker);color:var(--gp-accent)}
+#page-nte .f72-message{border:2px solid var(--hd-line);border-radius:var(--hd-r-md);background:var(--gp-panel2);box-shadow:var(--hd-shadow-sm);color:var(--gp-text)}
+#page-nte .f72-message small{font:700 16px/1.3 var(--font-hand);color:var(--gp-accent)}
+#page-nte .f72-message strong{font-family:var(--font-marker)}
+#page-nte .f72-toolbar{border:2px dashed var(--hd-line-soft);border-radius:var(--hd-r-md);padding:10px 12px}
+#page-nte .f72-speed label{font:700 18px/1.3 var(--font-hand);color:var(--gp-accent)}
+#page-nte .model-note>summary{font:700 19px/1.3 var(--font-hand);color:var(--gp-accent)}
+#page-nte .f72-box{background:var(--gp-panel2);color:var(--gp-text);border:2px solid var(--hd-line);border-radius:var(--hd-r-md);box-shadow:var(--hd-shadow-sm);font-family:var(--font-marker)}
+#page-nte .f72-box b{color:var(--gp-accent);font-family:var(--font-marker)}
+#page-nte .fair-chase{font-family:var(--font-marker);color:var(--gp-text)}
+@media (prefers-reduced-motion:reduce){
+  .gh-dd-list,.gh-dd-item{animation:none!important}
+  .gh-dd-arrow{transition:none}
+}

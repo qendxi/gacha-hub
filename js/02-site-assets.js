@@ -462,16 +462,20 @@ function poolOf(g,bn,rar,excl){
  return l.filter(i=>!excl.includes(i.n));
 }
 function fairPoolDescription(g,bn,S){
- const format=arr=>arr.length?arr.map(x=>esc(nm(x))).join(' · '):'—';
+ const asItems=a=>(a||[]).map(x=>typeof x==='string'?byNames(g,[x])[0]:x).filter(Boolean);
  const f=byNames(g,bn.feat5(S)),feat4=byNames(g,bn.feat4||[]);let top,mid,low;
  if(g.key==='nte'){
   top=bn.id==='arc'?byNames(g,NT_ARC_STD):bn.id==='std'?byNames(g,bn.std5):f;
   mid=g.items.filter(x=>x.r==='mid'&&(bn.id==='arc'?x.t==='arc':bn.id==='limited'?x.t==='arc'||(x.t==='agent'&&(bn.feat4||[]).includes(x.n)):['agent','arc'].includes(x.t)));
   low=NTE_B_ARCS;
  }else{top=poolOf(g,bn,'top',[]);mid=poolOf(g,bn,'mid',[]);low=poolOf(g,bn,'low',[])}
- return `<div class="pool-info"><p>Здесь показан пул этой симуляции. Ивентовые составы: примеры, а не текущая ротация. Для «Хроник» состав и правила упрощены.</p><h3>UP · TOP</h3><p>${format(f)}</p><h3>UP · MID</h3><p>${format(feat4)}</p><h3>Остальной пул TOP</h3><p>${format(top)}</p><h3>MID</h3><p>${format(mid)}</p><h3>LOW</h3><p>${format(low)}</p><p>Пулы на основе проверенных источников; новые игровые обновления могут ещё не учитываться.</p><p><a href="https://genshin-impact.fandom.com/wiki/Wanderlust_Invocation" target="_blank" rel="noopener">Genshin Wiki</a> · <a href="https://zenless-zone-zero.fandom.com/wiki/Star-Studded_Cast" target="_blank" rel="noopener">ZZZ Wiki</a> · <a href="https://neverness-to-everness.fandom.com/wiki/Strange_Encounters" target="_blank" rel="noopener">NTE Wiki</a> · <a href="https://neverness-to-everness.fandom.com/wiki/Tiger_Special/2026-04-29" target="_blank" rel="noopener">Tiger Special</a></p></div>`;
+ const card=it=>{const src=it&&it.img?imgOf(g,it).card:'';const col=g.rc?g.rc[it.r]:'#999';
+  return '<figure class="rw-card pool-card"><div class="rw-img">'+(src?'<img src="'+esc(src)+'" alt="" loading="lazy" onerror="this.remove()">':'<svg class="ph-icon" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M3 17l5-4 4 3 3-2 6 4"/></svg>')+'</div><figcaption><b>'+esc(nm(it))+'</b><span class="rw-badges"><i class="rw-rar" style="--rc:'+col+'">'+esc(rarLabel(g,it.r))+'</i><em>'+esc(it.t||'')+(it.el?' · '+esc(it.el):'')+'</em></span></figcaption></figure>'};
+ const group=(title,arr)=>{const items=asItems(arr);return items.length?'<h3>'+title+'</h3><div class="rw-grid pool-grid">'+items.map(card).join('')+'</div>':''};
+ return '<div class="pool-info"><p>Здесь показан пул этой симуляции. Ивентовые составы: примеры, а не текущая ротация. Для «Хроник» состав и правила упрощены.</p>'
+  +group('UP · TOP',f)+group('UP · MID',feat4)+group('Остальной пул TOP',top)+group('MID',mid)+group('LOW',low)
+  +'<p>Пулы на основе проверенных источников; новые игровые обновления могут ещё не учитываться.</p><p><a href="https://genshin-impact.fandom.com/wiki/Wanderlust_Invocation" target="_blank" rel="noopener">Genshin Wiki</a> · <a href="https://zenless-zone-zero.fandom.com/wiki/Star-Studded_Cast" target="_blank" rel="noopener">ZZZ Wiki</a> · <a href="https://neverness-to-everness.fandom.com/wiki/Strange_Encounters" target="_blank" rel="noopener">NTE Wiki</a> · <a href="https://neverness-to-everness.fandom.com/wiki/Tiger_Special/2026-04-29" target="_blank" rel="noopener">Tiger Special</a></p></div>';
 }
-
 function metaOf(rec) {
   if (rec.t === 'weapon') return rec.wp;
   if (rec.t === 'arc') return 'Arc · ' + rec.el;
@@ -1731,16 +1735,14 @@ function buildGame(g) {
         </div>
       </div>
       <div class="sel50" id="sel-${k}" style="display:none"></div>
-      <details class="advanced"><summary>${G.lang==='ru'?'О баннере и настройки':'Banner details & settings'}</summary><div class="advanced-content">
+      <div class="pullopts-bar">
+        <label class="quick-toggle"><input type="checkbox" data-act="quick" ${ui(k).quick ? 'checked' : ''}> <span>${t('quick')}</span></label>
+        <button class="btn small" data-act="open" data-v="pool">${G.lang==='ru'?'Пул наград':'Item pool'}</button>
+        <button class="btn small ghost" data-act="open" data-v="pity">${t('pity')}</button>
+        <button class="btn small ghost" data-act="open" data-v="bset">${t('bset')}</button>
         <div class="detail-rates" id="rates-${k}"></div>
-        <div class="panel pity" id="pt-${k}"></div>
-        <div class="pullopts">
-          <label><input type="checkbox" data-act="quick" ${ui(k).quick ? 'checked' : ''}> ${t('quick')}</label>
-          <button class="btn small" data-act="open" data-v="pity">${t('pity')}</button>
-          <button class="btn small" data-act="open" data-v="pool">${G.lang==='ru'?'Пул наград':'Item pool'}</button>
-          <button class="btn small" data-act="open" data-v="bset">${t('bset')}</button>
-        </div>
-      </div></details>
+        <div class="panel pity" id="pt-${k}" hidden></div>
+      </div>
     </section>
 
     <section data-p="hist" hidden>
