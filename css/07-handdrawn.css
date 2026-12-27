@@ -1233,3 +1233,13 @@ html[data-theme="light"] #page-art{background:radial-gradient(ellipse at 80% 0%,
   .hero-rays,.f72-rays{animation:none!important}
   :is(#page-custom .ws-empty,.builder-empty)::after{animation:none!important}
 }
+
+/* Оптимизация скролла: зерно без blend-режима, без backdrop-blur внутри скролл-контейнеров */
+body::before{mix-blend-mode:normal!important}
+html[data-theme="light"] body::before{mix-blend-mode:normal!important}
+.panel{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.qo-backdrop{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.pro-planner,.bl-overlay,.ov-grid{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+@media (max-width:760px){
+  #page-home .hub-v2-brandmark{animation:none!important}
+}
