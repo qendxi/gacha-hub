@@ -77,7 +77,7 @@ document.getElementById('site-nav').addEventListener('click',hubNavGoGuard);
 document.addEventListener('click',e=>{const d=document.getElementById('site-nav-switch');if(d?.open&&!d.contains(e.target))d.open=false;});
 document.addEventListener('keydown',e=>{const d=document.getElementById('site-nav-switch');if(e.key==='Escape'&&d?.open){d.open=false;d.querySelector('summary')?.focus();}});
 
-const ROUTES = ['home', 'genshin', 'zzz', 'nte', 'custom', 'art', 'games', 'cards', 'account', 'privacy', 'terms'];
+const ROUTES = ['home', 'genshin', 'zzz', 'nte', 'custom', 'art', 'games', 'cards', 'account', 'privacy', 'terms', 'play', 'feed', 'tiers', 'arena', 'wallpapers'];
 function route() {
   let h = (location.hash || '#/home').replace(/^#\/?/, '') || 'home';
   let pubToken = null;
@@ -102,6 +102,7 @@ function route() {
   else if (h === 'custom') { refreshCustom(); if (pubToken && typeof window.__pubOpenToken === 'function') window.__pubOpenToken(pubToken); }
   else if (h === 'privacy' || h === 'terms') renderLegal();
   else if (h === 'account') { /* отдельная страница аккаунта: разметка статична, вид обновляет 11-account.js */ }
+  else if (h==='play'||h==='feed'||h==='tiers'||h==='arena'||h==='wallpapers') { /* разделы без круток: рендер в js/16-sections.js */ }
   else { const g = GAMES[h]; ui(h); refreshGame(g); ensureImages(g); }
   hubCurrentRoute=h;hubNavSync(h);
   if(changed){pg.tabIndex=-1;try{pg.focus({preventScroll:true})}catch(_){ /* фокус на страницу не встал — не критично */ }}
