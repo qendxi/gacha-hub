@@ -25,6 +25,7 @@
 <link rel="stylesheet" href="css/06-home-visuals.css">
 <link rel="stylesheet" href="css/07-handdrawn.css">
 <link rel="stylesheet" href="css/08-sections.css">
+<link rel="stylesheet" href="css/09-cinematic.css">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -203,6 +204,7 @@
   <div class="qo-spage" data-spage="pulls" hidden>
     <div class="qo-rows">
       <label class="qo-row"><span data-i="setFast">Показывать результат сразу</span><input type="checkbox" id="tgl-fastresult"></label>
+      <label class="qo-row"><span data-i="setCine">Кинематографичные крутки (3D)</span><input type="checkbox" id="tgl-cine" checked></label>
       <p class="small-note" data-i="setFastNote">Без пошагового раскрытия: сетка наград появляется мгновенно.</p>
     </div>
   </div>
@@ -236,5 +238,16 @@
 <script src="js/14-handdrawn.js"></script>
 <script src="js/15-dropdown.js"></script>
 <script src="js/16-sections.js"></script>
+<script src="js/vendor/three.min.js"></script>
+<script src="js/vendor/CopyShader.js"></script>
+<script src="js/vendor/LuminosityHighPassShader.js"></script>
+<script src="js/vendor/EffectComposer.js"></script>
+<script src="js/vendor/RenderPass.js"></script>
+<script src="js/vendor/ShaderPass.js"></script>
+<script src="js/vendor/UnrealBloomPass.js"></script>
+<script src="js/vendor/gsap.min.js"></script>
+<script src="js/17-cine-audio.js"></script>
+<script src="js/18-cinematic.js"></script>
+<script src="js/19-cine-zzz.js"></script>
 </body>
 </html>

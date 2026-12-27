@@ -3,7 +3,7 @@
 (function(){
   var D=document.documentElement;
   function def(k,v){if(G[k]==null)G[k]=v;}
-  def('animSpeed','normal');def('bgs',true);def('fastResult',false);def('uiSound',false);def('sig5',true);def('confirmReset',true);def('nteVideo',true);
+  def('animSpeed','normal');def('bgs',true);def('fastResult',false);def('cine',true);def('uiSound',false);def('sig5',true);def('confirmReset',true);def('nteVideo',true);
   function applyNewLook(){D.dataset.animSpeed=G.animSpeed;D.dataset.bgs=G.bgs?'on':'off';}
   applyNewLook();
   var _sfx=sfx;
@@ -12,12 +12,13 @@
   bind('sel-anim','change',function(e){G.animSpeed=e.target.value;saveG();});
   bind('tgl-bgs','change',function(e){G.bgs=e.target.checked;saveG();applyNewLook();});
   bind('tgl-fastresult','change',function(e){G.fastResult=e.target.checked;saveG();});
+  bind('tgl-cine','change',function(e){G.cine=e.target.checked;saveG();});
   bind('tgl-uisound','change',function(e){G.uiSound=e.target.checked;saveG();});
   bind('tgl-sig5','change',function(e){G.sig5=e.target.checked;saveG();});
   bind('tgl-confirm','change',function(e){G.confirmReset=e.target.checked;saveG();});
   bind('tgl-ntevideo','change',function(e){G.nteVideo=e.target.checked;saveG();});
   var sa=document.getElementById('sel-anim');if(sa)sa.value=G.animSpeed;
-  [['tgl-bgs','bgs'],['tgl-fastresult','fastResult'],['tgl-uisound','uiSound'],['tgl-sig5','sig5'],['tgl-confirm','confirmReset'],['tgl-ntevideo','nteVideo']].forEach(function(p){var el=document.getElementById(p[0]);if(el)el.checked=!!G[p[1]];});
+  [['tgl-bgs','bgs'],['tgl-fastresult','fastResult'],['tgl-cine','cine'],['tgl-uisound','uiSound'],['tgl-sig5','sig5'],['tgl-confirm','confirmReset'],['tgl-ntevideo','nteVideo']].forEach(function(p){var el=document.getElementById(p[0]);if(el)el.checked=!!G[p[1]];});
   document.addEventListener('click',function(e){
     var p=e.target.closest('.qo-pill');if(!p)return;
     var n=p.getAttribute('data-spage');
