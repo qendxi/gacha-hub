@@ -509,31 +509,43 @@ function openCropDialog(file, aspect, onDone) {
   const range = v.querySelector('.crop-range');
   frame.style.aspectRatio = String(aspect);
   const st = { natW: 0, natH: 0, zoom: 1, x: 0, y: 0 };
-  let FW = 0, FH = 0, lastBs = 0;
+  let FW = 0, FH = 0, baseW = 0, baseH = 0, rafId = 0;
   function measureFrame() { FW = frame.clientWidth; FH = frame.clientHeight; }
+  /* Кадрирование только transform: картинка отрисована в базовом cover-размере (zoom=1),
+     масштаб — через scale, сдвиг — через translate3d. Никаких width/height на драге/зуме. */
   function baseScale() { return Math.max(FW / st.natW, FH / st.natH); }
   function clampPos() {
-    const bs = baseScale() * st.zoom;
-    st.x = Math.min(0, Math.max(FW - st.natW * bs, st.x));
-    st.y = Math.min(0, Math.max(FH - st.natH * bs, st.y));
+    const w = baseW * st.zoom, h = baseH * st.zoom;
+    st.x = Math.min(0, Math.max(FW - w, st.x));
+    st.y = Math.min(0, Math.max(FH - h, st.y));
   }
-  function render() {
-    if (!st.natW) return;
-    if (!FW || !FH) measureFrame();
+  function applySize() {
+    const bs = baseScale();
+    baseW = st.natW * bs; baseH = st.natH * bs;
+    img.style.width = baseW + 'px';
+    img.style.height = baseH + 'px';
+  }
+  function renderNow() {
+    if (!st.natW || !baseW) return;
     clampPos();
-    const bs = baseScale() * st.zoom;
-    if (Math.abs(bs - lastBs) > 0.00001) {
-      lastBs = bs;
-      img.style.width = (st.natW * bs) + 'px';
-      img.style.height = (st.natH * bs) + 'px';
-    }
-    img.style.transform = 'translate3d(' + st.x + 'px,' + st.y + 'px,0)';
+    img.style.transform = 'translate3d(' + Math.round(st.x) + 'px,' + Math.round(st.y) + 'px,0) scale(' + st.zoom + ')';
+  }
+  function render() { /* coalescing: несколько pointermove за кадр — один рендер */
+    if (rafId) return;
+    rafId = requestAnimationFrame(() => { rafId = 0; renderNow(); });
   }
   function center() {
     measureFrame();
-    const bs = baseScale() * st.zoom;
-    st.x = (FW - st.natW * bs) / 2;
-    st.y = (FH - st.natH * bs) / 2;
+    applySize();
+    st.x = (FW - baseW * st.zoom) / 2;
+    st.y = (FH - baseH * st.zoom) / 2;
+    renderNow();
+  }
+  function setZoom(z) { /* зум от центра рамки — картинка не «прыгает» под курсором */
+    const ix = (FW / 2 - st.x) / st.zoom, iy = (FH / 2 - st.y) / st.zoom;
+    st.zoom = Math.min(3, Math.max(1, z));
+    st.x = FW / 2 - ix * st.zoom;
+    st.y = FH / 2 - iy * st.zoom;
     render();
   }
   img.onload = () => { st.natW = img.naturalWidth; st.natH = img.naturalHeight; if (st.natW) center(); };
@@ -552,11 +564,13 @@ function openCropDialog(file, aspect, onDone) {
   const endDrag = () => { drag = null; };
   frame.addEventListener('pointerup', endDrag);
   frame.addEventListener('pointercancel', endDrag);
-  range.addEventListener('input', () => { st.zoom = Number(range.value) / 100; render(); });
-  const onResize = () => { measureFrame(); lastBs = 0; render(); };
+  let lastRangeZ = 1;
+  range.addEventListener('input', () => { const z = Number(range.value) / 100; if (z !== lastRangeZ) { lastRangeZ = z; setZoom(z); } });
+  const onResize = () => { if (!st.natW) return; measureFrame(); applySize(); renderNow(); };
   window.addEventListener('resize', onResize);
   let finished = false;
   function cleanup() {
+    if (rafId) cancelAnimationFrame(rafId);
     window.removeEventListener('resize', onResize);
     try { URL.revokeObjectURL(url); } catch (e) { /* objectURL уже отозван или неизвестен — молчим */ }
     v.remove();
