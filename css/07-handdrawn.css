@@ -1110,3 +1110,61 @@ html body #page-custom #md-custom .btn.ghost{color:var(--hd-field-text)!importan
 .qo-card .qo-page .panel{background:var(--hd-field);border:2px solid var(--hd-line);border-radius:var(--hd-r-md);
   box-shadow:var(--hd-shadow-sm);color:var(--hd-field-text)}
 .qo-card .st-card{background:color-mix(in srgb,var(--hd-field-text) 6%,var(--hd-field));border:2px solid var(--hd-line);border-radius:var(--hd-r-md)}
+
+/* Этап 12g — финальная полировка: мобильная сетка сцены, редизайн карточек круток, планировщик, достижения, статистика/история вкладок игр */
+@media (max-width:900px){
+  :is(#page-genshin,#page-zzz,#page-nte) section[data-p="pull"]{
+    grid-template-columns:minmax(0,1fr)!important;
+    grid-template-areas:"chapter" "btabs" "stage" "dock" "opts" "eventsel" "sel50"!important}
+  :is(#page-genshin,#page-zzz,#page-nte) .chapter-title{height:auto;align-items:center;text-align:center}
+}
+@media (max-width:560px){
+  :is(#page-genshin,#page-zzz,#page-nte) .pull-dock{flex-wrap:wrap!important}
+  :is(#page-genshin,#page-zzz,#page-nte) .pull-dock .pity{flex:1 1 100%!important}
+  :is(#page-genshin,#page-zzz,#page-nte) .pull-dock .dock-actions{flex:1 1 100%!important;width:100%!important}
+  :is(#page-genshin,#page-zzz,#page-nte) .pull-dock .dock-actions>*{flex:1 1 0}
+}
+.gcard{background:var(--hd-panel);border:2px solid var(--hd-line);border-radius:var(--hd-r-md);
+  box-shadow:5px 5px 0 color-mix(in srgb,var(--rc,#e9b44c) 55%,var(--hd-line));color:var(--hd-field-text)}
+.gcard::before{animation:none!important}
+.gcard.r-top{border:3px solid var(--rc,#e9b44c);box-shadow:6px 6px 0 color-mix(in srgb,var(--rc,#e9b44c) 70%,var(--hd-line)),0 0 34px color-mix(in srgb,var(--rc,#e9b44c) 45%,transparent)}
+.gcard .gc-shade{background:linear-gradient(180deg,transparent 42%,rgba(23,18,33,.55) 76%,rgba(23,18,33,.9))}
+.gcard .gc-name{font-family:var(--font-marker);color:var(--hd-paper)}
+.gcard .gc-meta,.gcard .gc-cap{color:color-mix(in srgb,var(--hd-paper) 78%,transparent)}
+.gcard .gc-ini{font-family:var(--font-hand);color:color-mix(in srgb,var(--hd-paper) 55%,transparent)}
+.gcard .gc-rar{background:var(--hd-paper);color:var(--hd-ink);border:2px solid var(--hd-line);border-radius:var(--hd-r-xs);
+  box-shadow:var(--hd-shadow-sm);font-family:var(--font-marker);transform:rotate(-4deg)}
+.gcard .gc-tag{background:var(--hd-coral);color:var(--hd-ink);border:2px solid var(--hd-line);border-radius:var(--hd-r-xs);
+  box-shadow:var(--hd-shadow-sm);font-family:var(--font-marker);transform:rotate(2deg)}
+.gcard .gc-new{background:var(--hd-gold);color:var(--hd-ink);border:2px solid var(--hd-line);border-radius:var(--hd-r-xs);
+  box-shadow:var(--hd-shadow-sm);font-family:var(--font-marker);transform:rotate(3deg)}
+.gcard .poster-card-btn{background:var(--hd-field);color:var(--hd-field-text);border:2px solid var(--hd-line);
+  border-radius:var(--hd-r-xs);box-shadow:var(--hd-shadow-sm);font-family:var(--font-marker)}
+.pro-planner{background:color-mix(in srgb,var(--hd-ink) 72%,transparent)}
+.pro-planner .pp-window{background:var(--hd-panel);border:2px solid var(--hd-line);border-radius:var(--hd-r-lg);
+  box-shadow:var(--hd-shadow-lg);color:var(--hd-field-text);scrollbar-gutter:stable}
+.pro-planner .pp-head h2{font-family:var(--font-marker);color:var(--hd-field-text)}
+.pro-planner .pp-head p,.pro-planner .pp-card label{color:var(--hd-field-muted)}
+.pro-planner .pp-card{background:var(--hd-field);border:2px solid var(--hd-line);border-radius:var(--hd-r-md);
+  box-shadow:var(--hd-shadow-sm);color:var(--hd-field-text)}
+.pro-planner .pp-section-head h3{font-family:var(--font-marker);color:var(--hd-field-text)}
+.pro-planner .pp-card input:not([type=checkbox]):not([type=radio]):not([type=range]),
+.pro-planner .pp-card select{background:var(--hd-panel);color:var(--hd-field-text);border:2px solid var(--hd-line);
+  border-radius:var(--hd-r-xs);box-shadow:var(--hd-shadow-sm)}
+.pro-planner .pp-insights{color:var(--hd-field-muted);border-top-color:color-mix(in srgb,var(--hd-field-text) 18%,transparent)}
+.extra-box{background:var(--hd-panel);border:2px solid var(--hd-line);border-radius:var(--hd-r-lg);
+  box-shadow:var(--hd-shadow-lg);color:var(--hd-field-text);scrollbar-gutter:stable}
+.extra-box h2{font-family:var(--font-marker);color:var(--hd-field-text)}
+.extra-close{background:var(--hd-field);color:var(--hd-field-text);border:2px solid var(--hd-line);
+  border-radius:var(--hd-r-xs);box-shadow:var(--hd-shadow-sm)}
+.achievement-list>*{background:var(--hd-field);border:2px solid var(--hd-line);border-radius:var(--hd-r-md);
+  box-shadow:var(--hd-shadow-sm);color:var(--hd-field-text)}
+:is(#page-genshin,#page-zzz,#page-nte) section[data-p="stats"],:is(#page-genshin,#page-zzz,#page-nte) section[data-p="hist"]{color:var(--gp-text)}
+:is(#page-genshin,#page-zzz,#page-nte) section[data-p="stats"] :is(h2,h3),:is(#page-genshin,#page-zzz,#page-nte) section[data-p="hist"] :is(h2,h3){font-family:var(--font-marker);color:var(--gp-text)}
+:is(#page-genshin,#page-zzz,#page-nte) section[data-p="stats"] .panel,:is(#page-genshin,#page-zzz,#page-nte) section[data-p="hist"] .panel{
+  background:var(--gp-panel);border:2px solid var(--hd-line);border-radius:var(--hd-r-md);box-shadow:var(--hd-shadow-sm);color:var(--gp-text)}
+@media (max-width:900px){
+  :is(#page-genshin,#page-zzz,#page-nte) .bstage .bs-title{max-width:100%!important;overflow-wrap:break-word!important}
+}
+.pro-planner .pp-result-card,.pro-planner .pp-note{background:var(--hd-field);border:2px solid var(--hd-line);
+  border-radius:var(--hd-r-md);box-shadow:var(--hd-shadow-sm);color:var(--hd-field-text)}
