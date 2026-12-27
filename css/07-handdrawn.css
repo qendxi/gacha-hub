@@ -1061,3 +1061,12 @@ html body #page-custom #md-custom .btn.ghost{color:var(--hd-field-text)!importan
 #page-custom .citem-upload{border:2px dashed var(--hd-line);background:var(--hd-field);color:var(--hd-field-text);
   border-radius:var(--hd-r-xs);font-family:var(--font-marker)}
 #page-custom .citem-upload:hover{background:color-mix(in srgb,var(--gp-accent) 18%,var(--hd-field))}
+
+/* Этап 12e-fix5 — диалог кадрирования: без внутреннего скролла (полоса справа не должна то появляться, то пропадать при драге ползунка) */
+.ws-preview-box{scrollbar-gutter:stable}
+.crop-overlay{overflow:hidden}
+.crop-box{overflow:hidden;max-height:calc(100dvh - 36px);display:flex;flex-direction:column;
+  width:min(640px,100%,max(240px,calc((100dvh - 210px) * var(--crop-aspect,1))))}
+.crop-box .crop-frame{flex-shrink:1;min-height:0}
+.crop-range{touch-action:none}
+.mbox{scrollbar-gutter:stable}

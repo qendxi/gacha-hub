@@ -508,6 +508,7 @@ function openCropDialog(file, aspect, onDone) {
   const frame = v.querySelector('.crop-frame');
   const range = v.querySelector('.crop-range');
   frame.style.aspectRatio = String(aspect);
+  v.style.setProperty('--crop-aspect', String(aspect));
   const st = { natW: 0, natH: 0, zoom: 1, x: 0, y: 0 };
   let FW = 0, FH = 0, baseW = 0, baseH = 0, rafId = 0;
   function measureFrame() { FW = frame.clientWidth; FH = frame.clientHeight; }
