@@ -509,26 +509,31 @@ function openCropDialog(file, aspect, onDone) {
   const range = v.querySelector('.crop-range');
   frame.style.aspectRatio = String(aspect);
   const st = { natW: 0, natH: 0, zoom: 1, x: 0, y: 0 };
-  function baseScale() { return Math.max(frame.clientWidth / st.natW, frame.clientHeight / st.natH); }
+  let FW = 0, FH = 0, lastBs = 0;
+  function measureFrame() { FW = frame.clientWidth; FH = frame.clientHeight; }
+  function baseScale() { return Math.max(FW / st.natW, FH / st.natH); }
   function clampPos() {
-    const fw = frame.clientWidth, fh = frame.clientHeight;
     const bs = baseScale() * st.zoom;
-    st.x = Math.min(0, Math.max(fw - st.natW * bs, st.x));
-    st.y = Math.min(0, Math.max(fh - st.natH * bs, st.y));
+    st.x = Math.min(0, Math.max(FW - st.natW * bs, st.x));
+    st.y = Math.min(0, Math.max(FH - st.natH * bs, st.y));
   }
   function render() {
     if (!st.natW) return;
+    if (!FW || !FH) measureFrame();
     clampPos();
     const bs = baseScale() * st.zoom;
-    img.style.width = (st.natW * bs) + 'px';
-    img.style.height = (st.natH * bs) + 'px';
-    img.style.transform = 'translate(' + st.x + 'px,' + st.y + 'px)';
+    if (Math.abs(bs - lastBs) > 0.00001) {
+      lastBs = bs;
+      img.style.width = (st.natW * bs) + 'px';
+      img.style.height = (st.natH * bs) + 'px';
+    }
+    img.style.transform = 'translate3d(' + st.x + 'px,' + st.y + 'px,0)';
   }
   function center() {
-    const fw = frame.clientWidth, fh = frame.clientHeight;
+    measureFrame();
     const bs = baseScale() * st.zoom;
-    st.x = (fw - st.natW * bs) / 2;
-    st.y = (fh - st.natH * bs) / 2;
+    st.x = (FW - st.natW * bs) / 2;
+    st.y = (FH - st.natH * bs) / 2;
     render();
   }
   img.onload = () => { st.natW = img.naturalWidth; st.natH = img.naturalHeight; if (st.natW) center(); };
@@ -548,7 +553,7 @@ function openCropDialog(file, aspect, onDone) {
   frame.addEventListener('pointerup', endDrag);
   frame.addEventListener('pointercancel', endDrag);
   range.addEventListener('input', () => { st.zoom = Number(range.value) / 100; render(); });
-  const onResize = () => render();
+  const onResize = () => { measureFrame(); lastBs = 0; render(); };
   window.addEventListener('resize', onResize);
   let finished = false;
   function cleanup() {

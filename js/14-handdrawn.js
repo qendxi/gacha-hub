@@ -62,4 +62,19 @@
   } else {
     paintAllRanges();
   }
+  /* ползунки, созданные динамически после загрузки (кадрирование, модалки), красим при появлении */
+  if(window.MutationObserver && document.body){
+    var rangeMo = new MutationObserver(function(muts){
+      for(var i=0;i<muts.length;i++){
+        var nodes = muts[i].addedNodes;
+        for(var j=0;j<nodes.length;j++){
+          var n = nodes[j];
+          if(n.nodeType !== 1) continue;
+          if(n.matches && n.matches('input[type=range]')) paintRange(n);
+          else if(n.querySelectorAll) paintAllRanges(n);
+        }
+      }
+    });
+    rangeMo.observe(document.body, {childList:true, subtree:true});
+  }
 })();

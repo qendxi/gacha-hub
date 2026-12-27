@@ -2,6 +2,13 @@
   'use strict';
   var CHEVRON = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9l8 8 8-8"/></svg>';
 
+  function detachList(w){
+    var l = w._ghList;
+    if(!l) return;
+    l.hidden = true;
+    l.style.cssText = '';
+    if(w.isConnected) w.appendChild(l); else l.remove();
+  }
   function closeAll(except){
     var open = document.querySelectorAll('.gh-dd.open');
     for(var i=0;i<open.length;i++){
@@ -10,8 +17,12 @@
       open[i].classList.remove('up');
       var b = open[i].querySelector('.gh-dd-btn');
       if(b) b.setAttribute('aria-expanded','false');
-      var l = open[i].querySelector('.gh-dd-list');
-      if(l) l.hidden = true;
+      detachList(open[i]);
+    }
+    var orphans = document.querySelectorAll('body > .gh-dd-list');
+    for(var j=0;j<orphans.length;j++){
+      var ow = orphans[j]._ghWrap;
+      if(!ow || !ow.isConnected) orphans[j].remove();
     }
   }
 
@@ -67,30 +78,42 @@
         buildItems();
         syncLabel();
         closeAll(wrap);
-        wrap.classList.remove('up');
         wrap.classList.add('open');
         btn.setAttribute('aria-expanded','true');
-        list.hidden = false;
-        try{
-          var host = wrap, box = null;
-          while(host && host !== document.body){
-            var cs = getComputedStyle(host);
-            if(/(auto|scroll)/.test(cs.overflowY)){ box = host.getBoundingClientRect(); break; }
-            host = host.parentElement;
-          }
-          var wr = wrap.getBoundingClientRect();
-          var topLim = box ? box.top : 0, botLim = box ? box.bottom : window.innerHeight;
-          var lh = list.offsetHeight || 272;
-          if(lh > (botLim - wr.bottom) && (wr.top - topLim) > (botLim - wr.bottom)) wrap.classList.add('up');
-        }catch(e){}
+        placeList();
         var selIt = list.querySelector('[aria-selected="true"]') || list.querySelector('.gh-dd-item');
-        if(selIt){ try{ selIt.scrollIntoView({block:'nearest'}); }catch(e){} }
+        if(selIt){ try{ list.scrollTop = Math.max(0, selIt.offsetTop - (list.clientHeight - selIt.offsetHeight) / 2); }catch(e){} }
+      }
+      function placeList(){
+        /* Портал в body + fixed: список не клипится вложенными скроллерами (редактор, модалки)
+           и не тонет под соседями со своим stacking context; вверх — если не влезает вниз. */
+        wrap.classList.remove('up');
+        if(list.parentNode !== document.body) document.body.appendChild(list);
+        list.hidden = false;
+        list.style.position = 'fixed';
+        list.style.zIndex = '2147483500';
+        var r = btn.getBoundingClientRect();
+        var w = Math.max(r.width, Math.min(430, window.innerWidth * 0.92));
+        list.style.width = w + 'px';
+        list.style.minWidth = '0px';
+        list.style.maxWidth = '92vw';
+        var lh = list.offsetHeight || 272;
+        if((r.bottom + lh + 7 > window.innerHeight) && (r.top - lh - 7 >= 8)){
+          wrap.classList.add('up');
+          list.style.top = 'auto';
+          list.style.bottom = (window.innerHeight - r.top + 7) + 'px';
+        } else {
+          list.style.bottom = 'auto';
+          list.style.top = (r.bottom + 7) + 'px';
+        }
+        var maxL = Math.max(8, window.innerWidth - w - 8);
+        list.style.left = Math.min(Math.max(8, r.left), maxL) + 'px';
       }
       function close(focusBtn){
         wrap.classList.remove('open');
         wrap.classList.remove('up');
         btn.setAttribute('aria-expanded','false');
-        list.hidden = true;
+        detachList(wrap);
         if(focusBtn){ try{ btn.focus(); }catch(e){} }
       }
       function toggle(){ wrap.classList.contains('open') ? close(false) : open(); }
@@ -149,6 +172,8 @@
       sel.setAttribute('aria-hidden','true');
       sel.dataset.ghDd = '1';
       wrap._ghSync = syncLabel;
+      wrap._ghList = list;
+      list._ghWrap = wrap;
       syncLabel();
     }catch(err){
       /* если что-то пошло не так — оставляем родной select как есть */
@@ -161,8 +186,15 @@
   }
 
   document.addEventListener('pointerdown', function(e){
-    if(!e.target.closest || !e.target.closest('.gh-dd')) closeAll(null);
+    if(!e.target.closest) return;
+    if(e.target.closest('.gh-dd') || e.target.closest('.gh-dd-list')) return;
+    closeAll(null);
   }, true);
+  document.addEventListener('scroll', function(e){
+    if(e.target && e.target.closest && e.target.closest('.gh-dd-list')) return;
+    closeAll(null);
+  }, true);
+  window.addEventListener('resize', function(){ closeAll(null); });
   document.addEventListener('keydown', function(e){
     if(e.key === 'Escape') closeAll(null);
   }, true);
