@@ -616,3 +616,89 @@ html[data-theme="light"] .event-selector select{background-image:url("data:image
   .gh-dd-list,.gh-dd-item{animation:none!important}
   .gh-dd-arrow{transition:none}
 }
+
+/* ============================================================
+   Этап 12d-fix5 — тема общей шапки, контрасты вкладок,
+   центровка баннерной части, экран поля NTE (правильные селекторы).
+   ============================================================ */
+/* --- общая шапка #site-nav: тема, а не игра, решает цвета --- */
+#site-nav{background:#211d2e!important;color:#f3ead2!important;border-bottom:2px solid var(--hd-line)!important}
+html[data-theme="light"] #site-nav{background:var(--hd-paper)!important;color:var(--hd-ink)!important}
+#site-nav a{color:inherit!important}
+#site-nav .site-nav-quick{background:var(--hd-field)!important;color:var(--hd-field-text)!important;border:2px solid var(--hd-line)!important}
+/* --- заголовок игры и кнопки шапки страницы --- */
+:is(#page-genshin,#page-zzz,#page-nte) .gtitle{font-family:var(--font-marker)!important;color:var(--gp-text)!important}
+:is(#page-genshin,#page-zzz,#page-nte) .ghead .tool-btn{background:var(--gp-panel2)!important;color:var(--gp-text)!important;border:2px solid var(--hd-line)!important;box-shadow:var(--hd-shadow-sm)}
+/* --- вкладки разделов игры: светлая тема --- */
+html[data-theme="light"] :is(#page-zzz,#page-nte) .gtabs .tb:not(.on){color:#f7ead0!important}
+/* --- вкладки баннеров: активная всегда с тёмным текстом; светлый Genshin без белой подписи --- */
+:is(#page-genshin,#page-zzz,#page-nte) .bt.on{color:var(--hd-ink)!important}
+html[data-theme="light"] #page-genshin .bt:not(.on){color:var(--gp-text)!important}
+/* --- центровка баннерной части всех трёх игр --- */
+:is(#page-genshin,#page-zzz,#page-nte) .gtabs{justify-content:center;width:100%}
+:is(#page-genshin,#page-zzz,#page-nte) section[data-p="pull"]{display:flex!important;flex-direction:column;align-items:center}
+:is(#page-genshin,#page-zzz,#page-nte) .chapter-title{width:100%;max-width:1060px;flex-direction:column;align-items:center;gap:2px;text-align:center}
+:is(#page-genshin,#page-zzz,#page-nte) .btabs{flex-direction:row!important;flex-wrap:wrap;justify-content:center!important;width:100%;max-width:1060px;margin:12px auto 0}
+#page-zzz .btabs::before{flex:1 1 100%;text-align:center}
+#page-zzz .btabs::after{content:none!important}
+:is(#page-genshin,#page-zzz,#page-nte) .event-selector{width:100%;max-width:1060px;margin:12px auto 0}
+:is(#page-genshin,#page-zzz,#page-nte) .bstage{width:100%;max-width:1060px;margin:14px auto 0;overflow:hidden}
+:is(#page-genshin,#page-zzz,#page-nte) .pull-dock{width:100%;max-width:1060px;margin:14px auto 0;display:flex;flex-wrap:wrap;align-items:center;gap:14px}
+:is(#page-genshin,#page-zzz,#page-nte) .pull-dock .pity-brief{flex:1 1 340px;max-width:100%}
+:is(#page-genshin,#page-zzz,#page-nte) .pull-dock .pullbtns{margin-left:auto}
+:is(#page-genshin,#page-zzz,#page-nte) .sel50{width:100%;max-width:1060px;margin:14px auto 0;position:relative!important;
+  background:var(--gp-panel)!important;color:var(--gp-text)!important;border:2px solid var(--hd-line);border-radius:var(--hd-r-md);box-shadow:var(--hd-shadow-sm);font-family:var(--font-marker)}
+:is(#page-genshin,#page-zzz,#page-nte) .sel50 .bar{background:var(--hd-track)}
+:is(#page-genshin,#page-zzz,#page-nte) .sel50 .bar i{background:var(--gp-accent)}
+:is(#page-genshin,#page-zzz,#page-nte) .pullopts-bar{width:100%;max-width:1060px;margin:14px auto 0}
+/* --- сцена: длинный заголовок не вылезает за края и читается на светлом арте --- */
+:is(#page-genshin,#page-zzz,#page-nte) .bs-title{font-size:clamp(28px,4.2vw,52px)!important;line-height:1.07!important;max-width:64%;overflow-wrap:break-word;text-shadow:2px 2px 0 rgba(20,16,30,.45)}
+:is(#page-genshin,#page-zzz,#page-nte) .bs-art{max-height:100%}
+/* --- кнопки панели пула: читаемы в обеих темах на всех играх --- */
+:is(#page-genshin,#page-zzz,#page-nte) .pullopts-bar .btn{background:var(--gp-panel2)!important;color:var(--gp-text)!important;border:2px solid var(--hd-line)!important;box-shadow:var(--hd-shadow-sm)}
+:is(#page-genshin,#page-zzz,#page-nte) .pullopts-bar .btn.ghost{background:transparent!important;color:var(--gp-text)!important}
+/* --- экран поля NTE: #fair-screen живёт в body — стилизуем его, поле не трогаем --- */
+#fair-screen{--f72-acc:var(--hd-gold)}
+html[data-theme="light"] #fair-screen{--f72-acc:#0e7c86}
+#fair-screen{padding:10px 12px 26px}
+#fair-screen .f72-shell{position:relative;max-width:1120px;margin:6px auto;background:var(--hd-panel);color:var(--hd-field-text);
+  border:3px solid var(--hd-line);border-radius:var(--hd-r-lg);box-shadow:var(--hd-shadow-lg);padding:clamp(16px,3vw,30px)}
+#fair-screen .f72-shell::before{content:"";position:absolute;top:-13px;left:52px;width:140px;height:25px;z-index:6;pointer-events:none;transform:rotate(-4deg);
+  background:repeating-linear-gradient(45deg,rgba(233,180,76,.78) 0 9px,rgba(244,232,207,.78) 9px 18px);border:1px dashed rgba(23,18,33,.55);border-radius:3px}
+#fair-screen .f72-header h2{font:700 clamp(26px,4vw,38px)/1.15 var(--font-marker);color:var(--hd-field-text)}
+#fair-screen .f72-header h2 em{color:var(--f72-acc);font-style:normal}
+#fair-screen .f72-overline{font:700 19px/1.3 var(--font-hand);color:var(--f72-acc);letter-spacing:.02em}
+#fair-screen .f72-sub{font-family:var(--font-marker);color:var(--hd-field-text);opacity:.78}
+#fair-screen .f72-stats>div{background:var(--hd-field);border:2px solid var(--hd-line);border-radius:var(--hd-r-xs);box-shadow:var(--hd-shadow-sm);color:var(--hd-field-text)}
+#fair-screen .f72-stats small{font:700 16px/1.3 var(--font-hand);color:var(--f72-acc)}
+#fair-screen .f72-stats b{font-family:var(--font-marker);color:var(--hd-field-text)}
+#fair-screen .f72-message{background:var(--hd-field);border:2px solid var(--hd-line);border-radius:var(--hd-r-md);box-shadow:var(--hd-shadow-sm);color:var(--hd-field-text)}
+#fair-screen .f72-message small{font:700 16px/1.3 var(--font-hand);color:var(--f72-acc)}
+#fair-screen .f72-message strong{font-family:var(--font-marker)}
+#fair-screen .f72-viewcontrols{font-family:var(--font-marker)}
+#fair-screen .f72-toolbar{border:2px dashed var(--hd-line-soft);border-radius:var(--hd-r-md);padding:10px 12px}
+#fair-screen .f72-speed label{font:700 18px/1.3 var(--font-hand);color:var(--f72-acc)}
+#fair-screen .model-note>summary{font:700 19px/1.3 var(--font-hand);color:var(--f72-acc)}
+#fair-screen .f72-caveat{font-family:var(--font-marker);color:var(--hd-field-text)}
+#fair-screen .f72-box{background:var(--hd-field);color:var(--hd-field-text);border:2px solid var(--hd-line);border-radius:var(--hd-r-md);box-shadow:var(--hd-shadow-sm);font-family:var(--font-marker)}
+#fair-screen .f72-box b{color:var(--f72-acc);font-family:var(--font-marker)}
+#fair-screen .fair-chase{font-family:var(--font-marker);color:var(--hd-field-text)}
+#fair-screen button:not(.f72-primary){background:var(--hd-field);color:var(--hd-field-text);border:2px solid var(--hd-line);border-radius:var(--hd-r-xs);
+  box-shadow:var(--hd-shadow-sm);font-family:var(--font-marker);cursor:pointer}
+#fair-screen button:not(.f72-primary):disabled{opacity:.55;cursor:not-allowed}
+#fair-screen .f72-primary{background:var(--hd-gold);color:#241d2e;border:2px solid var(--hd-line);border-radius:var(--hd-r-xs);box-shadow:var(--hd-shadow-sm);font-family:var(--font-marker)}
+
+/* Этап 12d-fix5b — доводка центровки: ширина вкладок ZZZ, крошки шапки, заголовок игры, активные вкладки */
+#site-nav *{color:inherit!important}
+:is(#page-genshin,#page-zzz,#page-nte) .gtitle{background:none!important;-webkit-background-clip:border-box!important}
+:is(#page-genshin,#page-zzz,#page-nte) .chapter-title{border-left:none!important}
+#page-zzz .bt{width:auto!important;flex:0 0 auto;height:auto;min-height:44px}
+:is(#page-genshin,#page-zzz,#page-nte) .bt.on *{color:inherit!important}
+#page-nte .bt.on{color:var(--hd-ink)!important}
+
+/* Этап 12d-fix5c — активные вкладки баннеров и подпись CHANNEL SELECT жёстко по системе */
+html body :is(#page-genshin,#page-zzz,#page-nte) section[data-p="pull"] .btabs .bt.on,
+html body :is(#page-genshin,#page-zzz,#page-nte) section[data-p="pull"] .btabs .bt.on *{color:var(--hd-ink)!important}
+#page-zzz .btabs{flex-wrap:wrap!important}
+#page-zzz .btabs::before{flex:1 1 100%!important;text-align:center!important}
+html[data-theme="light"] #fair-screen{background:radial-gradient(ellipse at 49% 28%,#f6ecd2,#e9dcbc 55%,#d8c9a3 100%)!important}

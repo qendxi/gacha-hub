@@ -200,7 +200,7 @@ function inlineInfo(g, what) {
   else { title = t('bset') + ' · ' + bnName(bn);
     let extra = '';
     if (bn.fate) { extra = `<p><b>${t('fate')}:</b> ${t('pickDesired')}</p><div class="pick-list">${byNames(g, bn.feat5(S)).map(i => `<button class="${S.fpDesired === i.n ? 'on' : ''}" data-act="fpick" data-v="${esc(i.n)}">${esc(nm(i))}</button>`).join('')}</div>`; }
-    if (g.key === 'nte') { extra += `<div class="video-box"><iframe src="https://www.youtube.com/embed/2CdLcd72_OU?rel=0" title="NTE gacha" loading="lazy" allowfullscreen></iframe></div><p class="small-note">${t('video')}</p>`; }
+    
     if (bn.id === 'chron') { const pool = g.items.filter(i => i.r === 'top' && bn.types.top.includes(i.t));
       body = `<p>${t('pickHint')} (${S.picks.length}/3)</p><div class="pick-list">${pool.map(i => `<button class="${S.picks.includes(i.n) ? 'on' : ''}" data-act="pick" data-v="${esc(i.n)}">${esc(nm(i))} <small>(${rarLabel(g, 'top')}${i.t === 'weapon' ? ' · ' + i.wp : ''})</small></button>`).join('')}</div><p style="margin-top:14px"><b>${t('rules')}:</b><br>${esc(g.rules())}</p><button class="btn small danger" data-act="resetpity">${t('resetPity')}</button>` + note; }
     else { body = `${extra}<p><b>${t('rates')}:</b> ${esc(g.rateLine(bn))}</p><p><b>${t('rules')}:</b><br>${esc(g.rules())}</p>` + note; } }
@@ -238,10 +238,7 @@ function openModal(g, what) {
       extra = `<p><b>${t('fate')}:</b> ${t('pickDesired')}</p>
         <div class="pick-list">${byNames(g, bn.feat5(S)).map(i => `<button class="${S.fpDesired === i.n ? 'on' : ''}" data-act="fpick" data-v="${esc(i.n)}">${esc(nm(i))}</button>`).join('')}</div>`;
     }
-    if (g.key === 'nte') {
-      extra += `<div class="video-box"><iframe src="https://www.youtube.com/embed/2CdLcd72_OU?rel=0" title="NTE gacha" loading="lazy" allowfullscreen></iframe></div>
-        <p class="small-note">${t('video')}</p>`;
-    }
+    
     if (bn.id === 'chron') {
       const pool = g.items.filter(i => i.r === 'top' && bn.types.top.includes(i.t));
       mb.innerHTML = `<p>${t('pickHint')} (${S.picks.length}/3)</p>
