@@ -388,3 +388,8 @@ html:not([data-theme="light"]) #page-home .hub-v2-card-index{background:#262040;
 html:not([data-theme="light"]) #page-home .hub-v2-card-arrow{background:#262040;color:#f7ead0;border-color:var(--hd-gold)}
 html:not([data-theme="light"]) .category-page .category-tiles .hc-s{background:rgba(27,20,38,.93);color:#f7ead0!important;border-color:var(--hd-gold)}
 html:not([data-theme="light"]) .category-page .category-tiles .hc-cta{background:#262040!important;color:#f7ead0!important;border-color:var(--hd-gold)!important}
+
+/* Этап 12b-fix4 — тёмные метки читаемы в тёмной теме, розовый hover ссылок футера */
+html:not([data-theme="light"]) #page-home .hub-v2-card-index{color:#f7ead0!important;background:#262040;border-color:var(--hd-gold)}
+#page-home .hub-legal a:hover{color:var(--hd-coral)!important;text-decoration-color:var(--hd-coral)}
+html[data-theme="light"] #page-home .hub-legal a:hover{color:#d6336c!important;text-decoration-color:#d6336c}
