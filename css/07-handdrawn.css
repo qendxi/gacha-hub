@@ -199,3 +199,92 @@ html[data-motion="off"] .gh-line-boil{filter:url(#gh-boil-a)}
   .toast{font-size:14px}
   input[type=range]{width:140px}
 }
+
+/* ============================================================
+   Этап 12b — главная страница в hand-drawn стиле
+   Hero — лист-скетчбук с малярным скотчем, плашка-стикер,
+   карточки-наклейки. Арты (hero/cards) не перерисовываем.
+   ============================================================ */
+html:not([data-theme="light"]) #page-home{background:radial-gradient(ellipse at 12% -10%,rgba(233,180,76,.16),transparent 46%),radial-gradient(ellipse at 92% 112%,rgba(242,167,195,.13),transparent 50%),radial-gradient(circle,rgba(244,232,207,.07) 1px,transparent 1.6px),#171225!important;background-size:auto,auto,22px 22px,auto}
+html[data-theme="light"] #page-home{background:radial-gradient(ellipse at 12% -10%,rgba(233,180,76,.22),transparent 46%),radial-gradient(circle,rgba(36,29,46,.09) 1px,transparent 1.6px),linear-gradient(180deg,#fffaf0,#fbf3df)!important;background-size:auto,22px 22px,auto}
+/* шапка главной */
+#page-home .hub-v2-header{border-bottom:2px dashed var(--hd-line-soft);box-shadow:0 4px 0 color-mix(in srgb,var(--hd-gold) 16%,transparent)}
+#page-home .hub-v2-brand{color:var(--hd-field-text)}
+#page-home .hub-v2-brandmark{filter:url(#gh-ink-rough);animation:ghLineBoil .84s steps(1,end) infinite;transition:transform .3s var(--ease-pop)}
+#page-home .hub-v2-brand:hover .hub-v2-brandmark{transform:rotate(8deg) scale(1.06)}
+#page-home .hub-v2-brand strong{font:700 21px/1.05 var(--font-marker);letter-spacing:.05em;color:var(--hd-field-text)}
+#page-home .hub-v2-brand strong i{color:var(--hd-coral);font-style:normal}
+#page-home .hub-v2-brand small{font:700 16px/1.3 var(--font-hand);letter-spacing:.03em;color:var(--hd-field-muted)}
+/* hero-скетчбук */
+#page-home .hub-v2-hero{border:3px solid var(--hd-line);border-radius:var(--hd-r-lg);box-shadow:var(--hd-shadow-lg);background-color:var(--hd-night-3)}
+#page-home .hub-v2-hero::before{content:"";position:absolute;top:-13px;left:54px;width:152px;height:26px;z-index:6;pointer-events:none;transform:rotate(-4deg);
+  background:repeating-linear-gradient(45deg,rgba(233,180,76,.78) 0 9px,rgba(244,232,207,.78) 9px 18px);border:1px dashed rgba(23,18,33,.55);border-radius:3px}
+#page-home .hub-v2-copy{position:relative;margin:clamp(16px,3vw,28px);max-width:640px;transform:rotate(-.5deg);
+  background:var(--hd-panel);border:3px solid var(--hd-line);border-radius:var(--hd-r-md);box-shadow:var(--hd-shadow);
+  color:var(--hd-field-text);padding:30px 34px 26px}
+#page-home .hub-v2-copy::after{content:"";position:absolute;right:0;bottom:0;width:116px;height:72px;pointer-events:none;border-radius:0 0 var(--hd-r-md);
+  background-image:radial-gradient(circle,currentColor 1.1px,transparent 1.7px);background-size:8px 8px;opacity:.35;
+  -webkit-mask-image:linear-gradient(225deg,#000 0%,transparent 78%);mask-image:linear-gradient(225deg,#000 0%,transparent 78%)}
+#page-home .hub-v2-eyebrow{margin:0 0 12px;text-transform:none}
+#page-home .hub-v2-eyebrow span{display:inline-block;transform:rotate(-2deg);background:linear-gradient(180deg,var(--hd-gold),#d9a13e);
+  color:#241d2e;border:2px solid var(--hd-line);border-radius:var(--hd-r-xs);box-shadow:var(--hd-shadow-sm);
+  font:700 20px/1.25 var(--font-hand);letter-spacing:.04em;padding:3px 15px 5px}
+#page-home .hub-v2-title{font:700 clamp(34px,5vw,54px)/1.12 var(--font-marker);letter-spacing:0;color:var(--hd-field-text);margin:4px 0 14px}
+#page-home .hub-v2-title em{font-style:italic;color:var(--hd-gold);display:inline-block;transform:rotate(-1deg)}
+html[data-theme="light"] #page-home .hub-v2-title em{color:#b44a12}
+#page-home .hub-v2-description{font-size:16px;line-height:1.6;color:var(--hd-field-muted);max-width:470px}
+/* заголовок секции */
+#page-home .hub-v2-sectionhead{position:relative;border-bottom:2px dashed var(--hd-line-soft);padding-bottom:16px}
+#page-home .hub-v2-sectionhead::after{content:"";position:absolute;left:50%;bottom:-6px;width:10px;height:10px;background:var(--hd-gold);border:2px solid var(--hd-line);transform:translateX(-50%) rotate(45deg)}
+#page-home .hub-v2-sectionhead p{font:700 20px/1.25 var(--font-hand);letter-spacing:.03em;text-transform:none;color:var(--hd-focus);margin:0 0 4px}
+#page-home .hub-v2-sectionhead h2{font:700 clamp(26px,3.4vw,36px)/1.15 var(--font-marker);color:var(--hd-field-text);
+  text-decoration:underline wavy var(--hd-gold) 2px;text-underline-offset:9px}
+#page-home .hub-v2-sectionhead>span{font:700 17px/1.3 var(--font-hand);letter-spacing:.03em;text-transform:none;color:var(--hd-field-muted);transform:rotate(-1deg)}
+/* карточки-наклейки */
+#page-home .hub-v2-card{border:3px solid var(--hd-line)!important;border-radius:var(--hd-r-md)!important;box-shadow:var(--hd-shadow)!important;
+  transition:transform .35s var(--ease-pop),box-shadow .25s var(--ease-out),border-color .2s!important}
+#page-home .hub-v2-card::before{background:linear-gradient(90deg,rgba(23,18,33,.60) 0%,rgba(23,18,33,.26) 46%,transparent 76%),linear-gradient(0deg,rgba(11,16,29,.58) 0%,transparent 56%)!important}
+#page-home .hub-v2-card::after{display:block!important;content:"";position:absolute;right:0;bottom:0;width:122px;height:78px;z-index:2;pointer-events:none;
+  background-image:radial-gradient(circle,rgba(251,243,223,.55) 1.1px,transparent 1.7px);background-size:8px 8px;
+  -webkit-mask-image:linear-gradient(225deg,#000 0%,transparent 80%);mask-image:linear-gradient(225deg,#000 0%,transparent 80%)}
+#page-home .hub-v2-card-games{transform:rotate(-.5deg)!important}
+#page-home .hub-v2-card-arts{transform:rotate(.4deg)!important}
+#page-home .hub-v2-card-workshop{transform:rotate(-.3deg)!important}
+#page-home .hub-v2-card-games:hover{transform:translateY(-6px) rotate(-.5deg) rotateX(2deg) rotateY(-2deg)!important}
+#page-home .hub-v2-card-arts:hover{transform:translateY(-6px) rotate(.4deg) rotateX(2deg) rotateY(-2deg)!important}
+#page-home .hub-v2-card-workshop:hover{transform:translateY(-6px) rotate(-.3deg) rotateX(2deg) rotateY(-2deg)!important}
+#page-home .hub-v2-card:hover{box-shadow:var(--hd-shadow-lg)!important;border-color:var(--hd-line)!important}
+#page-home .hub-v2-card:active{transform:translate(3px,3px) rotate(0deg)!important;box-shadow:1px 1px 0 var(--hd-ink)!important}
+#page-home .hub-v2-card-index{background:var(--hd-paper);color:#241d2e;border:2px solid var(--hd-line);border-radius:var(--hd-r-xs);
+  box-shadow:var(--hd-shadow-sm);font:700 11px/1 var(--font-marker);letter-spacing:.06em;padding:6px 10px;transform:rotate(-2deg)}
+#page-home .hub-v2-card-index i{color:var(--hd-coral)}
+#page-home .hub-v2-card-arrow{background:var(--hd-paper);color:#241d2e;border:2px solid var(--hd-line);box-shadow:var(--hd-shadow-sm);
+  font:700 15px/1 var(--font-marker);transition:transform .25s var(--ease-pop)}
+#page-home .hub-v2-card:hover .hub-v2-card-arrow{transform:translate(2px,-2px) rotate(12deg)}
+#page-home .hub-v2-card-tag{font:700 20px/1.2 var(--font-hand);letter-spacing:.04em;color:var(--hd-gold);text-transform:uppercase;text-shadow:1px 1px 0 rgba(23,18,33,.65)}
+#page-home .hub-v2-card-copy strong{font:700 clamp(20px,2vw,26px)/1.2 var(--font-marker);color:#fffaf0;text-shadow:2px 2px 0 rgba(23,18,33,.6)}
+#page-home .hub-v2-card-copy small{font-size:12.5px;color:rgba(251,243,223,.9);text-shadow:1px 1px 0 rgba(23,18,33,.6)}
+/* мастерская-миниатюра: листы в клеточку */
+#page-home .hub-v2-paper{border:2px solid var(--hd-line);border-radius:var(--hd-r-xs);box-shadow:var(--hd-shadow-sm)}
+#page-home .hub-v2-paper-back{background:linear-gradient(150deg,var(--hd-gold),#8a6a2f)}
+#page-home .hub-v2-paper-front{background:repeating-linear-gradient(180deg,#fbf3df 0 17px,#e8dcc3 17px 18px),#fbf3df;color:#241d2e}
+#page-home .hub-v2-paper-front i{text-shadow:none;color:var(--hd-coral)}
+#page-home .hub-v2-paper-front::before{border:1px dashed rgba(36,29,46,.35)}
+#page-home .hub-v2-orbit{border:2px dashed rgba(233,180,76,.55)}
+/* футер */
+#page-home .hub-v2-footer{position:relative;border-top:2px dashed var(--hd-line-soft);padding-top:18px;color:var(--hd-field-muted)}
+#page-home .hub-v2-footer::after{content:"";position:absolute;left:50%;top:-6px;width:10px;height:10px;background:var(--hd-gold);border:2px solid var(--hd-line);transform:translateX(-50%) rotate(45deg)}
+#page-home .hub-legal a{color:var(--hd-field-text);text-decoration:underline wavy var(--hd-gold) 1.5px;text-underline-offset:5px}
+#page-home .hub-legal a:hover{color:var(--hd-coral)}
+@media (prefers-reduced-motion:reduce){
+  #page-home .hub-v2-brandmark{animation:none;filter:url(#gh-ink-rough)}
+  #page-home .hub-v2-card{transition:none!important}
+}
+html[data-motion="off"] #page-home .hub-v2-brandmark{animation:none}
+html[data-motion="off"] #page-home .hub-v2-card{transform:none!important}
+@media (max-width:700px){
+  #page-home .hub-v2-hero::before{left:22px;width:112px}
+  #page-home .hub-v2-copy{margin:12px;padding:24px 20px 20px;transform:none}
+  #page-home .hub-v2-eyebrow span{font-size:18px}
+  #page-home .hub-v2-description{font-size:14.5px}
+}
