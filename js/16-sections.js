@@ -1,9 +1,9 @@
 /* ============================================================
-   Этап 13 — разделы без круток: #/play, #/feed, #/tiers, #/arena, #/wallpapers
+   Этап 13 — разделы без круток: #/play, #/tiers, #/arena, #/wallpapers
    ============================================================ */
 (function(){
 'use strict';
-var NEW=['play','feed','tiers','arena','wallpapers'];
+var NEW=['play','tiers','arena','wallpapers'];
 var RU=function(){return !window.G || G.lang!=='en';};
 var L=function(ru,en){return RU()?ru:en;};
 function $(s,r){return (r||document).querySelector(s);}
@@ -45,18 +45,60 @@ function ensureCatImages(){
   return _ensPromise;
 }
 function withImg(list,hero){return list.filter(function(c){return !!imgOfCat(c,hero);});}
-var _pp={};
+var _pp={},_hiP={},_hiMap={};
+function hiResGame(game){
+  if(_hiP[game])return _hiP[game];
+  _hiP[game]=(async function(){
+    var g=gameObj(game);var map={};_hiMap[game]=map;if(!g||typeof fetch!=='function')return map;
+    var names=CAT.filter(function(c){return c.game===game;}).map(function(c){return c.en;});
+    for(var i=0;i<names.length;i+=40){
+      var chunk=names.slice(i,i+40);
+      try{
+        var titles=chunk.map(function(n){return (typeof titleOf==='function')?titleOf(g,n):n;});
+        var url=g.wiki+'?action=query&format=json&origin=*&redirects=1&prop=pageimages&piprop=thumbnail%7Coriginal&pithumbsize=1000&titles='+encodeURIComponent(titles.join('|'));
+        var data=await (await fetch(url)).json();
+        var q=data.query||{},pages=q.pages||{},byTitle={};
+        Object.values(pages).forEach(function(pg){if(pg.title)byTitle[pg.title]=pg;});
+        var norm={},red={};
+        (q.normalized||[]).forEach(function(x){norm[x.from]=x.to;});
+        (q.redirects||[]).forEach(function(x){red[x.from]=x.to;});
+        chunk.forEach(function(n){
+          var t0=(typeof titleOf==='function')?titleOf(g,n):n,t1=norm[t0]||t0,t2=red[t1]||t1;
+          var pg=byTitle[t2]||byTitle[t1];
+          if(pg&&pg.thumbnail&&pg.thumbnail.source){
+            var th=pg.thumbnail.source;
+            var big=(pg.original&&pg.original.source)?pg.original.source:th.replace(/scale-to-width-down\/\d+/,'scale-to-width-down/1000');
+            map[n]={t:th,o:/scale-to-width-down\//.test(big)?big:th};
+          }
+        });
+      }catch(e){}
+    }
+    return map;
+  })();
+  return _hiP[game];
+}
+function ensureHiRes(){return Promise.all(['genshin','zzz','nte'].map(hiResGame));}
+function hiHero(c){var m=_hiMap[c.game];if(m&&m[c.en])return m[c.en].o||m[c.en].t||'';return imgOfCat(c,true);}
 function playablePool(hero){
   var key=hero?'h':'c';if(_pp[key])return _pp[key];
   _pp[key]=(async function(){
-    var cands=shuffle(CAT.filter(function(c){return !!imgOfCat(c,hero);}));
-    var ok=[];var B=14;
-    for(var i=0;i<cands.length&&ok.length<70;i+=B){
+    if(hero){try{await ensureHiRes();}catch(e){}}
+    var cands=CAT.filter(function(c){return !!(hero?hiHero(c):imgOfCat(c,false));});
+    var loaded=[],B=14;
+    function isStub(im){return !im||(im.naturalWidth===300&&im.naturalHeight===171);}
+    for(var i=0;i<cands.length;i+=B){
       var batch=cands.slice(i,i+B);
-      var res=await Promise.all(batch.map(function(c){return loadImgEl(imgOfCat(c,hero));}));
-      batch.forEach(function(c,idx){var im=res[idx];if(im&&im.naturalWidth>=200&&!(im.naturalWidth===300&&im.naturalHeight===171))ok.push(c);});
+      var res=await Promise.all(batch.map(function(c){return loadImgEl(hero?hiHero(c):imgOfCat(c,false),false);}));
+      batch.forEach(function(c,idx){var im=res[idx];if(!isStub(im)&&im.naturalWidth>=200)loaded.push({c:c,w:im.naturalWidth});});
     }
-    return ok.length?ok:withImg(CAT,hero);
+    if(!loaded.length)return withImg(CAT,hero);
+    loaded.sort(function(x,y){return y.w-x.w;});
+    var tiers=hero?[800,500,300,0]:[280,200,0];
+    var thr=0;
+    for(var t=0;t<tiers.length;t++){if(loaded.filter(function(x){return x.w>=tiers[t];}).length>=25){thr=tiers[t];break;}thr=tiers[t];}
+    var pool=loaded.filter(function(x){return x.w>=thr;}).slice(0,80).map(function(x){return x.c;});
+    if(pool.length<15)pool=loaded.slice(0,Math.min(30,loaded.length)).map(function(x){return x.c;});
+    return shuffle(pool);
   })();
   return _pp[key];
 }
@@ -150,13 +192,12 @@ function qText(q){return RU()?q.t:q.e;}
 
 function renderPlay(){
   var host=document.getElementById('play-host');if(!host)return;
-  return ensureCatImages().then(function(){
+  return (P.view==='menu'?Promise.resolve():ensureCatImages()).then(function(){
     if(P.view==='menu'){
       var body=secHead(host,L('Игровая комната','Game room'),L('Мини-игры и квизы','Mini-games & quizzes'),
-        L('Четыре занятия без единого примогема: угадывайте героев, собирайте пары и узнайте, кто вы из трёх миров.','Four activities without a single primogem: guess heroes, match pairs, and find out who you are among three worlds.'));
+        L('Три занятия без единого примогема: угадывайте героев по артам, собирайте пары и узнайте, кто вы из трёх миров.','Three activities without a single primogem: guess heroes by their art, match pairs, and find out who you are among three worlds.'));
       body.innerHTML='<div class="pg-menu">'
         +pgCard('art','🎨',L('Угадай героя по арту','Guess the hero by art'),L('Показываем маленький кусочек арта — называете персонажа. Серия правильных ответов растит счёт и рекорд.','We show a tiny crop of the art — you name the character. Streaks build your score and best.'))
-        +pgCard('game','🌍',L('Угадай игру','Guess the game'),L('Герой на экране — а из какой он игры? Genshin, ZZZ или NTE?','A hero on screen — which game are they from? Genshin, ZZZ or NTE?'))
         +pgCard('memory','🃏',L('Мемори «Найди пару»','Memory: match the pairs'),L('Шесть героев, двенадцать карт. Переворачивайте и собирайте пары за меньшее число ходов.','Six heroes, twelve cards. Flip and match pairs in as few moves as you can.'))
         +pgCard('persona','🎭',L('Кто ты из трёх миров?','Who are you in three worlds?'),L('Восемь коротких вопросов — и мы скажем, на какого героя вы похожи.','Eight short questions — and we will tell you which hero you resemble.'))
         +'</div>';
@@ -189,13 +230,8 @@ function guessPool(){return withImg(CAT,true);}
 function newGuessRound(pool){
   P.locked=false;P.round++;
   pool=pool||guessPool();P.target=rnd(pool);
-  if(P.mode==='art'){
-    P.opts=shuffle([P.target].concat(distractors(P.target,3)));
-    P.origin={x:25+Math.floor(Math.random()*50),y:5+Math.floor(Math.random()*30)};
-  }else{
-    var games=shuffle(['genshin','zzz','nte']);
-    P.opts=games;
-  }
+  P.opts=shuffle([P.target].concat(distractors(P.target,3)));
+  P.origin={x:25+Math.floor(Math.random()*50),y:5+Math.floor(Math.random()*30)};
 }
 function renderGuess(){
   var host=document.getElementById('play-host');
@@ -203,18 +239,25 @@ function renderGuess(){
   var title=P.mode==='art'?L('Угадай героя по арту','Guess the hero by art'):L('Угадай игру','Guess the game');
   var body=secHead(host,L('Мини-игры','Mini-games'),title,null);
   var isArt=P.mode==='art';
-  var img=imgOfCat(P.target,isArt);
+  var img=isArt?hiHero(P.target):imgOfCat(P.target,false);
   var origin=isArt&&P.origin?('style="transform-origin:'+P.origin.x+'% '+P.origin.y+'%"'):'';
   var q=isArt?L('Кто это на арте?','Who is this in the art?'):L('Из какой игры этот герой?','Which game is this hero from?');
   body.innerHTML=pgHud()
     +'<p class="pg-q">'+esc(q)+'</p>'
-    +'<div class="pg-art '+(isArt?'crop':'full')+'"><img src="'+esc(img)+'" alt="" '+origin+' onerror="this.remove()"></div>'
+    +'<div class="pg-art '+(isArt?'crop':'full')+'"><img src="'+esc(img)+'" alt="" '+origin+' onload="if(this.naturalWidth===300&&this.naturalHeight===171)window.__ghGuessRetry&&window.__ghGuessRetry()" onerror="window.__ghGuessRetry&&window.__ghGuessRetry()"></div>'
     +'<div class="pg-opts">'+P.opts.map(function(o,i){
         var lab=isArt?catName(o):GTITLE[o];
         return '<button type="button" class="pg-opt" data-pg-opt="'+i+'">'+esc(lab)+'</button>';
       }).join('')+'</div>';
 }
+window.__ghGuessRetry=function(){
+  if(P.view!=='guess'||P.locked)return;
+  P._retry=(P._retry||0)+1;if(P._retry>8)return;
+  if(P._pool)P._pool=P._pool.filter(function(c){return !P.target||c.id!==P.target.id;});
+  newGuessRound(P._pool);renderGuess();
+};
 function answerGuess(i){
+  P._retry=0;
   if(P.locked||!P.target)return;P.locked=true;
   var isArt=P.mode==='art';
   var correct=isArt?P.opts[i]===P.target:P.opts[i]===P.target.game;
@@ -297,149 +340,6 @@ function answerPersona(i){
   var c=q.o[i].c;P.persScores[c]=(P.persScores[c]||0)+1;P.persStep++;
   renderPersona();
 }
-
-/* ============================================================
-   ЛЕНТА МАСТЕРСКОЙ (#/feed)
-   ============================================================ */
-var F={tpl:'all',sort:'new',q:'',shown:24,rows:[],byId:{},loaded:false};
-function resolveRef(ref){
-  if(!ref)return '';
-  if(ref.indexOf('dsc:')===0&&typeof dscUrl==='function'){try{return dscUrl(ref)||'';}catch(e){return '';}}
-  if(ref.indexOf('idb:')===0&&typeof idbUrl==='function'){try{return idbUrl(ref)||'';}catch(e){return '';}}
-  return ref;
-}
-function coverItem(b){
-  var items=(b&&b.items)||[];
-  return items.filter(function(i){return i&&i.feat;})[0]||items.filter(function(i){return i&&i.r==='top';})[0]||items[0]||null;
-}
-function renderFeedShell(){
-  var host=document.getElementById('feed-host');if(!host)return null;
-  var body=secHead(host,L('Общая мастерская','Shared workshop'),L('Лента мастерской','Workshop feed'),
-    L('Баннеры, опубликованные игроками. Смотреть можно без входа; оценки и скачивание — после входа.','Banners published by players. Browsing is free; ratings and downloads need sign-in.'));
-  body.innerHTML='<div class="fd-tools">'
-    +'<select class="nx-field" id="fd-tpl" aria-label="'+esc(L('Игра','Game'))+'">'
-    +'<option value="all">'+esc(L('Все игры','All games'))+'</option>'
-    +'<option value="genshin">Genshin Impact</option><option value="zzz">Zenless Zone Zero</option><option value="nte">Neverness to Everness</option></select>'
-    +'<select class="nx-field" id="fd-sort" aria-label="'+esc(L('Сортировка','Sort'))+'">'
-    +'<option value="new">'+esc(L('Сначала новые','Newest first'))+'</option>'
-    +'<option value="pop">'+esc(L('Популярные','Most installed'))+'</option>'
-    +'<option value="best">'+esc(L('Лучшие по рейтингу','Top rated'))+'</option></select>'
-    +'<input class="nx-field" id="fd-q" type="search" placeholder="'+esc(L('Поиск баннера, автора или тега','Search banner, author or tag'))+'" aria-label="'+esc(L('Поиск','Search'))+'">'
-    +'<button type="button" class="nx-btn" id="fd-refresh">'+esc(L('Обновить','Refresh'))+'</button></div>'
-    +'<div class="fd-grid" id="fd-grid"><div class="nx-panel nx-empty"><span class="nx-spin"></span>'+esc(L('Загружаем ленту…','Loading feed…'))+'</div></div>'
-    +'<div style="text-align:center;margin-top:18px"><button type="button" class="nx-btn" id="fd-more" hidden>'+esc(L('Показать ещё','Show more'))+'</button></div>'
-    +'<div id="fd-modal-host"></div>';
-  $('#fd-tpl',body).value=F.tpl;$('#fd-sort',body).value=F.sort;
-  $('#fd-tpl',body).addEventListener('change',function(e){F.tpl=e.target.value;F.shown=24;loadFeed();});
-  $('#fd-sort',body).addEventListener('change',function(e){F.sort=e.target.value;F.shown=24;loadFeed();});
-  var deb=null;
-  $('#fd-q',body).addEventListener('input',function(e){clearTimeout(deb);deb=setTimeout(function(){F.q=e.target.value.trim();F.shown=24;loadFeed();},350);});
-  $('#fd-refresh',body).addEventListener('click',function(){loadFeed();});
-  $('#fd-more',body).addEventListener('click',function(){F.shown+=24;loadFeed();});
-  return body;
-}
-function feedCard(row){
-  var b=row.banner||{};var it=coverItem(b);
-  var img=it?resolveRef(it.img):'';
-  if(!img&&it&&GTITLE[row.tpl]){var g=gameObj(row.tpl);if(g&&typeof imgOf==='function'){try{img=(imgOf(g,{n:it.n})||{}).card||'';}catch(e){}}}
-  var bg=b.bg&&b.bg.indexOf('http')===0?('background-image:url('+b.bg+');background-size:cover;background-position:center;'):('background:'+(b.grad||'linear-gradient(120deg,#2e2542,#171221)'));
-  var cnt=row.rating_count||0;
-  var avg=row.rating_avg!=null?Number(row.rating_avg):(cnt&&row.rating_sum!=null?row.rating_sum/cnt:0);
-  var rate=cnt?('★ '+avg.toFixed(1)+' · '+cnt):('★ —');
-  var tags=(row.tags&&row.tags.length)?'<div class="fd-meta">'+esc(row.tags.map(function(t){return '#'+t;}).join(' '))+'</div>':'';
-  return '<article class="fd-card"><div class="fd-cover" style="'+esc(bg)+'">'
-    +(img?'<img src="'+esc(img)+'" alt="" loading="lazy" onerror="this.remove()">':'')
-    +'<span class="nx-stamp">'+esc(L('ГОТОВО','READY'))+'</span>'
-    +'<span class="fd-gametag">'+esc(GTITLE[row.tpl]||row.tpl||'')+(b.board72?' · 72':'')+'</span></div>'
-    +'<div class="fd-body"><h3>'+esc(row.name||L('Без названия','Untitled'))+'</h3>'
-    +'<div class="fd-meta">'+esc(row.owner_nick||L('Аноним','Anonymous'))+'</div>'
-    +'<div class="fd-rate" data-fd-rate="'+esc(row.id)+'">'+esc(rate)+'</div>'+tags
-    +'<div class="fd-actions">'
-    +'<button type="button" class="nx-btn small" data-fd="det" data-id="'+esc(row.id)+'">'+esc(L('Подробнее','Details'))+'</button>'
-    +'<button type="button" class="nx-btn small primary" data-fd="rate" data-id="'+esc(row.id)+'">★ '+esc(L('Оценить','Rate'))+'</button>'
-    +'<button type="button" class="nx-btn small ghost" data-fd="json" data-id="'+esc(row.id)+'">JSON</button>'
-    +'</div></div></article>';
-}
-function loadFeed(){
-  var grid=document.getElementById('fd-grid');if(!grid)return;
-  var c=sbClient();
-  if(!c){
-    grid.innerHTML='<div class="nx-panel nx-empty" style="grid-column:1/-1"><h3>'+esc(L('Онлайн недоступен','Online unavailable'))+'</h3><p class="nx-note">'+esc(L('Не удалось подключиться к мастерской. Проверьте сеть и попробуйте ещё раз.','Could not reach the workshop. Check your connection and try again.'))+'</p></div>';
-    var m=document.getElementById('fd-more');if(m)m.hidden=true;return;
-  }
-  var cleanQ=F.q?F.q.replace(/[%(),{}]/g,'').trim():'';
-  c.rpc('pub_catalog',{p_sort:F.sort||'new',p_tpl:F.tpl!=='all'?F.tpl:null,p_tag:null,p_author:null,p_q:cleanQ||null,p_limit:F.shown+1,p_offset:0})
-   .then(function(res){
-      if(res.error)throw res.error;
-      var rows=res.data||[];var hasMore=rows.length>F.shown;rows=rows.slice(0,F.shown);
-      F.rows=rows;rows.forEach(function(r){F.byId[r.id]=r;});
-      grid.innerHTML=rows.length?rows.map(feedCard).join('')
-        :'<div class="nx-panel nx-empty" style="grid-column:1/-1"><span class="nx-stamp">'+esc(L('ПУСТО','EMPTY'))+'</span><h3 style="margin-top:12px">'+esc(L('Лента пока пуста','The feed is empty so far'))+'</h3><p class="nx-note">'+esc(L('Опубликованных баннеров здесь пока нет. Загляните в мастерскую и опубликуйте свой — он появится в ленте после проверки.','No published banners here yet. Visit the workshop and publish yours — it will appear after moderation.'))+'</p><p style="margin-top:14px"><a class="nx-btn primary" href="#/custom">'+esc(L('В мастерскую баннеров','To the banner workshop'))+'</a></p></div>';
-      var more=document.getElementById('fd-more');if(more)more.hidden=!hasMore;
-   })
-   .catch(function(e){
-      grid.innerHTML='<div class="nx-panel nx-empty" style="grid-column:1/-1"><h3>'+esc(L('Не удалось загрузить ленту','Could not load the feed'))+'</h3><p class="nx-note">'+esc((e&&e.message)||e)+'</p></div>';
-      var more=document.getElementById('fd-more');if(more)more.hidden=true;
-   });
-}
-function feedDetail(id){
-  var row=F.byId[id];if(!row)return;
-  var host=document.getElementById('fd-modal-host');if(!host)return;
-  var b=row.banner||{};var items=b.items||[];
-  var g=gameObj(row.tpl);
-  var itemsHtml=items.length?('<div class="fd-items">'+items.map(function(it){
-      var src=resolveRef(it.img);
-      if(!src&&g&&typeof imgOf==='function'){try{src=(imgOf(g,{n:it.n})||{}).card||'';}catch(e){}}
-      var nm=(RU()&&it.ru)?it.ru:it.n;
-      var rf=it.r==='top'?'5★':it.r==='mid'?(row.tpl==='genshin'?'4★':'A'):'';
-      return '<div class="fd-item">'+(src?'<img src="'+esc(src)+'" alt="" loading="lazy" onerror="this.remove()">':'')+'<small>'+esc(nm)+(rf?' · '+esc(rf):'')+(it.feat?' · UP':'')+'</small></div>';
-    }).join('')+'</div>'):'<p class="nx-note">'+esc(L('Состав не указан','Contents not specified'))+'</p>';
-  host.innerHTML='<div class="fd-modal" data-fd-close><div class="fd-modal-box" role="dialog" aria-modal="true">'
-    +'<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px"><div><h3>'+esc(row.name||'')+'</h3><div class="nx-note">'+esc(GTITLE[row.tpl]||row.tpl||'')+' · '+esc(row.owner_nick||'')+'</div></div>'
-    +'<button type="button" class="nx-btn small ghost" data-fd-close-btn>✕</button></div>'
-    +itemsHtml
-    +'<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px"><button type="button" class="nx-btn primary" data-fd="rate" data-id="'+esc(row.id)+'">★ '+esc(L('Оценить на 5','Rate 5 stars'))+'</button>'
-    +'<button type="button" class="nx-btn" data-fd="json" data-id="'+esc(row.id)+'">'+esc(L('Скачать JSON','Download JSON'))+'</button>'
-    +'<a class="nx-btn ghost" href="#/custom">'+esc(L('Открыть мастерскую','Open workshop'))+'</a></div>'
-    +'</div></div>';
-}
-function closeFeedModal(){var h=document.getElementById('fd-modal-host');if(h)h.innerHTML='';}
-function needLogin(){toast2(L('Сначала войдите в аккаунт','Please sign in first'));}
-function feedRate(id){
-  var a=acc();var c=sbClient();
-  if(!a||!a.loggedIn()||!c||!a.uid){needLogin();return;}
-  c.from('pub_ratings').upsert({banner_id:id,user_id:a.uid(),stars:5},{onConflict:'banner_id,user_id'})
-   .then(function(r){
-      if(r.error)throw r.error;
-      toast2(L('Оценка учтена ★','Rating counted ★'));
-      return c.from('pub_banners').select('rating_sum,rating_count').eq('id',id).single();
-   }).then(function(fr){
-      var el=document.querySelector('[data-fd-rate="'+id+'"]');
-      if(fr&&fr.data&&el){var cnt=fr.data.rating_count||0;var avg=cnt?(fr.data.rating_sum/cnt):0;el.textContent=cnt?('★ '+avg.toFixed(1)+' · '+cnt):'★ —';}
-   }).catch(function(e){toast2(L('Не удалось оценить','Could not rate')+': '+((e&&e.message)||e));});
-}
-function feedJson(id){
-  var a=acc();
-  if(!a||!a.loggedIn()){needLogin();return;}
-  var row=F.byId[id];if(!row)return;
-  var blob=new Blob([JSON.stringify(row.banner,null,2)],{type:'application/json'});
-  var u=URL.createObjectURL(blob);var dl=document.createElement('a');
-  dl.href=u;dl.download=(row.name||'banner').replace(/[^\wа-яё-]+/gi,'-')+'.json';
-  document.body.appendChild(dl);dl.click();dl.remove();
-  setTimeout(function(){URL.revokeObjectURL(u);},1500);
-}
-document.addEventListener('click',function(e){
-  var close=e.target.closest&&e.target.closest('[data-fd-close-btn]');
-  if(close){closeFeedModal();return;}
-  var m=e.target.classList&&e.target.classList.contains('fd-modal')?e.target:null;
-  if(m){closeFeedModal();return;}
-  var b=e.target.closest&&e.target.closest('[data-fd]');
-  if(!b)return;
-  var act=b.getAttribute('data-fd'),id=b.getAttribute('data-id');
-  if(act==='det')feedDetail(id);
-  else if(act==='rate')feedRate(id);
-  else if(act==='json')feedJson(id);
-});
 
 /* ============================================================
    ТИР-ЛИСТЫ (#/tiers)
@@ -547,11 +447,12 @@ function rrPath(ctx,x,y,w,h,r){
   ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();
 }
 var _imgCache={};
-function loadImgEl(url){
+function loadImgEl(url,cors){
   if(!url)return Promise.resolve(null);
-  if(_imgCache[url])return _imgCache[url];
-  _imgCache[url]=new Promise(function(res){
-    var im=new Image();im.crossOrigin='anonymous';
+  var key=url+(cors===false?'!nc':'!c');
+  if(_imgCache[key])return _imgCache[key];
+  _imgCache[key]=new Promise(function(res){
+    var im=new Image();if(cors!==false)im.crossOrigin='anonymous';
     im.onload=function(){res(im);};im.onerror=function(){res(null);};
     im.src=url;
   });
@@ -671,7 +572,7 @@ function arenaPick(){
 }
 function arenaCard(c,idx){
   return '<button type="button" class="ar-card" data-ar="'+idx+'" aria-label="'+esc(catName(c))+'">'
-    +'<div class="ar-art"><img src="'+esc(imgOfCat(c,true))+'" alt="" onerror="this.remove()"></div>'
+    +'<div class="ar-art"><img src="'+esc(hiHero(c))+'" alt="" onerror="this.remove()"></div>'
     +'<h3>'+esc(catName(c))+'</h3><div class="ar-sub">'+esc(GTITLE[c.game])+' · '+esc(c.el||'')+(c.r==='top'?' · ★':'')+'</div></button>';
 }
 function renderArena(){
@@ -730,51 +631,69 @@ function arenaVote(idx){
 /* ============================================================
    АТЕЛЬЕ ОБОЕВ (#/wallpapers)
    ============================================================ */
-var WP={game:'genshin',charId:null,size:'phone',title:'',bg:'art',frame:true,q:''};
-var WP_SIZES={
-  phone:{w:1080,h:1920},
-  story:{w:1080,h:1350},
-  avatar:{w:1080,h:1080},
-  desktop:{w:1920,h:1080}
-};
+var WP={game:'genshin',charId:null,size:'phone',title:'',sub:'',bg:'wash',bgColor:'#2f6db3',frame:'ink',tape:true,caption:'ribbon',font:'marker',scale:1,fx:0,fy:0,rot:0,blur:26,vignette:true,q:''};
+var WP_SIZES={phone:{w:1080,h:1920},story:{w:1080,h:1350},avatar:{w:1080,h:1080},desktop:{w:1920,h:1080},qhd:{w:2560,h:1440},tablet:{w:2048,h:2732}};
 var WP_PAL={genshin:['#10294d','#2f6db3','#f2c14e'],zzz:['#101010','#3d3410','#ffe600'],nte:['#1c0b33','#5b2a86','#ffd400']};
 function wpPool(){
   return CAT.filter(function(c){
     return c.game===WP.game&&imgOfCat(c,false)&&(!WP.q||catName(c).toLowerCase().indexOf(WP.q.toLowerCase())>=0||c.en.toLowerCase().indexOf(WP.q.toLowerCase())>=0);
   });
 }
+function wpFontTitle(sz){return WP.font==='hand'?('700 '+Math.round(sz*1.28)+'px "Caveat", cursive'):('700 '+sz+'px "Shantell Sans", sans-serif');}
+function wpFontSub(sz){return WP.font==='hand'?('700 '+sz+'px "Shantell Sans", sans-serif'):(sz+'px "Caveat", cursive');}
+function wpChips(attr,cur,opts){
+  return opts.map(function(o){return '<button type="button" class="nx-chipbtn'+(cur===o[0]?' on':'')+'" data-'+attr+'="'+o[0]+'">'+esc(o[1])+'</button>';}).join('');
+}
+function clampN(v,a,b){return Math.max(a,Math.min(b,v));}
+function syncWpSlider(id,val){var el=document.getElementById(id);if(el)el.value=val;}
 function renderWall(){
   var host=document.getElementById('wall-host');if(!host)return;
   return ensureCatImages().then(function(){
     if(!WP.charId||!CATBY[WP.charId]||CATBY[WP.charId].game!==WP.game){
       var pool=CAT.filter(function(c){return c.game===WP.game&&imgOfCat(c,true);});
-      WP.charId=(findCat('Furina','genshin')&&WP.game==='genshin')?'genshin:Furina':(pool[0]?pool[0].id:null);
+      WP.charId=(WP.game==='genshin'&&findCat('Furina','genshin'))?'genshin:Furina':(pool[0]?pool[0].id:null);
     }
     var body=secHead(host,L('Мастерская картинок','Picture studio'),L('Ателье обоев','Wallpaper atelier'),
-      L('Выберите героя и формат, добавьте подпись — и скачайте готовые обои с рисованной рамкой хаба.','Pick a hero and a format, add a caption — and download finished wallpaper with the hub’s hand-drawn frame.'));
+      L('Выберите героя и формат, настройте картинку ползунками — героя можно тягать прямо по холсту, — и скачайте готовые обои с рисованной рамкой хаба.','Pick a hero and a format, tune the picture with sliders — drag the hero right on the canvas — and download finished wallpaper with the hub’s hand-drawn frame.'));
     var tabs=[['genshin','Genshin'],['zzz','Zenless'],['nte','NTE']];
+    function slider(id,label,min,max,val){
+      return '<div><label>'+esc(label)+'</label><input type="range" class="nx-range" id="'+id+'" min="'+min+'" max="'+max+'" value="'+val+'"></div>';
+    }
     body.innerHTML='<div class="wp-layout"><div class="nx-panel wp-ctrl">'
       +'<div><label>'+esc(L('Игра','Game'))+'</label><span class="nx-chips">'+tabs.map(function(t){return '<button type="button" class="nx-chipbtn'+(WP.game===t[0]?' on':'')+'" data-wpg="'+t[0]+'">'+esc(t[1])+'</button>';}).join('')+'</span></div>'
       +'<div><label>'+esc(L('Поиск героя','Search hero'))+'</label><input class="nx-field" id="wp-q" type="search" value="'+esc(WP.q)+'" placeholder="'+esc(L('Имя героя…','Hero name…'))+'"></div>'
-      +'<div><label>'+esc(L('Герой','Hero'))+'</label><div class="wp-pick" id="wp-pick"></div></div>'
+      +'<div><label>'+esc(L('Герой','Hero'))+'</label><div class="wp-pick" id="wp-pick"></div>'
+      +'<button type="button" class="nx-btn small ghost" id="wp-dice" style="margin-top:8px">🎲 '+esc(L('Случайный герой','Random hero'))+'</button></div>'
       +'<div><label>'+esc(L('Формат','Format'))+'</label><select class="nx-field" id="wp-size">'
       +'<option value="phone">'+esc(L('Телефон 9:16','Phone 9:16'))+'</option>'
       +'<option value="story">'+esc(L('Пост 4:5','Post 4:5'))+'</option>'
       +'<option value="avatar">'+esc(L('Аватар 1:1','Avatar 1:1'))+'</option>'
-      +'<option value="desktop">'+esc(L('Рабочий стол 16:9','Desktop 16:9'))+'</option></select></div>'
+      +'<option value="desktop">'+esc(L('Десктоп 16:9','Desktop 16:9'))+'</option>'
+      +'<option value="qhd">'+esc(L('Десктоп QHD 16:9','Desktop QHD 16:9'))+'</option>'
+      +'<option value="tablet">'+esc(L('Планшет 3:4','Tablet 3:4'))+'</option></select></div>'
       +'<div><label>'+esc(L('Подпись (пусто — имя героя)','Caption (empty = hero name)'))+'</label><input class="nx-field" id="wp-title" maxlength="28" value="'+esc(WP.title)+'" placeholder="'+esc(L('Мои обои','My wallpaper'))+'"></div>'
-      +'<div><label>'+esc(L('Фон','Background'))+'</label><span class="nx-chips">'
-      +'<button type="button" class="nx-chipbtn'+(WP.bg==='art'?' on':'')+'" data-wpb="art">'+esc(L('Арт-градиент','Art wash'))+'</button>'
-      +'<button type="button" class="nx-chipbtn'+(WP.bg==='grad'?' on':'')+'" data-wpb="grad">'+esc(L('Градиент','Gradient'))+'</button>'
-      +'<button type="button" class="nx-chipbtn'+(WP.frame?' on':'')+'" data-wpb="frame">'+esc(L('Рамка и скотч','Frame & tape'))+'</button>'
-      +'</span></div>'
+      +'<div><label>'+esc(L('Подзаголовок','Subtitle'))+'</label><input class="nx-field" id="wp-sub" maxlength="40" value="'+esc(WP.sub)+'" placeholder="'+esc(L('игра · стихия','game · element'))+'"></div>'
+      +'<div><label>'+esc(L('Фон','Background'))+'</label><span class="nx-chips">'+wpChips('wpb',WP.bg,[['wash',L('Арт-градиент','Art wash')],['grad',L('Градиент','Gradient')],['solid',L('Заливка','Solid')],['cover',L('Арт целиком','Full art')]])+'</span></div>'
+      +'<div><label>'+esc(L('Цвет заливки','Solid color'))+'</label><input type="color" id="wp-color" class="nx-field" value="'+esc(WP.bgColor)+'" style="padding:4px;height:44px"></div>'
+      +slider('wp-blur',L('Размытие фона арта','Background blur'),0,50,WP.blur)
+      +'<div><label>'+esc(L('Рамка','Frame'))+'</label><span class="nx-chips">'+wpChips('wpf',WP.frame,[['ink',L('Двойная','Double')],['thin',L('Тонкая','Thin')],['polaroid',L('Полароид','Polaroid')],['none',L('Без рамки','None')]])+'</span></div>'
+      +'<div><label>'+esc(L('Отделка','Finish'))+'</label><span class="nx-chips">'
+      +'<button type="button" class="nx-chipbtn'+(WP.tape?' on':'')+'" data-wpt="tape">'+esc(L('Скотч','Tape'))+'</button>'
+      +'<button type="button" class="nx-chipbtn'+(WP.vignette?' on':'')+'" data-wpt="vignette">'+esc(L('Виньетка','Vignette'))+'</button></span></div>'
+      +'<div><label>'+esc(L('Подпись','Caption'))+'</label><span class="nx-chips">'+wpChips('wpcap',WP.caption,[['ribbon',L('Плашка','Ribbon')],['plain',L('Текст','Text')],['none',L('Нет','None')]])+'</span></div>'
+      +'<div><label>'+esc(L('Шрифт подписи','Caption font'))+'</label><span class="nx-chips">'+wpChips('wpfnt',WP.font,[['marker',L('Маркерный','Marker')],['hand',L('Рукописный','Handwritten')]])+'</span></div>'
+      +slider('wp-scale',L('Масштаб героя','Hero scale'),60,140,Math.round(WP.scale*100))
+      +slider('wp-fx',L('Смещение ↔','Shift ↔'),-30,30,Math.round(WP.fx*100))
+      +slider('wp-fy',L('Смещение ↕ (вниз +)','Shift ↕ (down +)'),-25,25,Math.round(WP.fy*100))
+      +slider('wp-rot',L('Поворот героя','Hero tilt'),-12,12,WP.rot)
       +'<button type="button" class="nx-btn primary" id="wp-dl" style="justify-content:center">⬇ '+esc(L('Скачать PNG','Download PNG'))+'</button>'
-      +'<p class="nx-note">'+esc(L('Картинка собирается прямо в браузере из артов хаба.','The image is composed right in your browser from hub art.'))+'</p>'
+      +'<p class="nx-note">'+esc(L('Картинка собирается прямо в браузере из артов хаба. Героя можно перетаскивать мышью или пальцем по холсту.','The image is composed right in your browser from hub art. Drag the hero on the canvas with mouse or finger.'))+'</p>'
       +'</div>'
       +'<div class="wp-preview"><canvas id="wp-canvas" width="1080" height="1920" aria-label="'+esc(L('Предпросмотр обоев','Wallpaper preview'))+'"></canvas></div>'
       +'</div>';
     $('#wp-size',body).value=WP.size;
     renderWpPick();
+    attachWallDrag();
     drawWall();
   });
 }
@@ -790,48 +709,62 @@ function drawCover(ctx,im,W,H){
   var dw=im.width*sc,dh=im.height*sc;
   ctx.drawImage(im,(W-dw)/2,(H-dh)/2,dw,dh);
 }
-function drawWall(){
-  var cv=document.getElementById('wp-canvas');if(!cv)return Promise.resolve();
-  var c=CATBY[WP.charId];var sz=WP_SIZES[WP.size]||WP_SIZES.phone;
-  cv.width=sz.w;cv.height=sz.h;
-  var ctx=cv.getContext('2d');var W=sz.w,H=sz.h;
+function drawWallScene(ctx,W,H,hero,c){
   var pal=WP_PAL[WP.game]||WP_PAL.genshin;
-  var gr=ctx.createLinearGradient(0,0,W,H);
-  gr.addColorStop(0,pal[0]);gr.addColorStop(.55,pal[1]);gr.addColorStop(1,pal[0]);
-  ctx.fillStyle=gr;ctx.fillRect(0,0,W,H);
-  var heroUrl=c?imgOfCat(c,true):'';
-  var heroP=heroUrl?loadImgEl(heroUrl):Promise.resolve(null);
-  return heroP.then(function(hero){
-    if(hero&&WP.bg==='art'){
-      ctx.save();ctx.globalAlpha=.5;
-      try{ctx.filter='blur(26px) saturate(1.15)';}catch(e){}
-      drawCover(ctx,hero,W,H);ctx.restore();
-      ctx.fillStyle='rgba(10,8,18,.18)';ctx.fillRect(0,0,W,H);
-    }
-    if(hero){
-      var maxW=W*(WP.size==='desktop'?0.62:0.92),maxH=H*0.88;
-      var sc=Math.min(maxW/hero.width,maxH/hero.height);
-      var dw=hero.width*sc,dh=hero.height*sc;
-      var x=(W-dw)/2,y=H-dh-H*0.035;
-      ctx.save();
-      ctx.fillStyle='rgba(0,0,0,.34)';
-      ctx.beginPath();ctx.ellipse(W/2,H-H*0.045,dw*0.34,H*0.022,0,0,Math.PI*2);ctx.fill();
-      ctx.shadowColor='rgba(0,0,0,.4)';ctx.shadowBlur=34;ctx.shadowOffsetX=12;ctx.shadowOffsetY=14;
-      ctx.drawImage(hero,x,y,dw,dh);
-      ctx.restore();
-    }else{
-      ctx.fillStyle='#fbf3df';ctx.textAlign='center';
-      try{ctx.font='80px "Caveat", cursive';}catch(e){}
-      ctx.fillText(L('Выберите героя слева','Pick a hero on the left'),W/2,H/2);
-    }
-    /* подпись-плашка */
-    if(c){
-      var title=(WP.title||'').trim()||catName(c);
-      var sub=GTITLE[c.game]+(c.el?' · '+c.el:'');
-      var tSize=Math.round(W*0.072),sSize=Math.round(W*0.045);
-      try{ctx.font='700 '+tSize+'px "Shantell Sans", sans-serif';}catch(e){}
+  if(WP.bg==='solid'){
+    ctx.fillStyle=WP.bgColor;ctx.fillRect(0,0,W,H);
+    var rg=ctx.createRadialGradient(W*.3,H*.18,10,W*.3,H*.18,Math.max(W,H));
+    rg.addColorStop(0,'rgba(255,255,255,.16)');rg.addColorStop(1,'rgba(255,255,255,0)');
+    ctx.fillStyle=rg;ctx.fillRect(0,0,W,H);
+  }else{
+    var gr=ctx.createLinearGradient(0,0,W,H);
+    gr.addColorStop(0,pal[0]);gr.addColorStop(.55,pal[1]);gr.addColorStop(1,pal[0]);
+    ctx.fillStyle=gr;ctx.fillRect(0,0,W,H);
+  }
+  if(hero&&WP.bg==='cover'){
+    drawCover(ctx,hero,W,H);
+    var lg=ctx.createLinearGradient(0,H*.5,0,H);
+    lg.addColorStop(0,'rgba(8,6,14,0)');lg.addColorStop(1,'rgba(8,6,14,.52)');
+    ctx.fillStyle=lg;ctx.fillRect(0,0,W,H);
+  }
+  if(hero&&WP.bg==='wash'){
+    ctx.save();ctx.globalAlpha=.5;
+    try{ctx.filter='blur('+WP.blur+'px) saturate(1.15)';}catch(e){}
+    drawCover(ctx,hero,W,H);ctx.restore();
+    ctx.fillStyle='rgba(10,8,18,.18)';ctx.fillRect(0,0,W,H);
+  }
+  if(hero){
+    var wide=(WP.size==='desktop'||WP.size==='qhd');
+    var maxW=W*(wide?0.62:0.94),maxH=H*0.9;
+    var sc2=Math.min(maxW/hero.width,maxH/hero.height)*WP.scale;
+    var dw=hero.width*sc2,dh=hero.height*sc2;
+    var cx=W/2+WP.fx*W,feetY=H*0.965+WP.fy*H;
+    ctx.save();
+    ctx.fillStyle='rgba(0,0,0,.34)';
+    ctx.beginPath();ctx.ellipse(cx,H*0.958+WP.fy*H,Math.min(dw*.34,W*.3),Math.max(8,H*.02),0,0,Math.PI*2);ctx.fill();
+    ctx.translate(cx,feetY);ctx.rotate(WP.rot*Math.PI/180);
+    ctx.shadowColor='rgba(0,0,0,.4)';ctx.shadowBlur=34;ctx.shadowOffsetX=12;ctx.shadowOffsetY=14;
+    ctx.drawImage(hero,-dw/2,-dh,dw,dh);
+    ctx.restore();
+  }else{
+    ctx.fillStyle='#fbf3df';ctx.textAlign='center';
+    try{ctx.font='80px "Caveat", cursive';}catch(e){}
+    ctx.fillText(L('Выберите героя слева','Pick a hero on the left'),W/2,H/2);
+    ctx.textAlign='left';
+  }
+  if(WP.vignette){
+    var vg=ctx.createRadialGradient(W/2,H*.42,Math.max(W,H)*.32,W/2,H*.5,Math.max(W,H)*.85);
+    vg.addColorStop(0,'rgba(8,6,14,0)');vg.addColorStop(1,'rgba(8,6,14,.42)');
+    ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
+  }
+  if(c&&WP.caption!=='none'&&WP.frame!=='polaroid'){
+    var title=(WP.title||'').trim()||catName(c);
+    var sub=(WP.sub||'').trim()||(GTITLE[c.game]+(c.el?' · '+c.el:''));
+    var tSize=Math.round(W*(WP.font==='hand'?0.068:0.072)),sSize=Math.round(W*0.045);
+    if(WP.caption==='ribbon'){
+      try{ctx.font=wpFontTitle(tSize);}catch(e){}
       var tw=ctx.measureText(title).width;
-      try{ctx.font=sSize+'px "Caveat", cursive';}catch(e){}
+      try{ctx.font=wpFontSub(sSize);}catch(e){}
       var sw=ctx.measureText(sub).width;
       var bw=Math.min(W*0.9,Math.max(tw,sw)+W*0.09);
       var bh=tSize+sSize+W*0.055;
@@ -840,34 +773,112 @@ function drawWall(){
       ctx.fillStyle='rgba(251,243,223,.96)';rrPath(ctx,bx,by,bw,bh,W*0.02);ctx.fill();
       ctx.strokeStyle='#171221';ctx.lineWidth=Math.max(4,W*0.006);ctx.stroke();
       ctx.textAlign='left';ctx.fillStyle='#33263d';
-      try{ctx.font='700 '+tSize+'px "Shantell Sans", sans-serif';}catch(e){}
+      try{ctx.font=wpFontTitle(tSize);}catch(e){}
       ctx.fillText(title,bx+W*0.045,by+tSize+W*0.014);
       ctx.fillStyle='#8a6d1f';
-      try{ctx.font=sSize+'px "Caveat", cursive';}catch(e){}
+      try{ctx.font=wpFontSub(sSize);}catch(e){}
       ctx.fillText(sub,bx+W*0.045,by+tSize+sSize+W*0.03);
       ctx.restore();
-    }
-    if(WP.frame){
-      ctx.save();
-      ctx.strokeStyle='#171221';ctx.lineWidth=Math.max(10,W*0.014);
-      rrPath(ctx,W*0.024,H*0.016,W*0.952,H*0.968,W*0.035);ctx.stroke();
-      ctx.strokeStyle='rgba(233,180,76,.9)';ctx.lineWidth=Math.max(3,W*0.004);
-      rrPath(ctx,W*0.048,H*0.032,W*0.904,H*0.936,W*0.026);ctx.stroke();
-      /* скотч по углам */
-      var tw2=W*0.2,th2=W*0.055;
-      [[W*0.1,H*0.03,-0.5],[W*0.9,H*0.03,0.5]].forEach(function(t){
-        ctx.save();ctx.translate(t[0],t[1]);ctx.rotate(t[2]);
-        ctx.fillStyle='rgba(233,180,76,.92)';ctx.fillRect(-tw2/2,-th2/2,tw2,th2);
-        ctx.strokeStyle='rgba(23,18,33,.5)';ctx.lineWidth=2;ctx.strokeRect(-tw2/2,-th2/2,tw2,th2);
-        ctx.beginPath();
-        for(var i=1;i<6;i++){ctx.moveTo(-tw2/2+i*tw2/6,-th2/2);ctx.lineTo(-tw2/2+i*tw2/6-6,th2/2);}
-        ctx.strokeStyle='rgba(23,18,33,.35)';ctx.stroke();
-        ctx.restore();
-      });
+    }else{
+      var bx2=W*0.07,by2=H-H*0.055;
+      ctx.save();ctx.textAlign='left';ctx.lineJoin='round';
+      try{ctx.font=wpFontTitle(tSize);}catch(e){}
+      ctx.strokeStyle='rgba(23,18,33,.7)';ctx.lineWidth=Math.max(5,W*0.01);
+      ctx.strokeText(title,bx2,by2-sSize-W*0.02);ctx.fillStyle='#fbf3df';ctx.fillText(title,bx2,by2-sSize-W*0.02);
+      try{ctx.font=wpFontSub(sSize);}catch(e){}
+      ctx.strokeText(sub,bx2,by2);ctx.fillStyle='#ffd98a';ctx.fillText(sub,bx2,by2);
       ctx.restore();
     }
+  }
+}
+function drawTape(ctx,W,topY,sx,sw){
+  var tw2=W*0.2,th2=W*0.055;
+  var pts=[[sx+W*0.1,topY+W*0.032,-0.5],[sx+sw-W*0.1,topY+W*0.032,0.5]];
+  ctx.save();
+  pts.forEach(function(t){
+    ctx.save();ctx.translate(t[0],t[1]);ctx.rotate(t[2]);
+    ctx.fillStyle='rgba(233,180,76,.92)';ctx.fillRect(-tw2/2,-th2/2,tw2,th2);
+    ctx.strokeStyle='rgba(23,18,33,.5)';ctx.lineWidth=2;ctx.strokeRect(-tw2/2,-th2/2,tw2,th2);
+    ctx.beginPath();
+    for(var i=1;i<6;i++){ctx.moveTo(-tw2/2+i*tw2/6,-th2/2);ctx.lineTo(-tw2/2+i*tw2/6-6,th2/2);}
+    ctx.strokeStyle='rgba(23,18,33,.35)';ctx.stroke();
+    ctx.restore();
+  });
+  ctx.restore();
+}
+function drawWall(useImg){
+  var cv=document.getElementById('wp-canvas');if(!cv)return Promise.resolve();
+  var c=CATBY[WP.charId];var sz=WP_SIZES[WP.size]||WP_SIZES.phone;
+  cv.width=sz.w;cv.height=sz.h;
+  var W=sz.w,H=sz.h;
+  var heroUrl=c?imgOfCat(c,true):'';
+  return (useImg!==false&&heroUrl?loadImgEl(heroUrl):Promise.resolve(null)).then(function(hero){
+    var sc=document.createElement('canvas');sc.width=W;sc.height=H;
+    drawWallScene(sc.getContext('2d'),W,H,hero,c);
+    var ctx=cv.getContext('2d');
+    ctx.clearRect(0,0,W,H);
+    var sceneTop=0,sceneX=0,sceneW=W;
+    if(WP.frame==='polaroid'){
+      ctx.fillStyle='#f7f1e3';ctx.fillRect(0,0,W,H);
+      sceneX=Math.round(W*0.045);sceneTop=Math.round(W*0.04);sceneW=W-2*sceneX;
+      var sceneH=H-sceneTop-Math.round(W*0.17);
+      ctx.drawImage(sc,sceneX,sceneTop,sceneW,sceneH);
+      ctx.strokeStyle='#171221';ctx.lineWidth=Math.max(4,W*0.008);ctx.strokeRect(sceneX,sceneTop,sceneW,sceneH);
+      if(c&&WP.caption!=='none'){
+        var title=(WP.title||'').trim()||catName(c);
+        var sub=(WP.sub||'').trim()||(GTITLE[c.game]+(c.el?' · '+c.el:''));
+        ctx.textAlign='center';ctx.fillStyle='#33263d';
+        try{ctx.font=wpFontTitle(Math.round(W*0.06));}catch(e){}
+        ctx.fillText(title,W/2,sceneTop+sceneH+W*0.088);
+        ctx.fillStyle='#8a6d1f';
+        try{ctx.font=wpFontSub(Math.round(W*0.042));}catch(e){}
+        ctx.fillText(sub,W/2,sceneTop+sceneH+W*0.138);
+        ctx.textAlign='left';
+      }
+    }else{
+      ctx.drawImage(sc,0,0);
+      if(WP.frame==='ink'){
+        ctx.save();
+        ctx.strokeStyle='#171221';ctx.lineWidth=Math.max(10,W*0.014);rrPath(ctx,W*0.024,H*0.016,W*0.952,H*0.968,W*0.035);ctx.stroke();
+        ctx.strokeStyle='rgba(233,180,76,.9)';ctx.lineWidth=Math.max(3,W*0.004);rrPath(ctx,W*0.048,H*0.032,W*0.904,H*0.936,W*0.026);ctx.stroke();
+        ctx.restore();
+      }else if(WP.frame==='thin'){
+        ctx.save();ctx.strokeStyle='#e9b44c';ctx.lineWidth=Math.max(4,W*0.007);rrPath(ctx,W*0.03,H*0.02,W*0.94,H*0.96,W*0.03);ctx.stroke();ctx.restore();
+      }
+    }
+    if(WP.tape&&WP.frame!=='none')drawTape(ctx,W,sceneTop,sceneX,sceneW);
     cv._dirty=true;
   });
+}
+function attachWallDrag(){
+  var cv=document.getElementById('wp-canvas');if(!cv||cv._drag)return;cv._drag=true;
+  var drag=null,raf=false;
+  function redraw(){if(raf)return;raf=true;requestAnimationFrame(function(){raf=false;drawWall();});}
+  cv.addEventListener('pointerdown',function(e){drag={x:e.clientX,y:e.clientY,fx:WP.fx,fy:WP.fy};try{cv.setPointerCapture(e.pointerId);}catch(err){}cv.style.cursor='grabbing';});
+  cv.addEventListener('pointermove',function(e){
+    if(!drag)return;var r=cv.getBoundingClientRect();
+    WP.fx=clampN(drag.fx+(e.clientX-drag.x)/Math.max(1,r.width),-0.45,0.45);
+    WP.fy=clampN(drag.fy+(e.clientY-drag.y)/Math.max(1,r.height),-0.4,0.4);
+    syncWpSlider('wp-fx',Math.round(WP.fx*100));syncWpSlider('wp-fy',Math.round(WP.fy*100));
+    redraw();
+  });
+  function end(){drag=null;cv.style.cursor='grab';}
+  cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+}
+function wpDownload(){
+  var cv=document.getElementById('wp-canvas');if(!cv)return;
+  function doSave(blob){
+    var u=URL.createObjectURL(blob);var a=document.createElement('a');
+    a.href=u;a.download='gacha-hub-wallpaper.png';document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){URL.revokeObjectURL(u);},1500);
+    toast2(L('Обои сохранены','Wallpaper saved'));
+  }
+  function save2(){try{cv.toBlob(function(b){if(b)doSave(b);else toast2(L('Не удалось собрать PNG','Could not build the PNG'));},'image/png');}catch(e){toast2(L('Не удалось собрать PNG','Could not build the PNG'));}}
+  function save(){
+    try{cv.toBlob(function(blob){if(!blob)drawWall(false).then(save2);else doSave(blob);},'image/png');}
+    catch(err){drawWall(false).then(save2);}
+  }
+  drawWall(true).then(save);
 }
 
 /* ============================================================
@@ -883,7 +894,6 @@ function routeSections(){
   applyStaticLang();
   var r=curRoute();
   if(r==='play')renderPlay();
-  else if(r==='feed'){if(renderFeedShell())loadFeed();}
   else if(r==='tiers')renderTiers();
   else if(r==='arena')renderArena();
   else if(r==='wallpapers')renderWall();
@@ -904,7 +914,7 @@ if(playHost){
     if(!nav)return;
     var a=nav.getAttribute('data-pg');
     if(a==='menu'){P.view='menu';P.target=null;renderPlay();}
-    else if(a==='art'||a==='game'){P.view='guess';P.mode=a;P.score=0;P.streak=0;newGuessRound();renderPlay();}
+    else if(a==='art'){P.view='guess';P.mode='art';P.score=0;P.streak=0;P._retry=0;P.target=null;renderPlay();}
     else if(a==='memory'){P.view='memory';P.score=0;P.streak=0;renderPlay();}
     else if(a==='memory-restart'){P.mem=null;renderMemory(true);}
     else if(a==='persona'){P.view='persona';P.persStep=0;P.persScores={};renderPlay();}
@@ -935,30 +945,32 @@ if(wallHost){
     var pc=e.target.closest&&e.target.closest('[data-wpc]');
     if(pc){WP.charId=pc.getAttribute('data-wpc');renderWpPick();drawWall();return;}
     var bm=e.target.closest&&e.target.closest('[data-wpb]');
-    if(bm){
-      var m=bm.getAttribute('data-wpb');
-      if(m==='frame')WP.frame=!WP.frame;else WP.bg=m;
-      renderWall();return;
-    }
-    if(e.target.closest&&e.target.closest('#wp-dl')){
-      var cv=document.getElementById('wp-canvas');if(!cv)return;
-      drawWall().then(function(){
-        cv.toBlob(function(blob){
-          if(!blob){toast2(L('Не удалось собрать PNG','Could not build the PNG'));return;}
-          var u=URL.createObjectURL(blob);var a=document.createElement('a');
-          a.href=u;a.download='gacha-hub-wallpaper.png';document.body.appendChild(a);a.click();a.remove();
-          setTimeout(function(){URL.revokeObjectURL(u);},1500);
-          toast2(L('Обои сохранены','Wallpaper saved'));
-        },'image/png');
-      });
-    }
+    if(bm){WP.bg=bm.getAttribute('data-wpb');renderWall();return;}
+    var fr=e.target.closest&&e.target.closest('[data-wpf]');
+    if(fr){WP.frame=fr.getAttribute('data-wpf');renderWall();return;}
+    var cp=e.target.closest&&e.target.closest('[data-wpcap]');
+    if(cp){WP.caption=cp.getAttribute('data-wpcap');renderWall();return;}
+    var fn=e.target.closest&&e.target.closest('[data-wpfnt]');
+    if(fn){WP.font=fn.getAttribute('data-wpfnt');drawWall();return;}
+    var tg=e.target.closest&&e.target.closest('[data-wpt]');
+    if(tg){var t=tg.getAttribute('data-wpt');if(t==='tape')WP.tape=!WP.tape;else WP.vignette=!WP.vignette;renderWall();return;}
+    if(e.target.closest&&e.target.closest('#wp-dice')){var pool=wpPool();if(pool.length){WP.charId=rnd(pool).id;renderWpPick();drawWall();}return;}
+    if(e.target.closest&&e.target.closest('#wp-dl')){wpDownload();}
   });
   wallHost.addEventListener('change',function(e){
     if(e.target.id==='wp-size'){WP.size=e.target.value;drawWall();}
   });
   wallHost.addEventListener('input',function(e){
-    if(e.target.id==='wp-title'){WP.title=e.target.value;drawWall();}
-    if(e.target.id==='wp-q'){WP.q=e.target.value;renderWpPick();}
+    var id=e.target.id;
+    if(id==='wp-title'){WP.title=e.target.value;drawWall();}
+    else if(id==='wp-sub'){WP.sub=e.target.value;drawWall();}
+    else if(id==='wp-q'){WP.q=e.target.value;renderWpPick();}
+    else if(id==='wp-color'){WP.bgColor=e.target.value;drawWall();}
+    else if(id==='wp-scale'){WP.scale=Number(e.target.value)/100;drawWall();}
+    else if(id==='wp-fx'){WP.fx=Number(e.target.value)/100;drawWall();}
+    else if(id==='wp-fy'){WP.fy=Number(e.target.value)/100;drawWall();}
+    else if(id==='wp-rot'){WP.rot=Number(e.target.value);drawWall();}
+    else if(id==='wp-blur'){WP.blur=Number(e.target.value);drawWall();}
   });
 }
 applyStaticLang();
