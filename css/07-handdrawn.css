@@ -753,3 +753,19 @@ html[data-theme="light"] body :is(#page-genshin,#page-zzz,#page-nte) .gtabs .tb:
     grid-template-areas:"chapter" "btabs" "eventsel" "stage" "dock" "sel50" "bar"}
   :is(#page-genshin,#page-zzz,#page-nte) .chapter-title{height:auto;justify-content:flex-start}
 }
+
+/* Этап 12d-fix8 — док строго под баннером без налезания; панель пула компактно слева от дока */
+:is(#page-genshin,#page-zzz,#page-nte) section[data-p="pull"]{
+  grid-template-areas:"btabs btabs" "eventsel eventsel" "chapter stage" "opts dock" "sel50 sel50"}
+:is(#page-genshin,#page-zzz,#page-nte) .pull-dock{margin:14px 0 0!important;width:100%;max-width:none}
+:is(#page-genshin,#page-zzz,#page-nte) .pullopts-bar{grid-area:opts;width:100%;max-width:none;margin:14px 0 0!important;
+  padding:10px 12px;justify-content:flex-start;align-content:flex-start}
+:is(#page-genshin,#page-zzz,#page-nte) .pullopts-bar .btn{padding:7px 10px;font-size:13px}
+:is(#page-genshin,#page-zzz,#page-nte) .pullopts-bar .detail-rates{text-align:left;font-size:16px}
+@media (max-width:900px){
+  :is(#page-genshin,#page-zzz,#page-nte) section[data-p="pull"]{
+    grid-template-areas:"chapter" "btabs" "eventsel" "stage" "opts" "dock" "sel50"}
+}
+
+/* Этап 12d-fix8b — margin-top дока вопреки css06 (html body #page-* .pull-dock) */
+html body :is(#page-genshin,#page-zzz,#page-nte) section[data-p="pull"] .pull-dock{margin-top:14px!important}
