@@ -4,7 +4,7 @@
    - картинки — cache-first (имена файлов содержат хэш контента, они не меняются);
    - css/js/manifest — network-first, офлайн → кэш (иначе после деплоя новый HTML встречался
      со старым JS: роуты/кнопки не работали до второго обновления). */
-const CACHE = 'gacha-hub-v57';
+const CACHE = 'gacha-hub-v58';
 
 self.addEventListener('install', () => { /* 10f: без skipWaiting — новый SW ждёт, пока страница не покажет «Обновить» */ });
 self.addEventListener('message', (e) => { if (e.data && e.data.type === 'SKIP_WAITING') self.skipWaiting(); });
@@ -37,8 +37,8 @@ self.addEventListener('fetch', (e) => {
       }
     }
 
-    // Картинки: кэш первичен (файлы с хэшем в имени неизменяемы).
-    if (r.destination === 'image') {
+    // Картинки и видео: кэш первичен (файлы с хэшем в имени неизменяемы).
+    if (r.destination === 'image' || r.destination === 'video') {
       const hit = await c.match(r, { ignoreSearch: true });
       if (hit) return hit;
       const res = await fetch(r);
