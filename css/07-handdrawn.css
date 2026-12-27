@@ -732,3 +732,24 @@ html[data-theme="light"] body :is(#page-genshin,#page-zzz,#page-nte) .gtabs .tb:
 
 /* Этап 12d-fix6f — ряд кнопок дока по контенту, без width:100% */
 :is(#page-genshin,#page-zzz,#page-nte) .pull-dock .dock-actions{width:auto!important;flex:0 0 auto!important}
+
+/* Этап 12d-fix7 — баннер справа, надпись главы слева и по центру относительно баннера */
+:is(#page-genshin,#page-zzz,#page-nte) section[data-p="pull"]{
+  display:grid!important;
+  grid-template-columns:272px minmax(0,1fr);
+  grid-template-areas:"btabs btabs" "eventsel eventsel" "chapter stage" "dock dock" "sel50 sel50" "bar bar";
+  column-gap:26px;align-items:start}
+:is(#page-genshin,#page-zzz,#page-nte) .btabs{grid-area:btabs}
+:is(#page-genshin,#page-zzz,#page-nte) .event-selector{grid-area:eventsel;max-width:none}
+:is(#page-genshin,#page-zzz,#page-nte) .bstage{grid-area:stage;max-width:none}
+:is(#page-genshin,#page-zzz,#page-nte) .chapter-title{grid-area:chapter;height:100%;max-width:none;
+  display:flex;flex-direction:column!important;justify-content:center;align-items:flex-start;gap:10px;text-align:left}
+:is(#page-genshin,#page-zzz,#page-nte) .pull-dock{grid-area:dock}
+:is(#page-genshin,#page-zzz,#page-nte) .sel50{grid-area:sel50}
+:is(#page-genshin,#page-zzz,#page-nte) .pullopts-bar{grid-area:bar}
+@media (max-width:900px){
+  :is(#page-genshin,#page-zzz,#page-nte) section[data-p="pull"]{
+    grid-template-columns:1fr;
+    grid-template-areas:"chapter" "btabs" "eventsel" "stage" "dock" "sel50" "bar"}
+  :is(#page-genshin,#page-zzz,#page-nte) .chapter-title{height:auto;justify-content:flex-start}
+}
