@@ -288,3 +288,25 @@ html[data-motion="off"] #page-home .hub-v2-card{transform:none!important}
   #page-home .hub-v2-eyebrow span{font-size:18px}
   #page-home .hub-v2-description{font-size:14.5px}
 }
+
+/* ============================================================
+   Этап 12b-fix — метки разделов и светлая тема главной
+   css06 держит color !important поверх старого стиля — бьём тем же.
+   ============================================================ */
+#page-home .hub-v2-card-index{color:#241d2e!important}
+#page-home .hub-v2-card-index i{color:#d9483b!important}
+html[data-theme="light"] #page-home .hub-v2-brand{color:#241d2e!important}
+html[data-theme="light"] #page-home .hub-v2-brand strong{color:#241d2e!important}
+html[data-theme="light"] #page-home .hub-v2-brand strong i{color:#b44a12!important}
+html[data-theme="light"] #page-home .hub-v2-brand small{color:#6d5f4b!important}
+html[data-theme="light"] #page-home .hub-v2-description{color:#5d4f3a!important}
+html[data-theme="light"] #page-home .hub-v2-sectionhead p{color:#b44a12!important}
+html[data-theme="light"] #page-home .hub-v2-sectionhead>span{color:#6d5f4b!important}
+html[data-theme="light"] #page-home .hub-v2-sectionhead h2{color:#241d2e!important}
+html[data-theme="light"] #page-home .hub-v2-footer{color:#6d5f4b!important}
+html[data-theme="light"] #page-home .hub-legal a{color:#241d2e!important}
+/* светлая тема: карточки уходят в бумажную пастель (сами арты не трогаем) */
+html[data-theme="light"] #page-home .hub-v2-card-games{background:linear-gradient(155deg,#fdf6e3 0%,#d9e8f5 55%,#aecfe8 100%)!important}
+html[data-theme="light"] #page-home .hub-v2-card-arts{background:linear-gradient(155deg,#fdf6e3 0%,#f6dfe4 55%,#eec3cd 100%)!important}
+html[data-theme="light"] #page-home .hub-v2-card-workshop{background:linear-gradient(155deg,#fdf6e3 0%,#e6ddf2 55%,#cfc0e4 100%)!important}
+html[data-theme="light"] #page-home .hub-v2-card::before{background:linear-gradient(90deg,rgba(251,243,223,.32) 0%,transparent 55%),linear-gradient(0deg,rgba(23,18,33,.64) 0%,rgba(23,18,33,.20) 44%,transparent 64%)!important}
