@@ -53,10 +53,71 @@
     var list = (scope || document).querySelectorAll('input[type=range]');
     for(var i=0;i<list.length;i++) paintRange(list[i]);
   }
+  /* --- пузырь значения над бегунком (12f): виден при перетаскивании/фокусе, fixed в body как списки --- */
+  var bubble = null, bubbleFor = null, bubbleHideT = 0;
+  function bubbleEl(){
+    if(!bubble){
+      bubble = document.createElement('div');
+      bubble.className = 'gh-bubble';
+      bubble.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(bubble);
+    }
+    return bubble;
+  }
+  function bubbleText(el){
+    var u = el.getAttribute('data-unit') || (el.id === 'sound-volume' ? '%' : '');
+    return el.value + u;
+  }
+  function bubblePos(el){
+    var b = bubbleEl(), r = el.getBoundingClientRect();
+    var min = parseFloat(el.min), max = parseFloat(el.max), val = parseFloat(el.value);
+    if(isNaN(min)) min = 0;
+    if(isNaN(max)) max = 100;
+    if(isNaN(val)) val = min;
+    var ratio = max > min ? (val - min) / (max - min) : 0;
+    var x = r.left + 12 + ratio * Math.max(0, r.width - 24);
+    b.style.left = x + 'px';
+    b.style.top = (r.top - 10) + 'px';
+  }
+  function showBubble(el){
+    if(el.classList.contains('crop-range')) return; /* в кадрировании масштаб и так виден по картинке */
+    clearTimeout(bubbleHideT);
+    bubbleFor = el;
+    var b = bubbleEl();
+    b.textContent = bubbleText(el);
+    bubblePos(el);
+    b.classList.add('on');
+  }
+  function hideBubble(){
+    if(bubble) bubble.classList.remove('on');
+    bubbleFor = null;
+  }
+  function hideBubbleSoon(){
+    clearTimeout(bubbleHideT);
+    bubbleHideT = setTimeout(hideBubble, 450);
+  }
   document.addEventListener('input', function(e){
     var t = e.target;
-    if(t && t.matches && t.matches('input[type=range]')) paintRange(t);
+    if(t && t.matches && t.matches('input[type=range]')){
+      paintRange(t);
+      if(bubbleFor === t){ clearTimeout(bubbleHideT); bubble.textContent = bubbleText(t); bubblePos(t); }
+    }
   }, true);
+  document.addEventListener('pointerdown', function(e){
+    var t = e.target;
+    if(t && t.type === 'range') showBubble(t);
+  }, true);
+  document.addEventListener('pointerup', function(){ if(bubbleFor) hideBubbleSoon(); }, true);
+  document.addEventListener('focusin', function(e){
+    var t = e.target;
+    if(t && t.type === 'range') showBubble(t);
+  }, true);
+  document.addEventListener('focusout', function(e){
+    var t = e.target;
+    if(t && t.type === 'range' && bubbleFor === t) hideBubbleSoon();
+  }, true);
+  window.addEventListener('scroll', function(){ if(bubbleFor) bubblePos(bubbleFor); }, true);
+  window.addEventListener('resize', function(){ if(bubbleFor) bubblePos(bubbleFor); });
   if(document.readyState === 'loading'){
     document.addEventListener('DOMContentLoaded', function(){ paintAllRanges(); });
   } else {

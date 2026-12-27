@@ -1070,3 +1070,43 @@ html body #page-custom #md-custom .btn.ghost{color:var(--hd-field-text)!importan
 .crop-box .crop-frame{flex-shrink:1;min-height:0}
 .crop-range{touch-action:none}
 .mbox{scrollbar-gutter:stable}
+
+/* Этап 12f — настройки: пузырьки значений, аккаунт, правовые экраны, файловые инпуты, busy-состояния */
+.gh-bubble{position:fixed;left:0;top:0;z-index:2147483600;transform:translate(-50%,-100%) scale(.85);
+  background:var(--hd-field);color:var(--hd-field-text);border:2px solid var(--hd-line);border-radius:var(--hd-r-xs);
+  box-shadow:var(--hd-shadow-sm);font-family:var(--font-marker);font-size:13px;line-height:1.2;padding:4px 10px;
+  pointer-events:none;opacity:0;visibility:hidden;transition:opacity var(--d-press,120ms) var(--ease-out,ease),transform var(--d-press,120ms) var(--ease-pop,ease),visibility 0s linear var(--d-press,120ms)}
+.gh-bubble.on{opacity:1;visibility:visible;transform:translate(-50%,-100%) scale(1);transition:opacity var(--d-press,120ms) var(--ease-out,ease),transform var(--d-press,120ms) var(--ease-pop,ease)}
+.gh-bubble::after{content:"";position:absolute;left:50%;bottom:-7px;width:10px;height:10px;margin-left:-5px;
+  background:var(--hd-field);border-right:2px solid var(--hd-line);border-bottom:2px solid var(--hd-line);transform:rotate(45deg)}
+.qo-card{scrollbar-gutter:stable}
+.qo-card input[type=file]::file-selector-button,#page-account input[type=file]::file-selector-button,
+.ws-preview-box input[type=file]::file-selector-button{background:var(--hd-field);color:var(--hd-field-text);
+  border:2px solid var(--hd-line);border-radius:var(--hd-r-xs);box-shadow:var(--hd-shadow-sm);
+  font-family:var(--font-marker);font-size:12.5px;padding:8px 14px;cursor:pointer;margin-right:10px;
+  transition:transform var(--d-press,120ms) var(--ease-pop,ease)}
+.qo-card input[type=file]::file-selector-button:hover,#page-account input[type=file]::file-selector-button:hover{transform:translateY(-2px)}
+.btn:disabled{opacity:.55;cursor:wait;pointer-events:none}
+#page-account .account-wrap{background:var(--hd-panel);border:2px solid var(--hd-line);border-radius:var(--hd-r-lg);
+  box-shadow:var(--hd-shadow-lg);padding:22px;color:var(--hd-field-text)}
+#page-account .category-header h1{font-family:var(--font-marker);color:var(--hd-field-text)}
+#page-account .category-kicker{color:var(--hd-field-muted)}
+#page-account .category-header p{color:var(--hd-field-text)}
+#page-account .btn.primary{background:var(--hd-gold);color:var(--hd-ink);border:2px solid var(--hd-line);
+  border-radius:var(--hd-r-md);box-shadow:var(--hd-shadow-sm);font-family:var(--font-marker)}
+#page-account .btn.danger{background:var(--danger);color:var(--hd-paper);border:2px solid var(--hd-line);
+  border-radius:var(--hd-r-md);box-shadow:var(--hd-shadow-sm);font-family:var(--font-marker)}
+#page-account .account-card{background:transparent;border:0;box-shadow:none;padding:0}
+#page-account .acc-block small,#page-account small{color:var(--hd-field-muted)}
+#page-account #acc-status small,#page-account #acc-hint small{color:var(--hd-field-text)}
+:is(#page-privacy,#page-terms) :is(#legal-privacy-host,#legal-terms-host){background:var(--hd-panel);
+  border:2px solid var(--hd-line);border-radius:var(--hd-r-lg);box-shadow:var(--hd-shadow);padding:26px 28px;color:var(--hd-field-text)}
+:is(#page-privacy,#page-terms) :is(#legal-privacy-host,#legal-terms-host) h1,
+:is(#page-privacy,#page-terms) :is(#legal-privacy-host,#legal-terms-host) h2{font-family:var(--font-marker);color:var(--hd-field-text)}
+:is(#page-privacy,#page-terms) :is(#legal-privacy-host,#legal-terms-host) p,
+:is(#page-privacy,#page-terms) :is(#legal-privacy-host,#legal-terms-host) li{color:var(--hd-field-text)}
+:is(#page-privacy,#page-terms) .legal-upd{color:var(--hd-field-muted)}
+:is(#page-privacy,#page-terms) :is(#legal-privacy-host,#legal-terms-host) a{color:var(--hd-coral)}
+.qo-card .qo-page .panel{background:var(--hd-field);border:2px solid var(--hd-line);border-radius:var(--hd-r-md);
+  box-shadow:var(--hd-shadow-sm);color:var(--hd-field-text)}
+.qo-card .st-card{background:color-mix(in srgb,var(--hd-field-text) 6%,var(--hd-field));border:2px solid var(--hd-line);border-radius:var(--hd-r-md)}
