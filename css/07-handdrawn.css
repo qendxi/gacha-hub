@@ -784,3 +784,52 @@ html body :is(#page-genshin,#page-zzz,#page-nte) section[data-p="pull"] .pull-do
 #page-nte .pull-dock{position:relative}
 #page-nte .pull-dock::before{position:absolute!important;top:5px;left:14px}
 #page-nte .pull-dock::after{position:absolute!important;bottom:3px;right:14px}
+
+/* Этап 12d-fix10 — селектор под баннером, всё впритык, вкладки баннеров и сцена в системе */
+:is(#page-genshin,#page-zzz,#page-nte) section[data-p="pull"]{
+  grid-template-areas:"btabs btabs" "chapter stage" "chapter eventsel" "opts dock" "sel50 sel50"}
+:is(#page-genshin,#page-zzz,#page-nte) .chapter-title{align-items:center!important;text-align:center}
+:is(#page-genshin,#page-zzz,#page-nte) .chapter-title .chapter-mark{align-self:center}
+:is(#page-genshin,#page-zzz,#page-nte) .bstage{margin-top:12px!important}
+:is(#page-genshin,#page-zzz,#page-nte) .event-selector{margin:0!important}
+:is(#page-genshin,#page-zzz,#page-nte) .pull-dock{margin-top:0!important}
+:is(#page-genshin,#page-zzz,#page-nte) .pullopts-bar{margin-top:0!important}
+:is(#page-genshin,#page-zzz,#page-nte) .sel50{margin:10px 0 0!important}
+@media (max-width:900px){
+  :is(#page-genshin,#page-zzz,#page-nte) section[data-p="pull"]{
+    grid-template-areas:"chapter" "btabs" "stage" "eventsel" "opts" "dock" "sel50"}
+}
+/* --- вкладки выбора баннера: бумажные билеты в системе --- */
+html body :is(#page-genshin,#page-zzz,#page-nte) section[data-p="pull"] .btabs .bt{
+  background-color:var(--gp-panel2)!important;background-image:none!important;
+  color:var(--gp-text)!important;border:2px solid var(--hd-line)!important;
+  border-radius:var(--hd-r-md)!important;clip-path:none!important;
+  font-family:var(--font-marker)!important;font-size:13.5px;box-shadow:var(--hd-shadow-sm);
+  transform:none;transition:transform var(--d-press,120ms) var(--ease-pop, ease),box-shadow var(--d-press,120ms) var(--ease-out, ease)}
+html body :is(#page-genshin,#page-zzz,#page-nte) section[data-p="pull"] .btabs .bt:nth-child(odd){transform:rotate(-.6deg)}
+html body :is(#page-genshin,#page-zzz,#page-nte) section[data-p="pull"] .btabs .bt:nth-child(even){transform:rotate(.6deg)}
+html body :is(#page-genshin,#page-zzz,#page-nte) section[data-p="pull"] .btabs .bt:hover{transform:translateY(-2px) rotate(0deg)}
+html body :is(#page-genshin,#page-zzz,#page-nte) section[data-p="pull"] .btabs .bt.on{
+  background-color:var(--gp-accent)!important;background-image:none!important;
+  color:var(--gp-on-accent)!important;box-shadow:var(--hd-shadow);transform:translateY(-2px) rotate(0deg)}
+/* --- сцена баннера: рамка, скринтон, наклейки, волнистое подчёркивание (арт не трогаем) --- */
+:is(#page-genshin,#page-zzz,#page-nte) .bstage{border-radius:var(--hd-r-lg)!important;border-color:var(--hd-line)!important;box-shadow:var(--hd-shadow-lg)}
+:is(#page-genshin,#page-zzz,#page-nte) .bstage .scene-kicker{transform:rotate(-1.2deg);box-shadow:var(--hd-shadow-sm);
+  background-image:radial-gradient(circle,rgba(23,18,33,.16) 1px,transparent 1.4px);background-size:6px 6px}
+:is(#page-genshin,#page-zzz,#page-nte) .bstage .example-chip{transform:rotate(1deg);box-shadow:var(--hd-shadow-sm);
+  background-image:radial-gradient(circle,rgba(23,18,33,.14) 1px,transparent 1.4px);background-size:6px 6px}
+:is(#page-genshin,#page-zzz,#page-nte) .bs-title{text-decoration:underline wavy var(--gp-accent) 2px;text-underline-offset:7px}
+:is(#page-genshin,#page-zzz,#page-nte) .bs-art{filter:drop-shadow(-4px 5px 0 rgba(20,16,30,.28))}
+
+/* Этап 12d-fix10b — док впритык под селектором (сильнее fix8b) */
+html body :is(#page-genshin,#page-zzz,#page-nte) section[data-p="pull"] .pull-dock{margin-top:0!important}
+
+/* Этап 12d-fix10c — панель пула ещё компактнее: низы совпадают без просадки дока */
+:is(#page-genshin,#page-zzz,#page-nte) .pullopts-bar{gap:5px;padding:7px 10px}
+:is(#page-genshin,#page-zzz,#page-nte) .pullopts-bar .btn{padding:4px 8px;font-size:11.5px;min-height:28px}
+:is(#page-genshin,#page-zzz,#page-nte) .pullopts-bar .detail-rates{font-size:13px;line-height:1.2}
+:is(#page-genshin,#page-zzz,#page-nte) .pullopts-bar .quick-toggle{font-size:13px}
+:is(#page-genshin,#page-zzz,#page-nte) .pullopts-bar .quick-toggle input{width:18px;height:18px}
+
+/* Этап 12d-fix10d — текст активной вкладки баннера не перебивается per-game span-правилами */
+html body :is(#page-genshin,#page-zzz,#page-nte) section[data-p="pull"] .btabs .bt.on *{color:inherit!important}
