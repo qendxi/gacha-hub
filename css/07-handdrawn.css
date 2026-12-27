@@ -310,3 +310,10 @@ html[data-theme="light"] #page-home .hub-v2-card-games{background:linear-gradien
 html[data-theme="light"] #page-home .hub-v2-card-arts{background:linear-gradient(155deg,#fdf6e3 0%,#f6dfe4 55%,#eec3cd 100%)!important}
 html[data-theme="light"] #page-home .hub-v2-card-workshop{background:linear-gradient(155deg,#fdf6e3 0%,#e6ddf2 55%,#cfc0e4 100%)!important}
 html[data-theme="light"] #page-home .hub-v2-card::before{background:linear-gradient(90deg,rgba(251,243,223,.32) 0%,transparent 55%),linear-gradient(0deg,rgba(23,18,33,.64) 0%,rgba(23,18,33,.20) 44%,transparent 64%)!important}
+
+/* Этап 12b-fix2 — светлая тема: кнопки шапки и светлый hero-арт */
+html[data-theme="light"] #page-home .site-nav-quick{background:#fffaf0;color:#241d2e;border-color:var(--hd-line)}
+html[data-theme="light"] #page-home .site-nav-quick:hover{background:color-mix(in srgb,var(--hd-gold) 28%,#fffaf0);color:#241d2e}
+html[data-theme="light"] #page-home .site-nav-quick svg{opacity:1}
+html[data-theme="light"] #page-home .hub-v2-hero{background-color:var(--hd-paper-2)}
+html[data-theme="light"] #page-home .hub-v2-hero-art{background-image:linear-gradient(90deg,rgba(251,243,223,.90) 0%,rgba(251,243,223,.58) 34%,rgba(251,243,223,.10) 62%,rgba(251,243,223,.20) 100%),url('../img/b4e8c1a920.webp')!important;background-position:center 52%!important}
