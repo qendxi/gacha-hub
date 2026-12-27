@@ -702,3 +702,33 @@ html body :is(#page-genshin,#page-zzz,#page-nte) section[data-p="pull"] .btabs .
 #page-zzz .btabs{flex-wrap:wrap!important}
 #page-zzz .btabs::before{flex:1 1 100%!important;text-align:center!important}
 html[data-theme="light"] #fair-screen{background:radial-gradient(ellipse at 49% 28%,#f6ecd2,#e9dcbc 55%,#d8c9a3 100%)!important}
+
+/* Этап 12d-fix6 — глава слева строкой, нижняя информация вправо, светлые вкладки разделов бумажные */
+:is(#page-genshin,#page-zzz,#page-nte) .chapter-title{flex-direction:row!important;align-items:center!important;justify-content:space-between;text-align:left}
+:is(#page-genshin,#page-zzz,#page-nte) .pull-dock{justify-content:flex-end}
+:is(#page-genshin,#page-zzz,#page-nte) .pull-dock .pity-brief{flex:0 1 540px}
+:is(#page-genshin,#page-zzz,#page-nte) .pull-dock .pullbtns{margin-left:0}
+:is(#page-genshin,#page-zzz,#page-nte) .pullopts-bar{justify-content:flex-end}
+:is(#page-genshin,#page-zzz,#page-nte) .pullopts-bar .detail-rates{text-align:right}
+html[data-theme="light"] body :is(#page-genshin,#page-zzz,#page-nte) .gtabs .tb:not(.on){
+  background:var(--gp-panel2)!important;color:var(--gp-text)!important;
+  border:2px solid var(--hd-line)!important;border-radius:var(--hd-r-xs)!important;
+  clip-path:none!important;font-family:var(--font-marker)!important;box-shadow:var(--hd-shadow-sm)}
+
+/* Этап 12d-fix6b — док правым углом вопреки per-game !important */
+:is(#page-genshin,#page-zzz,#page-nte) .pull-dock{justify-content:flex-end!important}
+:is(#page-genshin,#page-zzz,#page-nte) .pull-dock .pity-brief{flex:0 1 540px!important}
+:is(#page-genshin,#page-zzz,#page-nte) .pull-dock .pullbtns{margin-left:0!important}
+
+/* Этап 12d-fix6c — группа дока вплотную вправо */
+:is(#page-genshin,#page-zzz,#page-nte) .pull-dock .dock-actions{margin-left:14px!important}
+:is(#page-genshin,#page-zzz,#page-nte) .pull-dock .pity-brief{width:auto!important;min-width:0!important}
+
+/* Этап 12d-fix6d — док всегда flex (у NTE per-game был grid) */
+:is(#page-genshin,#page-zzz,#page-nte) .pull-dock{display:flex!important;flex-wrap:wrap;align-items:center}
+
+/* Этап 12d-fix6e — док всегда строкой */
+:is(#page-genshin,#page-zzz,#page-nte) .pull-dock{flex-direction:row!important;align-items:center!important}
+
+/* Этап 12d-fix6f — ряд кнопок дока по контенту, без width:100% */
+:is(#page-genshin,#page-zzz,#page-nte) .pull-dock .dock-actions{width:auto!important;flex:0 0 auto!important}
