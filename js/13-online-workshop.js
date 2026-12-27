@@ -232,6 +232,7 @@
       : '';
     return '<article class="ws-card"><div class="ws-cover" style="' + esc(bgStyleOf(b)) + '">' +
       (img ? '<img src="' + esc(img) + '" alt="" onerror="this.remove()">' : '') +
+      '<span class="ws-stamp">' + (ru() ? 'ГОТОВО' : 'READY') + '</span>' +
       '<span>' + esc(gameTitle(row.tpl)) + (b.board72 ? ' · 72' : '') + '</span></div>' +
       '<div class="ws-card-body"><h4>' + esc(row.name) + '</h4>' +
       '<p>' + (row.owner_nick ? '<button type="button" class="pw-author" data-pw="author" data-id="' + esc(row.owner_id || '') + '" data-nick="' + esc(row.owner_nick) + '">' + esc(row.owner_nick) + '</button>' : '') + '<br>' + ((b.items || []).length) + ' ' + (ru() ? 'наград' : 'items') + ' · ' + (ru() ? 'установок' : 'installs') + ': ' + (row.installs || 0) + ' · ★ ' + esc(starsText(row)) + '</p>' +
