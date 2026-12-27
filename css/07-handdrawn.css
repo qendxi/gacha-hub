@@ -855,3 +855,13 @@ html body :is(#page-genshin,#page-zzz,#page-nte) section[data-p="pull"] .btabs .
 :is(#page-genshin,#page-zzz,#page-nte) .bstage .bs-title.bs-title-m{font-size:clamp(26px,3vw,42px)!important}
 :is(#page-genshin,#page-zzz,#page-nte) .bstage .bs-title.bs-title-l{font-size:clamp(21px,2.3vw,33px)!important;max-width:80%!important}
 :is(#page-genshin,#page-zzz,#page-nte) .bstage:not(.has-art) .bs-title{max-width:86%!important}
+
+/* Этап 12d-fix12 — скрытая секция пула у Genshin, баланс чуть выше, sel50 по доку, дропдауны вверх */
+:is(#page-genshin,#page-zzz,#page-nte) section[data-p][hidden]{display:none!important}
+:is(#page-genshin,#page-zzz,#page-nte) section[data-p="pull"]{
+  grid-template-areas:". btabs" "chapter stage" "opts dock" ". eventsel" ". sel50"}
+:is(#page-genshin,#page-zzz,#page-nte) .balbox{transform:translateY(-7px)}
+.gh-dd.up .gh-dd-list{top:auto;bottom:calc(100% + 7px)}
+
+/* Этап 12d-fix12b — открытый вверх список селектора не должен перекрываться сценой */
+:is(#page-genshin,#page-zzz,#page-nte) .event-selector{z-index:auto!important}

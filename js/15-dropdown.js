@@ -7,6 +7,7 @@
     for(var i=0;i<open.length;i++){
       if(open[i] === except) continue;
       open[i].classList.remove('open');
+      open[i].classList.remove('up');
       var b = open[i].querySelector('.gh-dd-btn');
       if(b) b.setAttribute('aria-expanded','false');
       var l = open[i].querySelector('.gh-dd-list');
@@ -66,14 +67,28 @@
         buildItems();
         syncLabel();
         closeAll(wrap);
+        wrap.classList.remove('up');
         wrap.classList.add('open');
         btn.setAttribute('aria-expanded','true');
         list.hidden = false;
+        try{
+          var host = wrap, box = null;
+          while(host && host !== document.body){
+            var cs = getComputedStyle(host);
+            if(/(auto|scroll)/.test(cs.overflowY)){ box = host.getBoundingClientRect(); break; }
+            host = host.parentElement;
+          }
+          var wr = wrap.getBoundingClientRect();
+          var topLim = box ? box.top : 0, botLim = box ? box.bottom : window.innerHeight;
+          var lh = list.offsetHeight || 272;
+          if(lh > (botLim - wr.bottom) && (wr.top - topLim) > (botLim - wr.bottom)) wrap.classList.add('up');
+        }catch(e){}
         var selIt = list.querySelector('[aria-selected="true"]') || list.querySelector('.gh-dd-item');
         if(selIt){ try{ selIt.scrollIntoView({block:'nearest'}); }catch(e){} }
       }
       function close(focusBtn){
         wrap.classList.remove('open');
+        wrap.classList.remove('up');
         btn.setAttribute('aria-expanded','false');
         list.hidden = true;
         if(focusBtn){ try{ btn.focus(); }catch(e){} }
