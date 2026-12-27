@@ -469,7 +469,7 @@ function fairPoolDescription(g,bn,S){
   mid=g.items.filter(x=>x.r==='mid'&&(bn.id==='arc'?x.t==='arc':bn.id==='limited'?x.t==='arc'||(x.t==='agent'&&(bn.feat4||[]).includes(x.n)):['agent','arc'].includes(x.t)));
   low=NTE_B_ARCS;
  }else{top=poolOf(g,bn,'top',[]);mid=poolOf(g,bn,'mid',[]);low=poolOf(g,bn,'low',[])}
- const card=it=>{const src=it&&it.img?imgOf(g,it).card:'';const col=g.rc?g.rc[it.r]:'#999';
+ const card=it=>{const src=(()=>{try{return (imgOf(g,it)||{}).card||''}catch(e){return ''}})();const col=g.rc?g.rc[it.r]:'#999';
   return '<figure class="rw-card pool-card"><div class="rw-img">'+(src?'<img src="'+esc(src)+'" alt="" loading="lazy" onerror="this.remove()">':'<svg class="ph-icon" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M3 17l5-4 4 3 3-2 6 4"/></svg>')+'</div><figcaption><b>'+esc(nm(it))+'</b><span class="rw-badges"><i class="rw-rar" style="--rc:'+col+'">'+esc(rarLabel(g,it.r))+'</i><em>'+esc(it.t||'')+(it.el?' · '+esc(it.el):'')+'</em></span></figcaption></figure>'};
  const group=(title,arr)=>{const items=asItems(arr);return items.length?'<h3>'+title+'</h3><div class="rw-grid pool-grid">'+items.map(card).join('')+'</div>':''};
  return '<div class="pool-info"><p>Здесь показан пул этой симуляции. Ивентовые составы: примеры, а не текущая ротация. Для «Хроник» состав и правила упрощены.</p>'

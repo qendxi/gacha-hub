@@ -545,12 +545,12 @@ html:not([data-theme="light"]) #page-nte{background:radial-gradient(ellipse at 8
 .gh-dd-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .gh-dd-arrow{display:inline-flex;flex:0 0 auto;color:var(--gp-accent,var(--hd-gold));transition:transform .25s var(--ease-pop)}
 .gh-dd.open .gh-dd-arrow{transform:rotate(180deg)}
-.gh-dd-list{position:absolute;top:calc(100% + 7px);left:0;z-index:1400;width:max-content;min-width:100%;max-width:min(330px,92vw);max-height:272px;overflow:auto;margin:0;padding:6px;list-style:none;
+.gh-dd-list{position:absolute;top:calc(100% + 7px);left:0;z-index:1400;width:max-content;min-width:min(230px,100%);max-width:min(430px,92vw);max-height:272px;overflow:auto;margin:0;padding:6px;list-style:none;
   background:var(--hd-panel);border:2px solid var(--hd-line);border-radius:var(--hd-r-md);box-shadow:var(--hd-shadow-lg);transform-origin:top center;animation:ghDdIn .26s var(--ease-pop) both}
 @keyframes ghDdIn{from{opacity:0;transform:translateY(-8px) scaleY(.9)}to{opacity:1;transform:none}}
 .gh-dd-item{display:flex;align-items:center;gap:8px;width:100%;padding:9px 11px;cursor:pointer;text-align:left;
   background:transparent;border:0;border-radius:var(--hd-r-xs);color:var(--hd-field-text);font:600 13.5px/1.35 var(--font-marker);
-  animation:ghDdItem .3s var(--ease-pop) both;animation-delay:calc(var(--i,0)*28ms)}
+  animation:ghDdItem .3s var(--ease-pop) both;animation-delay:calc(min(var(--i,0),14)*22ms)}
 @keyframes ghDdItem{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:none}}
 .gh-dd-item:hover,.gh-dd-item:focus-visible{background:color-mix(in srgb,var(--hd-gold) 22%,transparent)}
 .gh-dd-item[aria-selected="true"]{background:color-mix(in srgb,var(--hd-gold) 30%,transparent);box-shadow:inset 3px 0 0 var(--hd-gold)}
