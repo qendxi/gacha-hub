@@ -769,3 +769,18 @@ html[data-theme="light"] body :is(#page-genshin,#page-zzz,#page-nte) .gtabs .tb:
 
 /* Этап 12d-fix8b — margin-top дока вопреки css06 (html body #page-* .pull-dock) */
 html body :is(#page-genshin,#page-zzz,#page-nte) section[data-p="pull"] .pull-dock{margin-top:14px!important}
+
+/* Этап 12d-fix9 — док в одну строку и той же высоты у всех игр; панель пула компактна, низы совпадают */
+:is(#page-genshin,#page-zzz,#page-nte) .pull-dock{gap:12px!important;align-self:end}
+:is(#page-genshin,#page-zzz,#page-nte) .pull-dock .pity-brief{flex:0 1 460px!important}
+:is(#page-genshin,#page-zzz,#page-nte) .pull-dock .dock-actions{margin-left:10px!important}
+#page-nte .pull-dock{padding:10px!important}
+#page-nte .pull-dock .pity-brief{padding:9px 12px!important}
+:is(#page-genshin,#page-zzz,#page-nte) .pullopts-bar{align-self:end;gap:6px;padding:8px 10px}
+:is(#page-genshin,#page-zzz,#page-nte) .pullopts-bar .btn{padding:5px 8px;font-size:12px;min-height:30px}
+:is(#page-genshin,#page-zzz,#page-nte) .pullopts-bar .detail-rates{font-size:14px;line-height:1.25}
+
+/* Этап 12d-fix9b — декор дока NTE не участвует в раскладке */
+#page-nte .pull-dock{position:relative}
+#page-nte .pull-dock::before{position:absolute!important;top:5px;left:14px}
+#page-nte .pull-dock::after{position:absolute!important;bottom:3px;right:14px}
