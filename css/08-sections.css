@@ -25,10 +25,10 @@
 .nx-chipbtn{background:var(--hd-field);color:var(--hd-field-text);border:2px solid var(--hd-line-soft);border-radius:999px;padding:7px 14px;font-family:var(--font-marker);font-size:13.5px;cursor:pointer;min-height:40px}
 .nx-chipbtn.on{background:var(--hd-gold);color:#2b2118;border-color:var(--hd-line)}
 .nx-note{color:var(--hd-field-muted);font-size:13.5px;line-height:1.5}
-.nx-empty{text-align:center;padding:38px 22px}
-.nx-empty h3{font-family:var(--font-marker);margin:0 0 8px;font-size:22px;color:var(--hd-field-text)}
-.nx-stamp{display:inline-block;font-family:var(--font-marker);font-size:11px;letter-spacing:.08em;background:var(--hd-coral);color:#fff7ea;border:2px solid var(--hd-line);border-radius:6px 2px 7px 3px;padding:3px 9px;transform:rotate(-3deg)}
-.nx-spin{display:inline-block;width:22px;height:22px;border:3px solid var(--hd-line-soft);border-top-color:var(--hd-gold);border-radius:50%;animation:nxRot .7s linear infinite;vertical-align:-6px;margin-right:8px}
+
+
+
+
 @keyframes nxRot{to{transform:rotate(360deg)}}
 
 /* ---------- плитка на главной ---------- */
@@ -131,8 +131,8 @@
 .wp-pick img{width:100%;height:74px;object-fit:cover;object-position:center top;border-radius:4px;display:block}
 .wp-preview{position:sticky;top:14px;text-align:center}
 .wp-preview canvas{cursor:grab;touch-action:none;max-width:100%;max-height:64vh;width:auto;height:auto;border:2px solid var(--hd-line);border-radius:var(--hd-r-sm);box-shadow:var(--hd-shadow);background:var(--hd-field)}
-.wp-row{display:flex;gap:8px;flex-wrap:wrap}
-.wp-row .nx-btn{flex:1;justify-content:center}
+
+
 input[type="range"].nx-range{width:100%;accent-color:var(--hd-gold);height:32px}
 
 /* ---------- адаптив ---------- */
