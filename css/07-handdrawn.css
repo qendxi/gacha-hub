@@ -377,3 +377,14 @@ html[data-theme="light"] .category-page .category-tiles .hcard.hc-gi{background-
 html[data-theme="light"] .category-page .category-tiles .hcard.hc-zz{background-image:linear-gradient(165deg,rgba(251,243,223,.34) 0%,rgba(251,243,223,.07) 46%,rgba(23,18,33,.46) 100%),url('../img/d9a35c0817.webp')!important}
 html[data-theme="light"] .category-page .category-tiles .hcard.hc-nte{background-image:linear-gradient(165deg,rgba(251,243,223,.34) 0%,rgba(251,243,223,.07) 46%,rgba(23,18,33,.46) 100%),url('../img/f07b29d4c3.webp')!important}
 html[data-theme="light"] .category-page .category-tiles .hcard.hc-art{background-image:linear-gradient(165deg,rgba(251,243,223,.34) 0%,rgba(251,243,223,.07) 46%,rgba(23,18,33,.46) 100%),url('../img/b4e8c1a920.webp')!important}
+
+/* Этап 12c-fix2 — мягче светлые арты, ручной фон страниц, тёмные стикеры в тёмной теме */
+html[data-theme="light"] .category-page .category-tiles .hcard.hc-gi{background-image:linear-gradient(165deg,rgba(251,243,223,.16) 0%,rgba(251,243,223,.02) 46%,rgba(23,18,33,.44) 100%),url('../img/c41d8f07a2.webp')!important}
+html[data-theme="light"] .category-page .category-tiles .hcard.hc-zz{background-image:linear-gradient(165deg,rgba(251,243,223,.18) 0%,rgba(251,243,223,.03) 46%,rgba(23,18,33,.44) 100%),url('../img/d9a35c0817.webp')!important}
+html[data-theme="light"] .category-page .category-tiles .hcard.hc-nte{background-image:linear-gradient(165deg,rgba(251,243,223,.18) 0%,rgba(251,243,223,.03) 46%,rgba(23,18,33,.44) 100%),url('../img/f07b29d4c3.webp')!important}
+html[data-theme="light"] .category-page .category-tiles .hcard.hc-art{background-image:linear-gradient(165deg,rgba(251,243,223,.18) 0%,rgba(251,243,223,.03) 46%,rgba(23,18,33,.44) 100%),url('../img/b4e8c1a920.webp')!important}
+html:not([data-theme="light"]) #page-games,html:not([data-theme="light"]) #page-cards{background-image:radial-gradient(circle,rgba(244,232,207,.07) 1px,transparent 1.6px),linear-gradient(180deg,#1e1930,#120e1d)!important;background-color:#171225!important;background-size:22px 22px,auto!important;background-attachment:scroll!important}
+html:not([data-theme="light"]) #page-home .hub-v2-card-index{background:#262040;color:#f7ead0;border-color:var(--hd-gold)}
+html:not([data-theme="light"]) #page-home .hub-v2-card-arrow{background:#262040;color:#f7ead0;border-color:var(--hd-gold)}
+html:not([data-theme="light"]) .category-page .category-tiles .hc-s{background:rgba(27,20,38,.93);color:#f7ead0!important;border-color:var(--hd-gold)}
+html:not([data-theme="light"]) .category-page .category-tiles .hc-cta{background:#262040!important;color:#f7ead0!important;border-color:var(--hd-gold)!important}
