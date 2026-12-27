@@ -22,7 +22,6 @@ body:has(.page.active .ov.show) .site-nav{visibility:hidden}
 #page-home .hub-v2-card-index{color:#e4e5ea!important}
 
 #page-home .hub-v2-card-copy small{color:#f1f1f1!important}
-#page-home .hub-v2-utility-heading{margin-top:33px!important}
 /* A compact header and tabs keep the play area and actions in view. */
 :is(#page-genshin,#page-zzz,#page-nte) .wrap{padding-top:23px!important}
 :is(#page-genshin,#page-zzz,#page-nte) .ghead{min-height:42px!important;margin-bottom:14px!important;gap:12px!important}
@@ -44,7 +43,6 @@ body:has(.page.active .ov.show) .site-nav{visibility:hidden}
 .event-selector .event-info small{display:block;opacity:.85;line-height:1.5;max-width:78ch}
 #page-genshin .event-selector{background:#f8f7f2!important;border-color:#c6bdab!important;color:#42566a!important}
 #page-genshin .event-selector select{background:#fff!important;color:#31465b!important;border-color:#b6c3ca!important}
-#page-genshin .event-info{color:#516678}#page-genshin .event-info summary{color:#4e6172;border-color:#b8c6cb}
 #page-zzz .event-selector{background:#1b2219!important;border-color:#7f9146!important;color:#f2f6df!important}
 #page-zzz .event-selector select{background:#111710!important;border-color:#788945!important;color:#eff6d9!important;border-radius:3px!important}
 #page-nte .event-selector{background:#142d2d!important;border-color:#62948c!important;color:#e5f5ef!important}
@@ -67,10 +65,6 @@ body:has(.page.active .ov.show) .site-nav{visibility:hidden}
 }
 :is(#page-genshin,#page-zzz,#page-nte) .pity-brief small{letter-spacing:.08em}
 :is(#page-genshin,#page-zzz,#page-nte) .pity-brief span{line-height:1.35!important}
-/* Planners and libraries are tools, not competing primary actions. */
-#page-zzz .nav-planner{background:#26341f!important;color:#ecf7cc!important;border:1px solid #98ad54!important;box-shadow:none!important}
-#page-nte .nav-planner{background:#1c4140!important;color:#e1f5ed!important;border:1px solid #76ada3!important;box-shadow:none!important}
-:is(#page-zzz,#page-nte) :is(.nav-planner,.nav-library){filter:none!important}
 /* Art section: retain images and motion, improve reading and controls. */
 #page-art .artwrap{padding-top:22px}
 #page-art .art-tabs{margin:18px 0}
@@ -105,13 +99,9 @@ body:has(.page.active .ov.show) .site-nav{visibility:hidden}
  :is(#page-genshin,#page-zzz,#page-nte) .gtabs{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important;overflow:visible!important}
  :is(#page-genshin,#page-zzz,#page-nte) .gtabs>*{grid-column:auto!important;grid-row:auto!important;min-width:0!important;width:100%!important;margin:0!important}
  :is(#page-genshin,#page-zzz,#page-nte) .gtabs .tb{min-height:38px!important;padding:8px!important;text-align:center!important;white-space:normal!important}
- :is(#page-genshin,#page-zzz,#page-nte) .nav-planner,:is(#page-genshin,#page-zzz,#page-nte) .nav-library{min-height:38px!important;justify-content:center!important}
  :is(#page-genshin,#page-zzz,#page-nte) .event-selector{display:grid!important;grid-template-columns:1fr auto!important;align-items:center!important}
  :is(#page-genshin,#page-zzz,#page-nte) .event-selector label{grid-column:1/-1}
  :is(#page-genshin,#page-zzz,#page-nte) .event-selector select{width:100%!important;min-width:0!important;grid-column:1}
- :is(#page-genshin,#page-zzz,#page-nte) .event-info{grid-column:2;grid-row:2;margin:0}
- :is(#page-genshin,#page-zzz,#page-nte) .event-info summary{padding:8px}
- :is(#page-genshin,#page-zzz,#page-nte) .event-info[open]{grid-column:1/-1;grid-row:auto}
  :is(#page-genshin,#page-zzz,#page-nte) .bstage{min-height:235px!important;height:235px!important}
  :is(#page-genshin,#page-zzz,#page-nte) .bstage .bs-title{font-size:clamp(28px,8vw,40px)!important;max-width:56%}
  :is(#page-genshin,#page-zzz,#page-nte) .bstage .bs-art{max-width:55%!important}
@@ -165,9 +155,6 @@ body:has(.page.active .ov.show) .site-nav{visibility:hidden}
 
 /* --- 1.7 Стрелка карточки — правый нижний угол --- */
 #page-home .hub-v2-card-arrow{top:auto!important;left:auto!important;right:16px!important;bottom:16px!important;z-index:3;font-size:20px;width:34px;height:34px;display:grid;place-items:center;border:1px solid #ffffff33;border-radius:50%;background:#0b101d66;backdrop-filter:blur(4px)}
-
-/* --- 1.8 Блок «ВАШ ХАБ» убран; панели живут в оверлее (см. build) --- */
-.hub-v2-utility-heading{display:none!important}
 
 /* --- Оверлей «Настройки / Статистика» (вкладки поверх интерфейса) --- */
 body.qo-lock{overflow:hidden}

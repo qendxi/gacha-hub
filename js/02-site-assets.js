@@ -1086,7 +1086,7 @@ function fairResultsShow(box,results,total,game){
   const rank=rec.r==='top'?'S':rec.r==='mid'?'A':'B',rar=rec.r==='top'?'top':rec.r==='mid'?'mid':'low',name=String((ru&&rec.ru)||rec.n||rec.ru||'?');
   const resource=rec.t==='item',img=imgOf(game,rec).card||'',isBonus=!!rec.bonus;
   const symbol=/кубик|dice/i.test(name)?'⚄':/warp|lost|piece/i.test(name)?'◈':rec.t==='skin'?'✦':rec.t==='arc'?'▣':'✧';
-  const art=img?`<img src="${esc(img)}" alt="" onerror="this.remove()">`:`<span class="fair-card-symbol" aria-hidden="true">${symbol}</span>`;
+  const art=img?`<img src="${esc(img)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">`:`<span class="fair-card-symbol" aria-hidden="true">${symbol}</span>`;
   const tag=isBonus?`<span class="fair-card-tag is-bonus">${ru?'БОНУС':'BONUS'}</span>`:rec.milestone?`<span class="fair-card-tag">${ru?'НАГРАДА':'REWARD'}</span>`:rec.isNew&&isChar(rec)?`<span class="fair-card-tag is-new">${ru?'НОВЫЙ':'NEW'}</span>`:'';
   const place=canArrangeBonus?(isBonus?'6/2':`${ordinaryIndex++%5+1}/${Math.floor((ordinaryIndex-1)/5)+1}`):'';
   return `<article ${place?`style="--bonus-col:${place.split('/')[0]};--bonus-row:${place.split('/')[1]}"`:''} class="fair-reward-card r-${rar}${canArrangeBonus?' arranged':''}" role="button" tabindex="0" data-reward-index="${index}" aria-label="${esc(name)}${resource?'':', '+rank+' rank'}${isBonus?(ru?', бонус':', bonus'):''}" title="${esc(name)}">${tag}<div class="fair-card-art">${art}</div><div class="fair-card-meta"><div class="fair-card-rank">${resource?'◆':rank}<small>${resource?'ITEM':'RANK'}</small></div><div class="fair-card-name">${esc(name)}</div></div></article>`;
@@ -1110,7 +1110,6 @@ const NANALLY_REVEAL_WEBM='vid/nanally.webm';
 const NTE_REVEAL_VIDEOS={"Mint": "vid/mint.webm", "Adler": "vid/adler.webm", "Skia": "vid/skia.webm", "Haniel": "vid/haniel.webm", "Edgar": "vid/edgar.webm", "Daffodill": "vid/daffodill.webm", "Jiuyuan": "vid/jiuyuan.webm", "Baicang": "vid/baicang.webm", "Hathor": "vid/hathor.webm", "Sakiri": "vid/sakiri.webm", "Fadia": "vid/fadia.webm", "Lacrimosa": "vid/lacrimosa.webm", "Chaos": "vid/chaos.webm", "Shinku": "vid/shinku.webm", "Iroi": "vid/iroi.webm", "Zankou": "vid/zankou.webm", "Linko": "vid/linko.webm", "Blackbird": "vid/blackbird.webm", "Akane Rin": "vid/akane-rin.webm", "Elyms": "vid/elyms.webm", "Exe": "vid/exe.webm", "Nitsa": "vid/nitsa.webm"};
 const NTE_REVEAL_ALIASES={наналли:"Nanally",минт:"Mint",адлер:"Adler",ския:"Skia",ханиэль:"Haniel",эдгар:"Edgar",даффодил:"Daffodill",даффодилл:"Daffodill",цзююань:"Jiuyuan",байцан:"Baicang",хатор:"Hathor",сакири:"Sakiri",фадия:"Fadia",ница:"Nitsa"};
 function nteRevealFor(rec){if(!isChar(rec))return "";for(const name of [rec.n,rec.ru]){if(typeof name!=="string")continue;const n=name.trim().toLocaleLowerCase();if(n==="nanally"||n==="наналли")return NANALLY_REVEAL_WEBM;const key=NTE_REVEAL_ALIASES[n]||Object.keys(NTE_REVEAL_VIDEOS).find(k=>k.toLowerCase()===n);if(key&&NTE_REVEAL_VIDEOS[key])return NTE_REVEAL_VIDEOS[key];}return "";}
-function isNanallyReveal(rec){return isChar(rec)&&[rec.n,rec.ru].some(x=>typeof x==='string'&&/^(nanally|наналли)$/i.test(x.trim()));}
 function showNanallyVideo(modal,rec,proceed){
  const source=nteRevealFor(rec);if(!source||effectsDisabled()||G.nteVideo===false)return ()=>{};
  const layer=document.createElement('div');layer.className='nanally-video-layer';
@@ -1821,12 +1820,4 @@ function guaranteeText(g, bn, B) {
   else s = t('noFeat');
   if (bn.mode5 === 'jump') s += ' · ' + (B.c5 >= bn.soft ? t('boardMod') : t('boardBase'));
   return s;
-}
-function featuredList(g, bn, S) {
-  if (bn.mode === 'none') {
-    const pool = poolOf(g, bn, 'top', []).map(nm);
-    return pool.length ? pool.join(', ') : t('noFeat');
-  }
-  const f = byNames(g, bn.feat5(S)).map(nm);
-  return f.length ? f.join(', ') : t('noFeat');
 }
