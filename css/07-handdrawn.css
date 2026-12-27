@@ -317,3 +317,8 @@ html[data-theme="light"] #page-home .site-nav-quick:hover{background:color-mix(i
 html[data-theme="light"] #page-home .site-nav-quick svg{opacity:1}
 html[data-theme="light"] #page-home .hub-v2-hero{background-color:var(--hd-paper-2)}
 html[data-theme="light"] #page-home .hub-v2-hero-art{background-image:linear-gradient(90deg,rgba(251,243,223,.90) 0%,rgba(251,243,223,.58) 34%,rgba(251,243,223,.10) 62%,rgba(251,243,223,.20) 100%),url('../img/b4e8c1a920.webp')!important;background-position:center 52%!important}
+
+/* Этап 12b-fix3 — шрифты текста главной: описание, подписи карточек, футер */
+#page-home .hub-v2-description{font:600 16.5px/1.55 var(--font-marker)}
+#page-home .hub-v2-card-copy small{font:600 13px/1.45 var(--font-marker)}
+#page-home .hub-v2-footer{font:600 12px/1.4 var(--font-marker);letter-spacing:.09em}
