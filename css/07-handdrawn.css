@@ -1168,3 +1168,68 @@ html body #page-custom #md-custom .btn.ghost{color:var(--hd-field-text)!importan
 }
 .pro-planner .pp-result-card,.pro-planner .pp-note{background:var(--hd-field);border:2px solid var(--hd-line);
   border-radius:var(--hd-r-md);box-shadow:var(--hd-shadow-sm);color:var(--hd-field-text)}
+
+/* Этап 12g-fix — кнопки-тулзы шапки игр, Beach Collection, просмотр арта, зона результата планировщика */
+.tool-btn{background:var(--hd-field);color:var(--hd-field-text);border:2px solid var(--hd-line);
+  border-radius:var(--hd-r-md);box-shadow:var(--hd-shadow-sm);font-family:var(--font-marker);
+  transition:transform var(--d-press,120ms) var(--ease-pop,ease),box-shadow var(--d-press,120ms) var(--ease-out,ease)}
+.tool-btn:hover{transform:translateY(-2px);box-shadow:var(--hd-shadow)}
+.tool-btn:active{transform:translate(2px,2px);box-shadow:none}
+.art-button{background:var(--hd-field);color:var(--hd-field-text);border:2px solid var(--hd-line);
+  border-radius:var(--hd-r-md);box-shadow:var(--hd-shadow-sm);font-family:var(--font-marker);
+  transition:transform var(--d-press,120ms) var(--ease-pop,ease),box-shadow var(--d-press,120ms) var(--ease-out,ease)}
+.art-button:hover{transform:translateY(-2px);box-shadow:var(--hd-shadow)}
+.art-button:active{transform:translate(2px,2px);box-shadow:none}
+.art-button.primary{background:var(--hd-gold);color:var(--hd-ink)}
+#page-art .art-head h1{font-family:var(--font-marker);color:var(--hd-field-text)}
+#page-art .art-hero{background:var(--hd-panel);border:2px solid var(--hd-line);border-radius:var(--hd-r-lg);
+  box-shadow:var(--hd-shadow-lg);color:var(--hd-field-text)}
+#page-art .art-hero h2{font-family:var(--font-marker);color:var(--hd-field-text)}
+#page-art .art-kicker{color:var(--hd-coral);font-family:var(--font-marker)}
+#page-art .art-copy p{color:var(--hd-field-muted)}
+#page-art .art-tabs button,#page-art .art-tab{background:var(--hd-field);color:var(--hd-field-text);
+  border:2px solid var(--hd-line);border-radius:var(--hd-r-md);box-shadow:var(--hd-shadow-sm);font-family:var(--font-marker)}
+#page-art .art-tabs button.on,#page-art .art-tab.on{background:var(--hd-gold);color:var(--hd-ink)}
+#page-art .demo-flag{color:var(--hd-gold);font-family:var(--font-marker)}
+#page-art .arc-fan-card{background:var(--hd-panel);border:2px solid var(--hd-line);border-radius:var(--hd-r-md);
+  box-shadow:var(--hd-shadow);color:var(--hd-field-text)}
+.art-viewside{background:var(--hd-panel);border:2px solid var(--hd-line);border-radius:var(--hd-r-lg);
+  box-shadow:var(--hd-shadow-lg);color:var(--hd-field-text)}
+.art-viewside h2,.art-viewside h3{font-family:var(--font-marker);color:var(--hd-field-text)}
+.art-viewside p,.art-view-note,.demo-hint,.art-viewside small{color:var(--hd-field-muted)}
+.art-viewside .demo-status{color:var(--hd-gold);font-family:var(--font-marker)}
+.variant-control button{background:var(--hd-field);color:var(--hd-field-text);border:2px solid var(--hd-line);
+  border-radius:var(--hd-r-xs);box-shadow:var(--hd-shadow-sm);font-family:var(--font-marker)}
+.variant-control button.on{background:var(--hd-gold);color:var(--hd-ink)}
+.pro-planner .pp-result-card{background-image:none;color:var(--hd-field-text)}
+.pro-planner .pp-result-card .pp-result-label{color:var(--hd-field-muted);font-family:var(--font-marker)}
+.pro-planner .pp-percent{color:var(--hd-coral);font-family:var(--font-marker)}
+.pro-planner .pp-result-card .pp-pill{color:var(--hd-field-muted);border-color:color-mix(in srgb,var(--hd-field-muted) 55%,transparent)}
+.pro-planner .pp-result-caption{color:var(--hd-field-muted)}
+.pro-planner .pp-insight-title{color:var(--hd-field-text);font-family:var(--font-marker)}
+.pro-planner .pp-result-card b,.pro-planner .pp-result-card strong{color:var(--hd-field-text)}
+.pro-planner .pp-note{color:var(--hd-field-text)}
+.pro-planner .pp-note small,.pro-planner .pp-result-card small{color:var(--hd-field-muted)}
+/* 12g-fix2 — зона результата планировщика целиком (точки, белые плитки, старая палитра текста) */
+html body .tool-btn{font-family:var(--font-marker)!important;color:var(--hd-field-text)!important}
+.pro-planner .pp-result-top{color:var(--hd-field-muted)}
+.pro-planner .pp-result-empty{background-image:none;background:color-mix(in srgb,var(--hd-field-text) 7%,var(--hd-field));
+  border:2px solid var(--hd-line);border-radius:var(--hd-r-md);color:var(--hd-field-text)}
+.pro-planner .pp-metrics>div,.pro-planner .pp-thresholds>div{background:var(--hd-panel);border:2px solid var(--hd-line);
+  border-radius:var(--hd-r-sm);color:var(--hd-field-text)}
+.pro-planner .pp-bar{background:color-mix(in srgb,var(--hd-field-text) 18%,transparent);border:2px solid var(--hd-line)}
+.pro-planner .pp-pill{background:var(--hd-field);color:var(--hd-field-muted)!important;border:2px solid var(--hd-line)}
+.pro-planner .pp-result-caption{color:var(--hd-field-muted)!important}
+.pro-planner .pp-insights p{color:var(--hd-field-muted)!important}
+.pro-planner .pp-insight-caveat{color:var(--hd-field-muted)!important}
+.pro-planner .pp-calculate{background:var(--hd-gold);color:var(--hd-ink);border:2px solid var(--hd-line);
+  border-radius:var(--hd-r-md);box-shadow:var(--hd-shadow-sm);font-family:var(--font-marker);
+  transition:transform var(--d-press,120ms) var(--ease-pop,ease),box-shadow var(--d-press,120ms) var(--ease-out,ease)}
+.pro-planner .pp-calculate:hover{transform:translateY(-2px);box-shadow:var(--hd-shadow)}
+.pro-planner .pp-calculate:active{transform:translate(2px,2px);box-shadow:none}
+.pro-planner .pp-game{background:var(--hd-field);color:var(--hd-field-text);border:2px solid var(--hd-line);
+  border-radius:var(--hd-r-md);box-shadow:var(--hd-shadow-sm);font-family:var(--font-marker)}
+.pro-planner .pp-game.on,.pro-planner .pp-game.active{background:var(--hd-gold);color:var(--hd-ink)}
+.pro-planner .pp-overline{color:var(--hd-field-muted)}
+.pro-planner .pp-close{background:var(--hd-field);color:var(--hd-field-text);border:2px solid var(--hd-line);
+  border-radius:var(--hd-r-xs);box-shadow:var(--hd-shadow-sm)}
