@@ -4,7 +4,7 @@
 (function(){
 'use strict';
 var NEW=['play','tiers','arena','wallpapers'];
-var RU=function(){return !window.G || G.lang!=='en';};
+var RU=function(){return typeof G==='undefined' || G.lang!=='en';};
 var L=function(ru,en){return RU()?ru:en;};
 function $(s,r){return (r||document).querySelector(s);}
 function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));}
@@ -456,7 +456,7 @@ function loadImgEl(url,cors){
     im.onload=function(){res(im);};im.onerror=function(){res(null);};
     im.src=url;
   });
-  return _imgCache[url];
+  return _imgCache[key];
 }
 function exportTierPng(){
   return ensureCatImages().then(function(){
@@ -631,7 +631,7 @@ function arenaVote(idx){
 /* ============================================================
    АТЕЛЬЕ ОБОЕВ (#/wallpapers)
    ============================================================ */
-var WP={game:'genshin',charId:null,size:'phone',title:'',sub:'',bg:'wash',bgColor:'#2f6db3',frame:'ink',tape:true,caption:'ribbon',font:'marker',scale:1,fx:0,fy:0,rot:0,blur:26,vignette:true,q:''};
+var WP={game:'genshin',charId:null,size:'phone',title:'',sub:'',bg:'wash',bgColor:'#2f6db3',frame:'ink',tape:true,caption:'ribbon',font:'marker',scale:1,fx:0,fy:0,rot:0,blur:26,vignette:true,q:'',preset:'none',bright:100,contrast:100,satur:100,hue:0,gray:0,sepia:0,invert:0,outline:'none',pattern:'none',grain:false,sticker:'',format:'png'};
 var WP_SIZES={phone:{w:1080,h:1920},story:{w:1080,h:1350},avatar:{w:1080,h:1080},desktop:{w:1920,h:1080},qhd:{w:2560,h:1440},tablet:{w:2048,h:2732}};
 var WP_PAL={genshin:['#10294d','#2f6db3','#f2c14e'],zzz:['#101010','#3d3410','#ffe600'],nte:['#1c0b33','#5b2a86','#ffd400']};
 function wpPool(){
@@ -643,6 +643,50 @@ function wpFontTitle(sz){return WP.font==='hand'?('700 '+Math.round(sz*1.28)+'px
 function wpFontSub(sz){return WP.font==='hand'?('700 '+sz+'px "Shantell Sans", sans-serif'):(sz+'px "Caveat", cursive');}
 function wpChips(attr,cur,opts){
   return opts.map(function(o){return '<button type="button" class="nx-chipbtn'+(cur===o[0]?' on':'')+'" data-'+attr+'="'+o[0]+'">'+esc(o[1])+'</button>';}).join('');
+}
+function wpFilterStr(){
+  var s='brightness('+WP.bright+'%) contrast('+WP.contrast+'%) saturate('+WP.satur+'%) hue-rotate('+WP.hue+'deg)';
+  if(WP.gray)s+=' grayscale(100%)';
+  if(WP.sepia)s+=' sepia(60%)';
+  if(WP.invert)s+=' invert(92%) hue-rotate(180deg)';
+  return s;
+}
+function wpApplyPreset(name){
+  WP.preset=name;WP.bright=100;WP.contrast=100;WP.satur=100;WP.hue=0;WP.gray=0;WP.sepia=0;WP.invert=0;
+  if(name==='mono'){WP.gray=1;WP.contrast=115;WP.bright=103;}
+  else if(name==='sepia'){WP.sepia=1;WP.satur=115;WP.hue=-6;}
+  else if(name==='warm'){WP.sepia=1;WP.satur=125;WP.hue=-8;WP.bright=104;}
+  else if(name==='cold'){WP.hue=18;WP.satur=112;WP.bright=106;}
+  else if(name==='vivid'){WP.satur=170;WP.contrast=112;}
+  else if(name==='neon'){WP.satur=185;WP.hue=45;WP.contrast=118;}
+  else if(name==='invert'){WP.invert=1;}
+}
+function wpDrawPattern(ctx,W,H){
+  ctx.save();
+  if(WP.pattern==='dots'){
+    ctx.fillStyle='rgba(255,255,255,.10)';
+    var sp=W*0.055,r=Math.max(2,W*0.006),row=0;
+    for(var y=sp*0.5;y<H;y+=sp,row++){for(var x=sp*0.5+(row%2?sp/2:0);x<W;x+=sp){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();}}
+  }else if(WP.pattern==='stripes'){
+    ctx.strokeStyle='rgba(255,255,255,.07)';ctx.lineWidth=Math.max(2,W*0.01);
+    var sp2=W*0.06;ctx.beginPath();
+    for(var x=-H;x<W;x+=sp2){ctx.moveTo(x,0);ctx.lineTo(x+H*0.35,H);}
+    ctx.stroke();
+  }else if(WP.pattern==='grid'){
+    ctx.strokeStyle='rgba(255,255,255,.08)';ctx.lineWidth=2;
+    var sp3=W*0.07;ctx.beginPath();
+    for(var gx=sp3;gx<W;gx+=sp3){ctx.moveTo(gx,0);ctx.lineTo(gx,H);}
+    for(var gy=sp3;gy<H;gy+=sp3){ctx.moveTo(0,gy);ctx.lineTo(W,gy);}
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+function wpDrawGrain(ctx,W,H){
+  var seed=1234567;
+  function rnd(){seed=(seed*1103515245+12345)%2147483648;return seed/2147483648;}
+  ctx.save();var n=Math.round(W*H/900);
+  for(var i=0;i<n;i++){ctx.fillStyle=rnd()>0.5?'rgba(255,255,255,.06)':'rgba(0,0,0,.06)';ctx.fillRect(rnd()*W,rnd()*H,2,2);}
+  ctx.restore();
 }
 function clampN(v,a,b){return Math.max(a,Math.min(b,v));}
 function syncWpSlider(id,val){var el=document.getElementById(id);if(el)el.value=val;}
@@ -660,6 +704,12 @@ function renderWall(){
       return '<div><label>'+esc(label)+'</label><input type="range" class="nx-range" id="'+id+'" min="'+min+'" max="'+max+'" value="'+val+'"></div>';
     }
     body.innerHTML='<div class="wp-layout"><div class="nx-panel wp-ctrl">'
+      +'<div><label>'+esc(L('Пресеты стиля','Style presets'))+'</label><span class="nx-chips">'
+      +'<button type="button" class="nx-chipbtn" data-wpstyle="polaroid">'+esc(L('Полароид','Polaroid'))+'</button>'
+      +'<button type="button" class="nx-chipbtn" data-wpstyle="neon">'+esc(L('Неон','Neon'))+'</button>'
+      +'<button type="button" class="nx-chipbtn" data-wpstyle="mono">'+esc(L('Монохром','Mono'))+'</button>'
+      +'<button type="button" class="nx-chipbtn" data-wpstyle="sticker">'+esc(L('Стикер','Sticker'))+'</button>'
+      +'<button type="button" class="nx-chipbtn" data-wpstyle="evening">'+esc(L('Тёплый вечер','Warm evening'))+'</button></span></div>'
       +'<div><label>'+esc(L('Игра','Game'))+'</label><span class="nx-chips">'+tabs.map(function(t){return '<button type="button" class="nx-chipbtn'+(WP.game===t[0]?' on':'')+'" data-wpg="'+t[0]+'">'+esc(t[1])+'</button>';}).join('')+'</span></div>'
       +'<div><label>'+esc(L('Поиск героя','Search hero'))+'</label><input class="nx-field" id="wp-q" type="search" value="'+esc(WP.q)+'" placeholder="'+esc(L('Имя героя…','Hero name…'))+'"></div>'
       +'<div><label>'+esc(L('Герой','Hero'))+'</label><div class="wp-pick" id="wp-pick"></div>'
@@ -673,25 +723,35 @@ function renderWall(){
       +'<option value="tablet">'+esc(L('Планшет 3:4','Tablet 3:4'))+'</option></select></div>'
       +'<div><label>'+esc(L('Подпись (пусто — имя героя)','Caption (empty = hero name)'))+'</label><input class="nx-field" id="wp-title" maxlength="28" value="'+esc(WP.title)+'" placeholder="'+esc(L('Мои обои','My wallpaper'))+'"></div>'
       +'<div><label>'+esc(L('Подзаголовок','Subtitle'))+'</label><input class="nx-field" id="wp-sub" maxlength="40" value="'+esc(WP.sub)+'" placeholder="'+esc(L('игра · стихия','game · element'))+'"></div>'
+      +'<div><label>'+esc(L('Стикер-текст','Sticker text'))+'</label><input class="nx-field" id="wp-sticker" maxlength="18" value="'+esc(WP.sticker)+'" placeholder="'+esc(L('например: ЛЕГЕНДА!','e.g. LEGEND!'))+'"></div>'
       +'<div><label>'+esc(L('Фон','Background'))+'</label><span class="nx-chips">'+wpChips('wpb',WP.bg,[['wash',L('Арт-градиент','Art wash')],['grad',L('Градиент','Gradient')],['solid',L('Заливка','Solid')],['cover',L('Арт целиком','Full art')]])+'</span></div>'
+      +'<div><label>'+esc(L('Узор фона','Background pattern'))+'</label><span class="nx-chips">'+wpChips('wppat',WP.pattern,[['none',L('Нет','None')],['dots',L('Горошек','Dots')],['stripes',L('Полоски','Stripes')],['grid',L('Сетка','Grid')]])+'</span></div>'
       +'<div><label>'+esc(L('Цвет заливки','Solid color'))+'</label><input type="color" id="wp-color" class="nx-field" value="'+esc(WP.bgColor)+'" style="padding:4px;height:44px"></div>'
       +slider('wp-blur',L('Размытие фона арта','Background blur'),0,50,WP.blur)
+      +'<div><label>'+esc(L('Фильтр','Filter'))+'</label><span class="nx-chips">'+wpChips('wpfilt',WP.preset,[['none',L('Оригинал','Original')],['mono',L('Монохром','Mono')],['sepia',L('Сепия','Sepia')],['warm',L('Тёплый','Warm')],['cold',L('Холодный','Cold')],['vivid',L('Яркий','Vivid')],['neon',L('Неон','Neon')],['invert',L('Инверсия','Invert')]])+'</span></div>'
+      +slider('wp-bright',L('Яркость','Brightness'),50,150,WP.bright)
+      +slider('wp-contrast',L('Контраст','Contrast'),50,150,WP.contrast)
+      +slider('wp-satur',L('Насыщенность','Saturation'),0,200,WP.satur)
+      +slider('wp-hue',L('Оттенок','Hue'),-180,180,WP.hue)
       +'<div><label>'+esc(L('Рамка','Frame'))+'</label><span class="nx-chips">'+wpChips('wpf',WP.frame,[['ink',L('Двойная','Double')],['thin',L('Тонкая','Thin')],['polaroid',L('Полароид','Polaroid')],['none',L('Без рамки','None')]])+'</span></div>'
+      +'<div><label>'+esc(L('Контур героя','Hero outline'))+'</label><span class="nx-chips">'+wpChips('wpo',WP.outline,[['none',L('Нет','None')],['white',L('Белый','White')],['ink',L('Чёрный','Black')],['gold',L('Золотой','Gold')]])+'</span></div>'
       +'<div><label>'+esc(L('Отделка','Finish'))+'</label><span class="nx-chips">'
       +'<button type="button" class="nx-chipbtn'+(WP.tape?' on':'')+'" data-wpt="tape">'+esc(L('Скотч','Tape'))+'</button>'
-      +'<button type="button" class="nx-chipbtn'+(WP.vignette?' on':'')+'" data-wpt="vignette">'+esc(L('Виньетка','Vignette'))+'</button></span></div>'
+      +'<button type="button" class="nx-chipbtn'+(WP.vignette?' on':'')+'" data-wpt="vignette">'+esc(L('Виньетка','Vignette'))+'</button>'
+      +'<button type="button" class="nx-chipbtn'+(WP.grain?' on':'')+'" data-wpt="grain">'+esc(L('Зерно','Grain'))+'</button></span></div>'
       +'<div><label>'+esc(L('Подпись','Caption'))+'</label><span class="nx-chips">'+wpChips('wpcap',WP.caption,[['ribbon',L('Плашка','Ribbon')],['plain',L('Текст','Text')],['none',L('Нет','None')]])+'</span></div>'
       +'<div><label>'+esc(L('Шрифт подписи','Caption font'))+'</label><span class="nx-chips">'+wpChips('wpfnt',WP.font,[['marker',L('Маркерный','Marker')],['hand',L('Рукописный','Handwritten')]])+'</span></div>'
       +slider('wp-scale',L('Масштаб героя','Hero scale'),60,140,Math.round(WP.scale*100))
       +slider('wp-fx',L('Смещение ↔','Shift ↔'),-30,30,Math.round(WP.fx*100))
       +slider('wp-fy',L('Смещение ↕ (вниз +)','Shift ↕ (down +)'),-25,25,Math.round(WP.fy*100))
       +slider('wp-rot',L('Поворот героя','Hero tilt'),-12,12,WP.rot)
+      +'<div><label>'+esc(L('Формат файла','File format'))+'</label><select class="nx-field" id="wp-fmt"><option value="png">PNG</option><option value="jpg">'+esc(L('JPG (легче)','JPG (lighter)'))+'</option></select></div>'
       +'<button type="button" class="nx-btn primary" id="wp-dl" style="justify-content:center">⬇ '+esc(L('Скачать PNG','Download PNG'))+'</button>'
       +'<p class="nx-note">'+esc(L('Картинка собирается прямо в браузере из артов хаба. Героя можно перетаскивать мышью или пальцем по холсту.','The image is composed right in your browser from hub art. Drag the hero on the canvas with mouse or finger.'))+'</p>'
       +'</div>'
       +'<div class="wp-preview"><canvas id="wp-canvas" width="1080" height="1920" aria-label="'+esc(L('Предпросмотр обоев','Wallpaper preview'))+'"></canvas></div>'
       +'</div>';
-    $('#wp-size',body).value=WP.size;
+    $('#wp-size',body).value=WP.size;var fmtEl=$('#wp-fmt',body);if(fmtEl)fmtEl.value=WP.format;
     renderWpPick();
     attachWallDrag();
     drawWall();
@@ -722,17 +782,20 @@ function drawWallScene(ctx,W,H,hero,c){
     ctx.fillStyle=gr;ctx.fillRect(0,0,W,H);
   }
   if(hero&&WP.bg==='cover'){
-    drawCover(ctx,hero,W,H);
+    ctx.save();try{ctx.filter=wpFilterStr();}catch(e){}
+    drawCover(ctx,hero,W,H);ctx.restore();
     var lg=ctx.createLinearGradient(0,H*.5,0,H);
     lg.addColorStop(0,'rgba(8,6,14,0)');lg.addColorStop(1,'rgba(8,6,14,.52)');
     ctx.fillStyle=lg;ctx.fillRect(0,0,W,H);
   }
   if(hero&&WP.bg==='wash'){
     ctx.save();ctx.globalAlpha=.5;
-    try{ctx.filter='blur('+WP.blur+'px) saturate(1.15)';}catch(e){}
+    try{ctx.filter=wpFilterStr()+' blur('+WP.blur+'px)';}catch(e){}
     drawCover(ctx,hero,W,H);ctx.restore();
     ctx.fillStyle='rgba(10,8,18,.18)';ctx.fillRect(0,0,W,H);
   }
+  if(WP.pattern!=='none')wpDrawPattern(ctx,W,H);
+  if(WP.grain)wpDrawGrain(ctx,W,H);
   if(hero){
     var wide=(WP.size==='desktop'||WP.size==='qhd');
     var maxW=W*(wide?0.62:0.94),maxH=H*0.9;
@@ -743,7 +806,15 @@ function drawWallScene(ctx,W,H,hero,c){
     ctx.fillStyle='rgba(0,0,0,.34)';
     ctx.beginPath();ctx.ellipse(cx,H*0.958+WP.fy*H,Math.min(dw*.34,W*.3),Math.max(8,H*.02),0,0,Math.PI*2);ctx.fill();
     ctx.translate(cx,feetY);ctx.rotate(WP.rot*Math.PI/180);
+    if(WP.outline!=='none'){
+      var sil=document.createElement('canvas');sil.width=Math.max(2,Math.round(dw));sil.height=Math.max(2,Math.round(dh));
+      var sctx=sil.getContext('2d');sctx.drawImage(hero,0,0,sil.width,sil.height);
+      sctx.globalCompositeOperation='source-in';sctx.fillStyle=WP.outline==='white'?'#fffaf0':WP.outline==='ink'?'#171221':'#e9b44c';sctx.fillRect(0,0,sil.width,sil.height);
+      var od=Math.max(4,W*0.008);
+      [[-od,0],[od,0],[0,-od],[0,od],[-od,-od],[od,-od],[-od,od],[od,od]].forEach(function(o){ctx.drawImage(sil,-dw/2+o[0],-dh+o[1],dw,dh);});
+    }
     ctx.shadowColor='rgba(0,0,0,.4)';ctx.shadowBlur=34;ctx.shadowOffsetX=12;ctx.shadowOffsetY=14;
+    try{ctx.filter=wpFilterStr();}catch(e){}
     ctx.drawImage(hero,-dw/2,-dh,dw,dh);
     ctx.restore();
   }else{
@@ -847,6 +918,16 @@ function drawWall(useImg){
       }
     }
     if(WP.tape&&WP.frame!=='none')drawTape(ctx,W,sceneTop,sceneX,sceneW);
+    if(WP.sticker&&WP.sticker.trim()){
+      var stTxt=WP.sticker.trim();ctx.save();
+      try{ctx.font='700 '+Math.round(W*0.05)+'px "Caveat", cursive';}catch(e){}
+      var swd=ctx.measureText(stTxt).width+W*0.05;
+      ctx.translate(Math.max(W*0.11,swd/2+W*0.02),sceneTop+H*0.045);ctx.rotate(-0.1);
+      ctx.fillStyle='#ff6b5e';rrPath(ctx,-swd/2,-W*0.04,swd,W*0.075,Math.max(6,W*0.015));ctx.fill();
+      ctx.strokeStyle='#171221';ctx.lineWidth=Math.max(3,W*0.005);ctx.stroke();
+      ctx.fillStyle='#fff7ea';ctx.textAlign='center';ctx.fillText(stTxt,0,W*0.035);
+      ctx.restore();ctx.textAlign='left';
+    }
     cv._dirty=true;
   });
 }
@@ -869,13 +950,13 @@ function wpDownload(){
   var cv=document.getElementById('wp-canvas');if(!cv)return;
   function doSave(blob){
     var u=URL.createObjectURL(blob);var a=document.createElement('a');
-    a.href=u;a.download='gacha-hub-wallpaper.png';document.body.appendChild(a);a.click();a.remove();
+    a.href=u;a.download='gacha-hub-wallpaper.'+(WP.format==='jpg'?'jpg':'png');document.body.appendChild(a);a.click();a.remove();
     setTimeout(function(){URL.revokeObjectURL(u);},1500);
     toast2(L('Обои сохранены','Wallpaper saved'));
   }
-  function save2(){try{cv.toBlob(function(b){if(b)doSave(b);else toast2(L('Не удалось собрать PNG','Could not build the PNG'));},'image/png');}catch(e){toast2(L('Не удалось собрать PNG','Could not build the PNG'));}}
+  function save2(){try{cv.toBlob(function(b){if(b)doSave(b);else toast2(L('Не удалось собрать PNG','Could not build the PNG'));},(WP.format==='jpg'?'image/jpeg':'image/png'),0.92);}catch(e){toast2(L('Не удалось собрать PNG','Could not build the PNG'));}}
   function save(){
-    try{cv.toBlob(function(blob){if(!blob)drawWall(false).then(save2);else doSave(blob);},'image/png');}
+    try{cv.toBlob(function(blob){if(!blob)drawWall(false).then(save2);else doSave(blob);},(WP.format==='jpg'?'image/jpeg':'image/png'),0.92);}
     catch(err){drawWall(false).then(save2);}
   }
   drawWall(true).then(save);
@@ -953,12 +1034,29 @@ if(wallHost){
     var fn=e.target.closest&&e.target.closest('[data-wpfnt]');
     if(fn){WP.font=fn.getAttribute('data-wpfnt');drawWall();return;}
     var tg=e.target.closest&&e.target.closest('[data-wpt]');
-    if(tg){var t=tg.getAttribute('data-wpt');if(t==='tape')WP.tape=!WP.tape;else WP.vignette=!WP.vignette;renderWall();return;}
+    if(tg){var t=tg.getAttribute('data-wpt');if(t==='tape')WP.tape=!WP.tape;else if(t==='grain')WP.grain=!WP.grain;else WP.vignette=!WP.vignette;renderWall();return;}
     if(e.target.closest&&e.target.closest('#wp-dice')){var pool=wpPool();if(pool.length){WP.charId=rnd(pool).id;renderWpPick();drawWall();}return;}
+    var fp=e.target.closest&&e.target.closest('[data-wpfilt]');
+    if(fp){wpApplyPreset(fp.getAttribute('data-wpfilt'));renderWall();return;}
+    var po=e.target.closest&&e.target.closest('[data-wpo]');
+    if(po){WP.outline=po.getAttribute('data-wpo');renderWall();return;}
+    var pt2=e.target.closest&&e.target.closest('[data-wppat]');
+    if(pt2){WP.pattern=pt2.getAttribute('data-wppat');renderWall();return;}
+    var sty=e.target.closest&&e.target.closest('[data-wpstyle]');
+    if(sty){
+      var sn=sty.getAttribute('data-wpstyle');
+      if(sn==='polaroid'){WP.frame='polaroid';WP.tape=true;}
+      else if(sn==='neon'){wpApplyPreset('neon');WP.bg='grad';WP.frame='thin';}
+      else if(sn==='mono'){wpApplyPreset('mono');}
+      else if(sn==='sticker'){WP.outline='white';WP.caption='ribbon';WP.frame='ink';}
+      else if(sn==='evening'){wpApplyPreset('warm');WP.bg='cover';WP.vignette=true;}
+      renderWall();return;
+    }
     if(e.target.closest&&e.target.closest('#wp-dl')){wpDownload();}
   });
   wallHost.addEventListener('change',function(e){
     if(e.target.id==='wp-size'){WP.size=e.target.value;drawWall();}
+    else if(e.target.id==='wp-fmt'){WP.format=e.target.value;}
   });
   wallHost.addEventListener('input',function(e){
     var id=e.target.id;
@@ -966,6 +1064,11 @@ if(wallHost){
     else if(id==='wp-sub'){WP.sub=e.target.value;drawWall();}
     else if(id==='wp-q'){WP.q=e.target.value;renderWpPick();}
     else if(id==='wp-color'){WP.bgColor=e.target.value;drawWall();}
+    else if(id==='wp-bright'){WP.bright=Number(e.target.value);WP.preset='custom';drawWall();}
+    else if(id==='wp-contrast'){WP.contrast=Number(e.target.value);WP.preset='custom';drawWall();}
+    else if(id==='wp-satur'){WP.satur=Number(e.target.value);WP.preset='custom';drawWall();}
+    else if(id==='wp-hue'){WP.hue=Number(e.target.value);WP.preset='custom';drawWall();}
+    else if(id==='wp-sticker'){WP.sticker=e.target.value;drawWall();}
     else if(id==='wp-scale'){WP.scale=Number(e.target.value)/100;drawWall();}
     else if(id==='wp-fx'){WP.fx=Number(e.target.value)/100;drawWall();}
     else if(id==='wp-fy'){WP.fy=Number(e.target.value)/100;drawWall();}
@@ -975,4 +1078,13 @@ if(wallHost){
 }
 applyStaticLang();
 routeSections();
+var _ghLang=(typeof G!=='undefined'?G.lang:'ru');
+setInterval(function(){
+  var cur=(typeof G!=='undefined'?G.lang:'ru');
+  if(cur!==_ghLang){
+    _ghLang=cur;applyStaticLang();
+    var r=curRoute();
+    if(r==='play')renderPlay();else if(r==='tiers')renderTiers();else if(r==='arena')renderArena();else if(r==='wallpapers')renderWall();
+  }
+},900);
 })();

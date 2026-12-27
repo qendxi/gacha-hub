@@ -47,19 +47,19 @@ function renderPanel(g) {
   brief.innerHTML=`<small>${isArc?'S · '+(G.lang==='ru'?'ОТКРЫТИЯ':'MULTIS'):rarLabel(g,'top')+' · '+(G.lang==='ru'?'СЧЁТЧИК':'PITY')}</small><strong>${meterNow} / ${meterMax}</strong><div class="pity-bar" role="progressbar" aria-label="${G.lang==='ru'?'Счётчик до редкой награды':'Rare reward counter'}" aria-valuemin="0" aria-valuemax="${meterMax}" aria-valuenow="${meterNow}"><i style="width:${Math.round(meterNow/meterMax*10000)/100}%"></i></div><span>${esc(nextText)} · ${esc(status)}</span>`;
   const fateLine = bn.fate ? `<div class="row"><span>${t('fate')}</span><div class="bar"><i style="width:${Math.min(100, (S.fp || 0) * 100)}%"></i></div><span>${Math.min(1,S.fp || 0)} / 1${S.fpDesired ? ' · ' + esc(S.fpDesired) : ''}</span></div>` : '';
   const nv = g.key === 'nte' ? nteInit(S) : null;
-  const warpLine = nv ? `<div class="row"><span>Warp / Lost</span><span>${fmt(S.warp||0)} / ${fmt(nv.lost)}</span></div><div class="row"><span>${bn.id === 'arc' ? 'UP / 8 ×10' : 'Dice / кубики'}</span><span>${bn.id === 'arc' ? (nv.arcFeatured/10) + ' / 8' : fmt(nv.dice[bn.id]||0)}</span></div>${bn.id === 'arc' ? `<div class="row"><span>Tri-Key</span><span>${fmt(nv.triKeys)}</span></div>` : ''}${bn.id === 'std' ? `<div class="row"><span>Скидка x10 / Discount</span><span>${nv.discounts} / 5</span></div>` : ''}${bn.id === 'limited' ? `<div class="row"><span>Cosmetics 50 / 120 / 200</span><span>${nv.milestones.limited?.rolls||0}</span></div>` : ''}` : '';
+  const warpLine = nv ? `<div class="row"><span>${G.lang==='ru'?'Варп / потеряно':'Warp / Lost'}</span><span>${fmt(S.warp||0)} / ${fmt(nv.lost)}</span></div><div class="row"><span>${bn.id === 'arc' ? 'UP / 8 ×10' : (G.lang==='ru'?'Кубики':'Dice')}</span><span>${bn.id === 'arc' ? (nv.arcFeatured/10) + ' / 8' : fmt(nv.dice[bn.id]||0)}</span></div>${bn.id === 'arc' ? `<div class="row"><span>Tri-Key</span><span>${fmt(nv.triKeys)}</span></div>` : ''}${bn.id === 'std' ? `<div class="row"><span>${G.lang==='ru'?'Скидка x10':'x10 Discount'}</span><span>${nv.discounts} / 5</span></div>` : ''}${bn.id === 'limited' ? `<div class="row"><span>${G.lang==='ru'?'Косметика 50 / 120 / 200':'Cosmetics 50 / 120 / 200'}</span><span>${nv.milestones.limited?.rolls||0}</span></div>` : ''}` : '';
   $('#pt-' + k).innerHTML = `
     <div class="row"><span>${rarLabel(g, 'top')} ${t('pityLbl')}</span><div class="bar"><i style="width:${Math.min(100, B.c5 / bn.hard * 100)}%"></i></div><span>${B.c5} / ${bn.hard}</span></div>
     <div class="row"><span>${g.key === 'nte' && bn.id !== 'arc' ? (G.lang === 'ru' ? 'Бонус A' : 'A bonus') : rarLabel(g, 'mid') + ' ' + t('pityLbl')}</span><div class="bar"><i style="width:${Math.min(100, B.c4 / 10 * 100)}%"></i></div><span>${B.c4} / 10</span></div>
     ${fateLine}${warpLine}
     <div class="guar">${esc(g.key === 'nte' && bn.id === 'arc' ? (G.lang === 'ru' ? 'Arc: S не позднее 6-й десятки, UP не позднее 8-й' : 'Arc: S within 6 multis, featured within 8') : guaranteeText(g, bn, B)).replace(esc(t('boardMod')), '<span class="hot">' + esc(t('boardMod')) + '</span>')}</div>
-    <div class="foot">${g.key==='nte' && bn.id==='arc' ? '10 Tri-Key за открытие; недостающие ключи: по 160 аннулита. Анимация стилизована, вероятности и A-гарант приближённые.' : bn.mode5 === 'jump'
+    <div class="foot">${g.key==='nte' && bn.id==='arc' ? (G.lang==='ru'?'10 Tri-Key за открытие; недостающие ключи: по 160 аннулита. Анимация стилизована, вероятности и A-гарант приближённые.':'10 Tri-Key per opening; missing keys cost 160 Annulite each. Animation is stylised; rates and the A-guarantee are approximate.') : bn.mode5 === 'jump'
       ? (g.key === 'nte' ? (G.lang === 'ru' ? 'Приблизительная модель; бонус A: дополнительно каждые 10 бросков. Скидка стандартной доски: первые пять x10 по 8 кубиков.' : 'Approximate model; an extra A reward every 10 rolls. First five standard multis cost 8 dice.') : '')
       : (G.lang === 'ru' ? `Софт-пайти с ${bn.soft}-й крутки, хард-пайти на ${bn.hard}-й. 4★/A гарантирован каждые 10 круток.` : `Soft pity from pull ${bn.soft}, hard pity at ${bn.hard}. 4★/A guaranteed every 10 pulls.`)}</div>`;
   const x1 = $(`#page-${k} [data-act="pull"][data-v="1"]`);
   if (x1) x1.style.display = bn.only10 ? 'none' : '';
-  if (g.key === 'nte') { const arcBtn=$('#page-nte [data-act="pull"][data-v="10"]');if(arcBtn && bn.id==='arc')arcBtn.textContent='Открыть Arc Research →'; const btn = $('#pullbuttons-nte'); if(btn) btn.style.display=bn.id==='arc'?'':'none'; const enter=$('#page-nte [data-act="fair-open"]'); if(enter) enter.parentElement.style.display=bn.id==='arc'?'none':''; }
-  if(g.key==='zzz'){const ten=$('#page-zzz [data-act="pull"][data-v="10"] small');if(ten)ten.textContent=(bn.id==='std'&&(S.zzzDiscounts??Math.min(5,Math.floor(S.hist.filter(x=>x.b==='std').length/10)))<5?'1 280 · скидка новичка':'1 600')+' '+curLabel(g);}
+  if (g.key === 'nte') { const arcBtn=$('#page-nte [data-act="pull"][data-v="10"]');if(arcBtn && bn.id==='arc')arcBtn.textContent=(G.lang==='ru'?'Открыть Arc Research →':'Open Arc Research →'); const btn = $('#pullbuttons-nte'); if(btn) btn.style.display=bn.id==='arc'?'':'none'; const enter=$('#page-nte [data-act="fair-open"]'); if(enter) enter.parentElement.style.display=bn.id==='arc'?'none':''; }
+  if(g.key==='zzz'){const ten=$('#page-zzz [data-act="pull"][data-v="10"] small');if(ten)ten.textContent=(bn.id==='std'&&(S.zzzDiscounts??Math.min(5,Math.floor(S.hist.filter(x=>x.b==='std').length/10)))<5?(G.lang==='ru'?'1 280 · скидка новичка':'1 280 · newbie discount'):'1 600')+' '+curLabel(g);}
   const sel = $('#sel-' + k);
   if (sel) {
     if (g.key === 'nte' && bn.id === 'std') {
@@ -70,7 +70,7 @@ function renderPanel(g) {
         ${(!S.selClaimed && (S.sel50 || 0) >= 50) ? `<button class="btn small" data-act="open" data-v="sel50">${t('claim')}</button>` : ''}`;
     } else if(g.key==='zzz'&&bn.id==='std'){
       const n=S.hist.filter(x=>x.b==='std').length;sel.style.display='';
-      sel.innerHTML=`<div><b>Выбор S-агента</b><br><span>Стандартный канал: ${Math.min(300,n)} / 300 ${S.zzzSelClaimed?'· получено':''}</span></div>${n>=300&&!S.zzzSelClaimed?'<button class="btn small" data-act="open" data-v="zzsel">Выбрать</button>':''}`;
+      sel.innerHTML=`<div><b>${G.lang==='ru'?'Выбор S-агента':'Pick an S-agent'}</b><br><span>${G.lang==='ru'?'Стандартный канал':'Standard channel'}: ${Math.min(300,n)} / 300 ${S.zzzSelClaimed?(G.lang==='ru'?'· получено':'· claimed'):''}</span></div>${n>=300&&!S.zzzSelClaimed?'<button class="btn small" data-act="open" data-v="zzsel">'+t('claim')+'</button>':''}`;
     } else sel.style.display = 'none';
   }
 }
@@ -206,7 +206,7 @@ function inlineInfo(g, what) {
     if (bn.id === 'chron') { const pool = g.items.filter(i => i.r === 'top' && bn.types.top.includes(i.t));
       body = `<p>${t('pickHint')} (${S.picks.length}/3)</p><div class="pick-list">${pool.map(i => `<button class="${S.picks.includes(i.n) ? 'on' : ''}" data-act="pick" data-v="${esc(i.n)}">${esc(nm(i))} <small>(${rarLabel(g, 'top')}${i.t === 'weapon' ? ' · ' + i.wp : ''})</small></button>`).join('')}</div><p style="margin-top:14px"><b>${t('rules')}:</b><br>${esc(g.rules())}</p><button class="btn small danger" data-act="resetpity">${t('resetPity')}</button>` + note; }
     else { body = `${extra}<p><b>${t('rates')}:</b> ${esc(g.rateLine(bn))}</p><p><b>${t('rules')}:</b><br>${esc(g.rules())}</p>` + note; } }
-  host.innerHTML = `<div class="inline-info-head"><b>${esc(title)}</b><button type="button" class="inline-x" data-act="inline-close" aria-label="Закрыть">✕</button></div><div class="inline-info-body">${body}</div>`;
+  host.innerHTML = `<div class="inline-info-head"><b>${esc(title)}</b><button type="button" class="inline-x" data-act="inline-close" aria-label="${G.lang==='ru'?'Закрыть':'Close'}">✕</button></div><div class="inline-info-body">${body}</div>`;
   host.hidden = false;
   try { host.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) { /* скролл к панели не удался — не критично */ }
 }
@@ -1201,6 +1201,9 @@ function applyLang() {
   $('#sel-look').options[0].textContent=G.lang==='ru'?'Спокойный':'Calm';$('#sel-look').options[1].textContent=G.lang==='ru'?'Аркада':'Arcade';
   $('#look-label').textContent=G.lang==='ru'?'Дизайн':'Design';$('#hub-tools-label').textContent=G.lang==='ru'?'Дополнительно':'Extras';$('#open-planner').textContent=G.lang==='ru'?'Планировщик':'Planner';$('#open-achievements').textContent=G.lang==='ru'?'Достижения':'Achievements';
   $$('[data-i]').forEach(el => el.textContent = t(el.dataset.i));
+  $$('[data-quick]').forEach(el=>{el.title=G.lang==='ru'?(el.dataset.quick==='stats'?'Статистика':'Настройки'):(el.dataset.quick==='stats'?'Statistics':'Settings');});
+  const qoCard=$('#quick-overlay .qo-card');if(qoCard)qoCard.setAttribute('aria-label',G.lang==='ru'?'Настройки и статистика':'Settings and statistics');
+  if(typeof localizeMotionSettings==='function')localizeMotionSettings();
   if (typeof renderLegal === 'function') renderLegal(); /* 10f: юр. страницы перерендерить под новый язык */
   Object.values(GAMES).forEach(buildGame);
   buildCustom();

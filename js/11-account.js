@@ -158,7 +158,7 @@
       dirty.clear(); dead.clear();
       setLocalEpoch(new Date(epochAt).toISOString());
       dbgEpoch('adopt-done', { rows: (rows || []).length, genshin: (() => { try { return JSON.parse(localGet('gacha_genshin') || 'null')?.bal; } catch (e) { return 'err'; } })() });
-      setSync('данные обновлены из облака ✓');
+      setSync(accT('данные обновлены из облака ✓','Data updated from the cloud ✓'));
       reloadSoon();
       return true;
     } catch (e) { return false; }
@@ -182,7 +182,7 @@
 
   function schedule(ms) {
     if (timer) clearTimeout(timer);
-    if (user) setSync('изменения ждут отправки…');
+    if (user) setSync(accT('изменения ждут отправки…','Changes waiting to send…'));
     timer = setTimeout(flush, ms);
   }
 
@@ -227,8 +227,8 @@
         const ok = await pushRows(rows);
         if (ok) { rows.forEach(r => dirty.delete(r.key)); saveState(st); }
       }
-      setSync(dirty.size ? 'ждёт отправки: ' + dirty.size : 'синхронизировано ✓');
-    } catch (e) { setSync('ошибка отправки: повторим позже'); }
+      setSync(dirty.size ? accT('ждёт отправки: ','Waiting to send: ') + dirty.size : accT('синхронизировано ✓','Synced ✓'));
+    } catch (e) { setSync(accT('ошибка отправки: повторим позже','Send failed: will retry later')); }
   }
 
   /* Сохранение при закрытии страницы: keepalive-запрос (если влезает в лимит) */
@@ -265,7 +265,7 @@
   async function fullSync(seed) {
     if (!sb || !user || syncing) return;
     syncing = true;
-    setSync('синхронизация…');
+    setSync(accT('синхронизация…','Syncing…'));
     try { await fullSyncInner(seed); } finally { syncing = false; }
   }
   async function fullSyncInner(seed) {
@@ -274,7 +274,7 @@
       if (ep0 && ep0 > localEpochAt()) { await adoptCloud(ep0); return; }
       await flush(); // сначала — всё локальное
       const { data: rows, error } = await sb.from('saves').select('key,value,updated_at');
-      if (error) { setSync('ошибка связи: отправим при следующем входе'); return; }
+      if (error) { setSync(accT('ошибка связи: отправим при следующем входе','Connection error: will send at next sign-in')); return; }
       const st = loadState();
       const cloud = new Map((rows || []).map(r => [r.key, r]));
       if (seed || cloud.size === 0) {
@@ -284,7 +284,7 @@
           if (k && !SKIP(k)) dirty.add(k);
         }
         await flush();
-        setSync(dirty.size ? 'ждёт отправки: ' + dirty.size : 'синхронизировано ✓');
+        setSync(dirty.size ? accT('ждёт отправки: ','Waiting to send: ') + dirty.size : accT('синхронизировано ✓','Synced ✓'));
         return;
       }
       let applied = 0;
@@ -306,15 +306,16 @@
       }
       await flush();
       if (applied) {
-        setSync('данные обновлены из облака ✓');
+        setSync(accT('данные обновлены из облака ✓','Data updated from the cloud ✓'));
         reloadSoon();
       }
-      else setSync('синхронизировано ✓');
-    } catch (e) { setSync('синхронизация отложена: повторим позже'); }
+      else setSync(accT('синхронизировано ✓','Synced ✓'));
+    } catch (e) { setSync(accT('синхронизация отложена: повторим позже','Sync postponed: will retry later')); }
   }
 
   /* ---------- статусы и вид ---------- */
   function setSync(t) { const el = $('acc-sync'); if (el) el.textContent = t; }
+  function accT(r, e) { return !(typeof G !== 'undefined' && G.lang === 'en') ? r : e; }
   function setHint(t) { const el = $('acc-hint'); if (el) el.innerHTML = '<small>' + t + '</small>'; }
   function setStatus(t) { const el = $('acc-status'); if (el) el.innerHTML = '<small>' + t + '</small>'; }
 
@@ -343,24 +344,32 @@
     const nwl = $('acc-news-label');
     const dacc = $('acc-delete'); if (dacc) dacc.textContent = ru ? 'Удалить аккаунт' : 'Delete account'; if (nwl) nwl.textContent = ru ? 'Рассылка новостей' : 'News newsletter';
     const an = $('acc-access-note'); if (an && an.firstElementChild) an.firstElementChild.textContent = ru ? 'С этого устройства доступна ваша мастерская: создание, изменение, установка и скачивание баннеров. В офлайне локальная мастерская продолжит работать с сохранённым входом на этом устройстве.' : 'From this device your workshop is available: creating, editing, installing and downloading banners. Offline, the local workshop keeps working with your saved sign-in on this device.';
+    const ml2 = $('acc-mode-login'); if (ml2) ml2.textContent = ru ? 'Вход' : 'Sign in';
+    const mr2 = $('acc-mode-register'); if (mr2) mr2.textContent = ru ? 'Регистрация' : 'Register';
+    const eb2 = $('acc-email-btn'); if (eb2) eb2.textContent = ru ? 'Привязать' : 'Link';
+    document.querySelectorAll('.acc-logout-btn').forEach(b => { b.textContent = ru ? 'Выйти' : 'Sign out'; });
+    const pe2 = $('acc-pass'); if (pe2) pe2.placeholder = ru ? 'минимум 6 символов' : 'at least 6 characters';
+    const sy2 = $('acc-sync'); if (sy2 && (sy2.textContent === 'синхронизация…' || sy2.textContent === 'Syncing…')) sy2.textContent = ru ? 'синхронизация…' : 'Syncing…';
+    const gn2 = $('acc-guest-note'); if (gn2) gn2.textContent = ru ? 'Без входа можно смотреть общий каталог мастерской. Установка и скачивание баннеров, создание и изменение своих: после входа.' : 'Without signing in you can browse the shared workshop catalog. Installing and downloading banners and editing your own require sign-in.';
+    const en3 = $('acc-email-note'); if (en3) en3.textContent = ru ? 'Привязанная почта станет вторым способом входа: можно будет заходить не только «ник + пароль», но и «почта + пароль». Подтверждается по ссылке из письма.' : 'A linked email becomes a second sign-in method: you can sign in with nickname + password or email + password. Confirmed via the link in the email.';
   }
 
   function render() {
     const guest = $('acc-guest'), member = $('acc-member');
     paintNav();
     if (!guest || !member) return;
-    if (!sb) { setStatus('аккаунт недоступен (нет модуля)'); return; }
+    if (!sb) { setStatus(accT('аккаунт недоступен (нет модуля)','account unavailable (module missing)')); return; }
     if (user) {
       guest.hidden = true; member.hidden = false;
       const nick = nickOf(user) || '—';
       const nameEl = $('acc-name');
-      if (nameEl) nameEl.textContent = nick + (String(user.email || '').endsWith('gacha-hub.app') ? '' : ' · почта привязана');
-      setSync(navigator.onLine === false ? 'на устройстве выполнен вход: синк продолжится при появлении сети' : 'синхронизировано ✓');
+      if (nameEl) nameEl.textContent = nick + (String(user.email || '').endsWith('gacha-hub.app') ? '' : accT(' · почта привязана',' · email linked'));
+      setSync(navigator.onLine === false ? accT('на устройстве выполнен вход: синк продолжится при появлении сети','Signed in on this device: sync will continue when back online') : accT('синхронизировано ✓','Synced ✓'));
       const boundEmail = String(user.email || '').endsWith('@' + EMAIL_DOMAIN) ? '' : String(user.email || '');
       const methodEl = $('acc-login-method');
       if (methodEl) methodEl.textContent = boundEmail
-        ? 'ник «' + nick + '» или почта ' + boundEmail + ' + пароль'
-        : 'только ник «' + nick + '» + пароль : привяжите почту ниже, чтобы заходить и по почте';
+        ? accT('ник «' + nick + '» или почта ' + boundEmail + ' + пароль', 'nick “' + nick + '” or email ' + boundEmail + ' + password')
+        : accT('только ник «' + nick + '» + пароль : привяжите почту ниже, чтобы заходить и по почте', 'nick “' + nick + '” + password only: link your email below to sign in with it too');
       const nl = $('acc-newsletter');
       if (nl) { nl.disabled = false; nl.checked = !!(user.user_metadata && user.user_metadata.newsletter); localSet('sb-newsletter', nl.checked ? '1' : '0'); }
       const emEl = $('acc-email');
@@ -370,13 +379,15 @@
       guest.hidden = true; member.hidden = false;
       const nameEl = $('acc-name');
       if (nameEl) nameEl.textContent = cachedNick;
-      setSync('вход на этом устройстве сохранён: проверяем сессию…');
+      setSync(accT('вход на этом устройстве сохранён: проверяем сессию…','Sign-in saved on this device: checking session…'));
       const methodEl2 = $('acc-login-method');
-      if (methodEl2) methodEl2.textContent = 'сохранённый вход на этом устройстве (ник «' + cachedNick + '»)';
+      if (methodEl2) methodEl2.textContent = accT('сохранённый вход на этом устройстве (ник «' + cachedNick + '»)', 'Saved sign-in on this device (nick “' + cachedNick + '”)');
       const nl2 = $('acc-newsletter');
       if (nl2) { nl2.disabled = true; nl2.checked = localGet('sb-newsletter') === '1'; }
     } else {
       guest.hidden = false; member.hidden = true;
+      const stSm = $('acc-status') && $('acc-status').firstElementChild;
+      if (stSm && (stSm.textContent.indexOf('Не вошли') === 0 || stSm.textContent.indexOf('Not signed in') === 0)) stSm.textContent = accT('Не вошли. Гостевой прогресс не сохраняется: валюты всегда 100 000, после входа подгрузится ваш облачный прогресс', 'Not signed in. Guest progress is not saved: currencies are always 100,000; your cloud progress loads after sign-in.');
     }
     /* После входа/выхода своя мастерская сразу меняет доступ, без перезагрузки страницы —
        но только когда состояние входа реально изменилось. */
@@ -389,12 +400,12 @@
 
   function errText(e) {
     const m = String((e && e.message) || e || '');
-    if (/Invalid login credentials/i.test(m)) return 'Неверный ник или пароль. Если привязана почта: войди по ней.';
-    if (/already registered/i.test(m)) return 'Такой ник уже занят.';
-    if (/Password should be/i.test(m)) return 'Пароль слишком простой (минимум 6 символов).';
-    if (/rate limit/i.test(m)) return 'Слишком много попыток. Подожди минуту.';
-    if (/fetch|network|Failed to fetch/i.test(m)) return 'Нет сети. Проверь подключение.';
-    return m.slice(0, 120) || 'Неизвестная ошибка.';
+    if (/Invalid login credentials/i.test(m)) return accT('Неверный ник или пароль. Если привязана почта: войди по ней.','Wrong nickname or password. If you linked an email, sign in with it.');
+    if (/already registered/i.test(m)) return accT('Такой ник уже занят.','This nickname is taken.');
+    if (/Password should be/i.test(m)) return accT('Пароль слишком простой (минимум 6 символов).','Password is too weak (minimum 6 characters).');
+    if (/rate limit/i.test(m)) return accT('Слишком много попыток. Подожди минуту.','Too many attempts. Wait a minute.');
+    if (/fetch|network|Failed to fetch/i.test(m)) return accT('Нет сети. Проверь подключение.','No network. Check your connection.');
+    return m.slice(0, 120) || accT('Неизвестная ошибка.','Unknown error.');
   }
 
   /* ---------- действия ---------- */
@@ -402,15 +413,15 @@
     const raw = ($('acc-nick') ? $('acc-nick').value : '').trim();
     const pass = $('acc-pass') ? $('acc-pass').value : '';
     const asEmail = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(raw);
-    if (register && asEmail) { setStatus('Аккаунт создаётся по нику (3–20: латиница/цифры/_/-). Почту можно привязать после входа.'); return; }
-    if (!asEmail && !validNick(raw)) { setStatus('Введи ник (3–20: латиница/цифры/_/-) или привязанную почту целиком.'); return; }
-    if (!pass || pass.length < 6) { setStatus('Пароль: минимум 6 символов.'); return; }
-    setStatus(register ? 'создаём аккаунт…' : 'входим…');
+    if (register && asEmail) { setStatus(accT('Аккаунт создаётся по нику (3–20: латиница/цифры/_/-). Почту можно привязать после входа.','Accounts are created with a nickname (3–20: latin letters/digits/_/-). You can link an email after signing in.')); return; }
+    if (!asEmail && !validNick(raw)) { setStatus(accT('Введи ник (3–20: латиница/цифры/_/-) или привязанную почту целиком.','Enter a nickname (3–20: latin letters/digits/_/-) or your linked email.')); return; }
+    if (!pass || pass.length < 6) { setStatus(accT('Пароль: минимум 6 символов.','Password: at least 6 characters.')); return; }
+    setStatus(register ? accT('создаём аккаунт…','creating account…') : accT('входим…','signing in…'));
     try {
       if (!register && asEmail) {
         const { error } = await sb.auth.signInWithPassword({ email: raw.toLowerCase(), password: pass });
         if (error) { setStatus(errText(error)); return; }
-        setStatus('вы вошли по почте ✓');
+        setStatus(accT('вы вошли по почте ✓','Signed in by email ✓'));
         return;
       }
       const nick = raw;
@@ -419,13 +430,13 @@
           email: emailOf(nick), password: pass, options: { data: { username: slug(nick) } }
         });
         if (error) { setStatus(errText(error)); return; }
-        if (!data.session) { setStatus('Аккаунт создан. Подтверди почту и войди.'); return; }
-        setStatus('аккаунт создан ✓');
+        if (!data.session) { setStatus(accT('Аккаунт создан. Подтверди почту и войди.','Account created. Confirm your email and sign in.')); return; }
+        setStatus(accT('аккаунт создан ✓','Account created ✓'));
         await fullSync(true); // засеиваем облако текущим прогрессом
       } else {
         const { error } = await sb.auth.signInWithPassword({ email: emailOf(nick), password: pass });
         if (error) { setStatus(errText(error)); return; }
-        setStatus('вы вошли ✓');
+        setStatus(accT('вы вошли ✓','Signed in ✓'));
       }
     } catch (e) { setStatus(errText(e)); }
   }
@@ -469,7 +480,7 @@
        Дальше signOut с таймаутом; при таймауте токен сносим локально, чтобы вход не воскрес после перезагрузки. */
     forgetSession(); user = null; accessToken = null;
     wipeLocalProgress(); // гостевой прогресс не сохраняется: после выхода валюты снова 100 000
-    render(); setHint('Вы вышли. Гостевой прогресс не сохраняется: валюты снова 100 000.');
+    render(); setHint(accT('Вы вышли. Гостевой прогресс не сохраняется: валюты снова 100 000.','You signed out. Guest progress is not saved: currencies are back to 100,000.'));
     let signedOut = false;
     try {
       if (sb && sb.auth) await Promise.race([
@@ -484,14 +495,14 @@
   }
 
   async function doBindEmail() {
-    if (!user) { setHint('Сначала дождитесь подтверждённого входа (нужна сеть): сохранённый вход этого устройства покажет настройки, но привязать почту можно только с живой сессией.'); return; }
+    if (!user) { setHint(accT('Сначала дождитесь подтверждённого входа (нужна сеть): сохранённый вход этого устройства покажет настройки, но привязать почту можно только с живой сессией.','Wait for a confirmed sign-in (network needed): a saved device sign-in shows settings, but linking email requires a live session.')); return; }
     const v = $('acc-email') ? $('acc-email').value.trim() : '';
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)) { setHint('Похоже, это не почта.'); return; }
-    setHint('отправляем письмо…');
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)) { setHint(accT('Похоже, это не почта.','That does not look like an email.')); return; }
+    setHint(accT('отправляем письмо…','Sending the email…'));
     try {
       const { error } = await sb.auth.updateUser({ email: v });
       if (error) { setHint(errText(error)); return; }
-      setHint('Письмо отправлено на ' + v + '. Перейди по ссылке. После подтверждения вход возможен по этой почте.');
+      setHint(accT('Письмо отправлено на ' + v + '. Перейди по ссылке. После подтверждения вход возможен по этой почте.','Email sent to ' + v + '. Follow the link. After confirming, you can sign in with this email.'));
     } catch (e) { setHint(errText(e)); }
   }
 
@@ -501,15 +512,15 @@
     accMode = m === 'register' ? 'register' : 'login';
     const reg = accMode === 'register';
     const t = $('acc-mode-title'), sub = $('acc-mode-sub'), lab = $('acc-mode-nick-label'), submit = $('acc-submit'), bl = $('acc-mode-login'), br = $('acc-mode-register');
-    if (t) t.textContent = reg ? 'Регистрация' : 'Вход в аккаунт';
+    if (t) t.textContent = accT(reg ? 'Регистрация' : 'Вход в аккаунт', reg ? 'Register' : 'Sign in');
     if (sub) sub.textContent = reg
-      ? 'Придумайте ник и пароль. Почту можно привязать позже в настройках аккаунта: для входа по почте'
-      : 'Войдите по нику или привязанной почте: прогресс подгрузится из облака';
-    if (lab) lab.textContent = reg ? 'Ник для нового аккаунта' : 'Ник или почта';
-    if (submit) submit.textContent = reg ? 'Создать аккаунт' : 'Войти';
+      ? accT('Придумайте ник и пароль. Почту можно привязать позже в настройках аккаунта: для входа по почте', 'Choose a nickname and password. You can link an email later in account settings: to sign in by email')
+      : accT('Войдите по нику или привязанной почте: прогресс подгрузится из облака', 'Sign in with a nickname or linked email: your progress loads from the cloud');
+    if (lab) lab.textContent = accT(reg ? 'Ник для нового аккаунта' : 'Ник или почта', reg ? 'Nickname for the new account' : 'Nickname or email');
+    if (submit) submit.textContent = accT(reg ? 'Создать аккаунт' : 'Войти', reg ? 'Create account' : 'Sign in');
     if (bl) { bl.classList.toggle('primary', !reg); bl.classList.toggle('ghost', reg); }
     if (br) { br.classList.toggle('primary', reg); br.classList.toggle('ghost', !reg); }
-    const nickEl = $('acc-nick'); if (nickEl) nickEl.placeholder = reg ? 'например, arow (латиница, 3–20)' : 'ник или you@mail.com';
+    const nickEl = $('acc-nick'); if (nickEl) nickEl.placeholder = reg ? accT('например, arow (латиница, 3–20)','e.g. arow (latin, 3–20)') : accT('ник или you@mail.com','nickname or you@mail.com');
     const passEl = $('acc-pass'); if (passEl) passEl.autocomplete = reg ? 'new-password' : 'current-password';
   }
   function wire() {
@@ -525,11 +536,11 @@
     if (nl) nl.addEventListener('change', async () => {
       const on = !!nl.checked;
       localSet('sb-newsletter', on ? '1' : '0');
-      setHint(on ? 'включаем рассылку…' : 'выключаем рассылку…');
+      setHint(on ? accT('включаем рассылку…','enabling newsletter…') : accT('выключаем рассылку…','disabling newsletter…'));
       try {
         const { error } = await sb.auth.updateUser({ data: { newsletter: on } });
-        if (error) { setHint('Не удалось сохранить настройку рассылки: ' + errText(error)); return; }
-        setHint(on ? 'Рассылка новостей включена ✓. Отписаться можно здесь же в любой момент.' : 'Рассылка выключена ✓');
+        if (error) { setHint(accT('Не удалось сохранить настройку рассылки: ','Could not save the newsletter setting: ') + errText(error)); return; }
+        setHint(on ? accT('Рассылка новостей включена ✓. Отписаться можно здесь же в любой момент.','Newsletter enabled ✓. Unsubscribe here anytime.') : accT('Рассылка выключена ✓','Newsletter disabled ✓'));
       } catch (e) { setHint(errText(e)); }
     });
     ['acc-nick', 'acc-pass'].forEach(id => {
@@ -615,7 +626,9 @@
   if (sb) {
     wire();
     guestTopUp();
-    render(); // сразу показываем ник из кэша этого устройства, серверную проверку делаем в фоне ниже
+    render(); // сразу показываем ник из кэша
+  let _accLang = (typeof G !== 'undefined' && G.lang) || 'ru';
+  setInterval(() => { const cur = (typeof G !== 'undefined' && G.lang) || 'ru'; if (cur !== _accLang) { _accLang = cur; paintNav(); setAccMode(accMode); render(); } }, 900); // хвост этого устройства, серверную проверку делаем в фоне ниже
     sb.auth.onAuthStateChange((event, session) => {
       user = (session && session.user) || null;
       accessToken = (session && session.access_token) || null;
@@ -646,6 +659,6 @@
     wire();
     guestTopUp();
     render();
-    setStatus('модуль аккаунта не загрузился');
+    setStatus(accT('модуль аккаунта не загрузился','Account module failed to load'));
   }
 })();

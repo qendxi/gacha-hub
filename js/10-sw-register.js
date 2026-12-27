@@ -9,7 +9,7 @@ function ghNetPill() {
     el.setAttribute('role', 'status');
     document.body.appendChild(el);
   }
-  var ru = !(window.G && G.lang === 'en');
+  var ru = !(typeof G !== 'undefined' && G.lang === 'en');
   if (navigator.onLine) { el.hidden = true; return; }
   el.hidden = false;
   el.textContent = ru ? 'Нет соединения. Показаны сохранённые данные.' : 'No connection. Showing saved data.';
@@ -28,7 +28,7 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
       });
       function promptUpdate(worker) {
         if (!worker || document.getElementById('sw-update')) return;
-        var ru = !(window.G && G.lang === 'en');
+        var ru = !(typeof G !== 'undefined' && G.lang === 'en');
         var bar = document.createElement('div');
         bar.id = 'sw-update'; bar.className = 'sw-update'; bar.setAttribute('role', 'alert');
         var span = document.createElement('span');
@@ -60,6 +60,6 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
 }
 addEventListener('online', function () {
   ghNetPill();
-  try { toast(!(window.G && G.lang === 'en') ? 'Соединение восстановлено' : 'Back online'); } catch (e) { /* toast ещё не загружен — пилюля уже скрыта */ }
+  try { toast(!(typeof G !== 'undefined' && G.lang === 'en') ? 'Соединение восстановлено' : 'Back online'); } catch (e) { /* toast ещё не загружен — пилюля уже скрыта */ }
 });
 addEventListener('offline', ghNetPill);
