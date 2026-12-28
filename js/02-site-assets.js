@@ -1040,6 +1040,7 @@ function fairShow(g,bn,S){
  host.appendChild(root);root.addEventListener('click',fairClick);root.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-fair=tile]')){e.preventDefault();e.target.click();}});root.addEventListener('click',fairViewClick);root.addEventListener('change',e=>{if(e.target.matches('[data-fair-speed]')){G.fairSpeed=Number(e.target.value);saveG();}});}
  if(root.parentElement!==document.body)document.body.appendChild(root); /* этап 4б-фикс: fixed-экран поверх viewport, не страницы */
  root.hidden=false;root.dataset.banner=bn.id;root.dataset.skip='0';root._fairGuardView=undefined;root._fairGuardResult='';fairDioramaSetup(root);fairPeek(root,v.rolls||0);fairViewApply(root);fairNode(root,'[data-fair-speed]').value=String(G.fairSpeed||1);fairNode(root,'#f72-results').hidden=true;
+ try{window.Fair72FX&&Fair72FX.open(root);}catch(e){}
  fair72Draw(root,bn,S,fair72State(S,bn));fairNode(root,'[data-fair="last-results"]').disabled=!v.fair72Last||!!v.fair72Pending;
  if(v.fair72Pending){fairNode(root,'#f72-note').textContent='Восстанавливаем незавершённые броски';fair72Run(root);}
 }

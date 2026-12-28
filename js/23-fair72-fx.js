@@ -61,6 +61,17 @@
     if (!force && Math.abs(diff) < vr.width * 0.27) return;
     try { vp.scrollTo({ left: vp.scrollLeft + diff, behavior: (speed() <= 1.5 && !force) ? 'smooth' : 'auto' }); } catch (e) { }
   }
+  function popAt(root, tile, text, rar) {
+    if (!root || !tile || !text || !root.getBoundingClientRect) return;
+    var sr = root.getBoundingClientRect(), r = tile.getBoundingClientRect();
+    var d = document.createElement('div');
+    d.className = 'fx-pop r-' + rar;
+    d.textContent = text;
+    d.style.left = (r.left + r.width / 2 - sr.left) + 'px';
+    d.style.top = (r.top - sr.top + (root.scrollTop || 0)) + 'px';
+    root.appendChild(d);
+    setTimeout(function () { d.remove(); }, 1200);
+  }
   var FX = {
     diceShow: function (root, steps, hard) {
       var die = root && (root.querySelector('#f72-die') || root.querySelector('#cb-die'));
@@ -68,20 +79,71 @@
       function finalize(animate) {
         die.textContent = hard ? 'S' : (FACES[steps - 1] || '⚄');
         die.setAttribute('aria-label', hard ? 'Гарант' : ('Кубик: ' + steps));
-        die.classList.remove('fair-rolling');
+        die.classList.remove('fair-rolling', 'fx-tumbling');
+        if (hard) die.classList.add('fx-die-top'); else die.classList.remove('fx-die-top');
         if (animate && enabled(root)) {
           die.classList.remove('fx-dice-land'); void die.offsetWidth; die.classList.add('fx-dice-land');
         }
       }
       if (!enabled(root)) { finalize(false); return; }
       var dur = 620 / speed();
-      die.classList.add('fair-rolling');
+      die.classList.add('fair-rolling', 'fx-tumbling');
+      die.classList.remove('fx-die-top');
       if (dur < 170) { setTimeout(function () { finalize(true); }, Math.max(60, dur)); return; }
       var iv = setInterval(function () {
         if (root.dataset.skip === '1') { clearInterval(iv); finalize(false); return; }
         die.textContent = FACES[Math.floor(Math.random() * 6)];
       }, 65);
       setTimeout(function () { clearInterval(iv); finalize(true); }, dur);
+    },
+    open: function (root) {
+      if (!root) return;
+      root.classList.remove('fx-cine', 'fx-open');
+      void root.offsetWidth;
+      root.classList.add('fx-open');
+      clearTimeout(root._fxOpenTimer);
+      root._fxOpenTimer = setTimeout(function () { root.classList.remove('fx-open'); }, 1800);
+      if (reduced()) return;
+      if (!root.querySelector('.fx-water')) {
+        var water = document.createElement('div');
+        water.className = 'fx-water';
+        water.setAttribute('aria-hidden', 'true');
+        root.appendChild(water);
+      }
+      var stage0 = root.querySelector('.f72-stage');
+      if (stage0 && !stage0.querySelector('.fx-clouds')) {
+        var layer = document.createElement('div');
+        layer.className = 'fx-clouds';
+        layer.setAttribute('aria-hidden', 'true');
+        for (var i = 0; i < 4; i++) {
+          var cl = document.createElement('div');
+          cl.className = 'fx-cloud';
+          cl.style.top = (1 + i * 5) + '%';
+          cl.style.animationDuration = (64 + i * 18) + 's';
+          cl.style.animationDelay = (-(i * 26)) + 's';
+          cl.style.width = Math.round(240 + (i % 3) * 110) + 'px';
+          layer.appendChild(cl);
+        }
+        stage0.appendChild(layer);
+      }
+      var stage = root.querySelector('.f72-stage');
+      if (stage && !stage.querySelector('.fx-bush')) {
+        var spots = [['1.5%', '0%'], ['92%', '1%'], ['1%', '82%'], ['91%', '80%'], ['44%', '90%']];
+        spots.forEach(function (sp, i) {
+          var b = document.createElement('div');
+          b.className = 'fx-bush fx-decor';
+          b.style.left = sp[0]; b.style.top = sp[1];
+          b.style.width = (78 + (i % 3) * 34) + 'px';
+          b.style.height = (42 + (i % 2) * 14) + 'px';
+          stage.appendChild(b);
+        });
+        [[5, 7], [95, 6], [3, 64], [97, 62]].forEach(function (p) {
+          var l = document.createElement('div');
+          l.className = 'fx-lamp fx-decor';
+          l.style.left = p[0] + '%'; l.style.top = p[1] + '%';
+          stage.appendChild(l);
+        });
+      }
     },
     step: function (root, frame) {
       if (!root) return;
@@ -107,7 +169,13 @@
       tile.style.setProperty('--fxc', color);
       tile.classList.remove('fx-land'); void tile.offsetWidth; tile.classList.add('fx-land');
       setTimeout(function () { tile.classList.remove('fx-land'); }, 640);
-      burst(root, tile, color, type === 'charS' ? 26 : 15);
+      burst(root, tile, color, type === 'charS' ? 34 : 20);
+      var rec0 = ev && ev.results && ev.results[0];
+      if (rec0) {
+        var lbl = '';
+        try { lbl = (typeof nm === 'function') ? nm(rec0) : (rec0.n || ''); } catch (e) { lbl = rec0.n || ''; }
+        if (lbl) popAt(root, tile, lbl, (rec0.t === 'skin' ? 'skin' : rec0.r) || 'low');
+      }
       if (type === 'charS' || type === 'chest' || type === 'hero') flash(root, color);
       if (speed() <= 2) follow(root, true);
     },

@@ -1,0 +1,208 @@
+/* Fair72 field window — NTE-style diorama: sky + water around the board,
+   garden centre, round dice Roll buttons, camera fly-in on open.
+   Presentation only; board mechanics untouched. */
+
+/* --- screen backdrop: indigo sky over water (solid, covers page instantly) --- */
+.fair-screen {
+  background:
+    radial-gradient(ellipse 70% 34% at 50% 88%, rgba(70, 150, 235, .30), rgba(70, 150, 235, 0) 70%),
+    linear-gradient(180deg, #34235e 0%, #211743 42%, #171131 72%, #120d28 100%);
+}
+.fair-screen .fx-water {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 24%;
+  background:
+    radial-gradient(ellipse 46% 60% at 18% 30%, rgba(160, 215, 255, .35), rgba(160, 215, 255, 0) 70%),
+    radial-gradient(ellipse 40% 55% at 74% 55%, rgba(140, 200, 255, .28), rgba(140, 200, 255, 0) 70%),
+    linear-gradient(180deg, rgba(80, 165, 240, .0), rgba(70, 155, 238, .55) 45%, rgba(45, 115, 205, .85));
+  pointer-events: none; z-index: -1; /* behind shell content, above screen bg */
+}
+.fair-screen .fx-clouds { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
+.fair-screen .fx-cloud {
+  position: absolute; height: 34px; border-radius: 999px; opacity: .36;
+  background:
+    radial-gradient(ellipse 42% 90% at 30% 78%, rgba(255, 255, 255, .95) 0 55%, rgba(255, 255, 255, 0) 56%),
+    radial-gradient(ellipse 48% 100% at 55% 62%, rgba(255, 255, 255, .98) 0 55%, rgba(255, 255, 255, 0) 56%),
+    radial-gradient(ellipse 38% 84% at 80% 76%, rgba(255, 255, 255, .92) 0 55%, rgba(255, 255, 255, 0) 56%),
+    linear-gradient(180deg, rgba(255, 255, 255, .22), rgba(255, 255, 255, .05));
+  filter: blur(1px);
+  animation: fxCloudDrift linear infinite;
+}
+@keyframes fxCloudDrift { from { transform: translateX(-420px); } to { transform: translateX(1500px); } }
+
+/* --- stage: sky band top, garden centre, water band bottom (board inset reveals bands) --- */
+.fair-screen .f72-stage::before { display: none; } /* kill base graph-paper hatch */
+.fair-screen .f72-stage {
+  background:
+    linear-gradient(180deg, rgba(155, 205, 252, .95) 0%, rgba(155, 205, 252, .45) 4%, rgba(155, 205, 252, 0) 9%),
+    linear-gradient(0deg, rgba(95, 175, 245, .95) 0%, rgba(95, 175, 245, .5) 5%, rgba(95, 175, 245, 0) 12%),
+    radial-gradient(ellipse 92% 82% at 50% 44%, #86a657 0%, #67863f 42%, #517537 68%, #3d5c2a 100%);
+  box-shadow: inset 0 0 60px rgba(10, 30, 8, .45), 0 14px 36px rgba(0, 0, 0, .5);
+}
+.fair-screen .f72-board { top: 6.5%; bottom: 8.5%; left: 2.5%; right: 2.5%; }
+
+/* --- decor: puffy bushes + glowing lamps around the board edges --- */
+.fair-screen .fx-decor { position: absolute; z-index: 6; pointer-events: none; }
+.fair-screen .fx-bush {
+  border-radius: 48% 52% 54% 46% / 66% 68% 34% 36%;
+  background:
+    radial-gradient(ellipse 44% 64% at 26% 74%, #52b863 0 54%, rgba(82, 184, 99, 0) 55%),
+    radial-gradient(ellipse 48% 70% at 52% 54%, #47a857 0 54%, rgba(71, 168, 87, 0) 55%),
+    radial-gradient(ellipse 42% 62% at 78% 74%, #3b9450 0 54%, rgba(59, 148, 80, 0) 55%),
+    radial-gradient(ellipse 66% 48% at 50% 96%, #2e7d40 0 58%, rgba(46, 125, 64, 0) 59%),
+    linear-gradient(180deg, #3b9450, #276b34);
+  box-shadow: inset 0 -10px 16px rgba(0, 0, 0, .38), inset 0 7px 12px rgba(255, 255, 255, .16), 0 6px 14px rgba(0, 0, 0, .35);
+}
+.fair-screen .fx-bush::after {
+  content: ''; position: absolute; inset: 12% 14% 52% 12%; border-radius: 50%;
+  background:
+    radial-gradient(circle at 22% 60%, rgba(190, 240, 190, .5) 0 9%, rgba(190, 240, 190, 0) 10%),
+    radial-gradient(circle at 48% 38%, rgba(190, 240, 190, .45) 0 8%, rgba(190, 240, 190, 0) 9%),
+    radial-gradient(circle at 74% 62%, rgba(190, 240, 190, .4) 0 9%, rgba(190, 240, 190, 0) 10%);
+}
+.fair-screen .fx-lamp { width: 30px; height: 46px; margin-left: -15px; margin-top: -20px; }
+.fair-screen .fx-lamp::before {
+  content: ''; position: absolute; left: 50%; top: 0; width: 15px; height: 15px; margin-left: -8px;
+  border-radius: 50%; background: radial-gradient(circle, #fff6cf 0 40%, #ffd76a 62%, rgba(255, 190, 60, 0) 78%);
+  box-shadow: 0 0 18px 7px rgba(255, 205, 92, .55);
+}
+.fair-screen .fx-lamp::after {
+  content: ''; position: absolute; left: 50%; top: 13px; width: 3px; height: 33px; margin-left: -1.5px;
+  border-radius: 2px; background: linear-gradient(180deg, #57402a, #2e2118);
+  box-shadow: 2px 0 3px rgba(0, 0, 0, .4);
+}
+
+/* --- opening: camera fly-in + tile cascade + UI rise --- */
+@keyframes fxOpenStage {
+  0% { transform: scale(1.055) translateY(10px); filter: brightness(1.35) saturate(1.15); }
+  55% { filter: brightness(1.08); }
+  100% { transform: scale(1) translateY(0); filter: brightness(1); }
+}
+.fair-screen.fx-open .f72-stage { animation: fxOpenStage 1.15s cubic-bezier(.22, .9, .3, 1) both; }
+@keyframes fxTileIn { from { opacity: 0; transform: translateY(16px) scale(.82); } to { opacity: 1; transform: translateY(0) scale(1); } }
+.fair-screen.fx-open .f72-tile {
+  animation: fxTileIn .5s cubic-bezier(.2, .9, .3, 1.35) both;
+  animation-delay: calc(var(--gx, 0) * 28ms + var(--gy, 0) * 42ms);
+}
+@keyframes fxUiRise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+.fair-screen.fx-open .f72-shell > * { animation: fxUiRise .6s cubic-bezier(.22, .9, .3, 1) both; }
+.fair-screen.fx-open .f72-shell > *:nth-child(2) { animation-delay: .08s; }
+.fair-screen.fx-open .f72-shell > *:nth-child(3) { animation-delay: .16s; }
+.fair-screen.fx-open .f72-shell > *:nth-child(4) { animation-delay: .24s; }
+
+/* idle life: gentle wave over tiles when no cinematic sequence is running */
+@keyframes fxTileWave { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2.5px); } }
+.fair-screen:not(.fx-cine) .f72-tile {
+  animation: fxTileWave 3.4s ease-in-out infinite;
+  animation-delay: calc(((var(--gx, 0) + var(--gy, 0)) % 9) * -0.34s);
+}
+.fair-screen:not(.fx-cine) .f72-tile:hover { animation-play-state: paused; }
+
+/* token: contact shadow that shrinks as the token hops */
+.fair-screen .f72-token { animation: fxTokenHop 1.15s ease-in-out infinite; }
+.fair-screen .f72-token::after {
+  content: ''; position: absolute; left: 12%; right: 12%; bottom: -9%; height: 22%;
+  border-radius: 50%; background: rgba(8, 20, 6, .5); filter: blur(2px);
+  animation: fxTokenShadow 1.15s ease-in-out infinite;
+}
+@keyframes fxTokenHop { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-13%); } }
+@keyframes fxTokenShadow { 0%, 100% { transform: scaleX(1); opacity: .8; } 50% { transform: scaleX(.62); opacity: .4; } }
+
+/* --- dice: red gem that BOUNCES while rolling (fx-tumbling from Fair72FX) --- */
+.fair-screen .f72-die, .fair-screen #cb-die {
+  background: linear-gradient(145deg, #ff7a3c, #e8423a 52%, #b51f2d);
+  border: 2px solid #ffd9a8; color: #fff7e8;
+  box-shadow: 0 4px 0 #7c1420, 0 8px 16px rgba(0, 0, 0, .45), inset 0 2px 6px rgba(255, 255, 255, .35);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .5);
+}
+.fair-screen .f72-die.fx-tumbling, .fair-screen #cb-die.fx-tumbling {
+  animation: fxDiceBounce .34s cubic-bezier(.36, 0, .64, 1) infinite;
+}
+@keyframes fxDiceBounce {
+  0%, 100% { transform: translateY(0) rotate(-4deg) scale(1); }
+  35% { transform: translateY(-46%) rotate(10deg) scale(1.06); }
+  62% { transform: translateY(3%) rotate(-9deg) scale(.94, .88); }
+  80% { transform: translateY(-16%) rotate(3deg) scale(1.02); }
+}
+.fair-screen .f72-die.fx-die-top, .fair-screen #cb-die.fx-die-top {
+  background: linear-gradient(145deg, #ffe9a8, #ffb800 55%, #e07f00);
+  border-color: #fff3cf; color: #5a3600;
+  box-shadow: 0 4px 0 #9a5b00, 0 10px 22px rgba(255, 170, 0, .5), inset 0 2px 6px rgba(255, 255, 255, .6);
+}
+
+/* reward pop text floating off the landed tile */
+.fair-screen .fx-pop {
+  position: absolute; z-index: 30; transform: translate(-50%, -130%);
+  font-weight: 800; font-size: 15px; letter-spacing: .02em; white-space: nowrap;
+  color: #fff; text-shadow: 0 2px 8px rgba(0, 0, 0, .75), 0 0 14px currentColor;
+  animation: fxPopFloat 1.2s ease-out both; pointer-events: none;
+}
+.fair-screen .fx-pop.r-top { color: #ffd75e; font-size: 19px; }
+.fair-screen .fx-pop.r-mid { color: #e6b8ff; }
+.fair-screen .fx-pop.r-low { color: #a8e1ff; }
+.fair-screen .fx-pop.r-skin { color: #ff9ecb; }
+@keyframes fxPopFloat {
+  0% { opacity: 0; transform: translate(-50%, -60%) scale(.7); }
+  16% { opacity: 1; transform: translate(-50%, -118%) scale(1.12); }
+  30% { transform: translate(-50%, -138%) scale(1); }
+  78% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, -190%) scale(.98); }
+}
+
+/* --- round red dice Roll buttons, fixed like the real game UI --- */
+.fair-screen .f72-actions [data-fair="roll1"], .fair-screen .f72-actions [data-fair="roll10"] {
+  position: fixed; bottom: 20px; width: 100px; height: 100px; aspect-ratio: 1;
+  box-sizing: border-box; border-radius: 50% !important; z-index: 120;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+  padding: 10px; text-align: center; line-height: 1.15; cursor: pointer;
+  font-size: 14px; font-weight: 800; color: #fff7e8;
+  background: radial-gradient(circle at 34% 28%, #ff9a5c, #f04a35 55%, #c22333 100%) !important;
+  border: 3px solid #ffd9a8;
+  box-shadow: 0 5px 0 #7c1420, 0 12px 26px rgba(0, 0, 0, .55), inset 0 3px 8px rgba(255, 255, 255, .35);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .45);
+  transition: transform .12s ease, box-shadow .12s ease, filter .12s ease;
+}
+.fair-screen .f72-actions [data-fair="roll10"] { right: 20px; }
+.fair-screen .f72-actions [data-fair="roll1"] { right: 134px; }
+.fair-screen .f72-actions [data-fair="roll1"]:hover, .fair-screen .f72-actions [data-fair="roll10"]:hover {
+  transform: translateY(-3px) scale(1.04); filter: brightness(1.1);
+  box-shadow: 0 8px 0 #7c1420, 0 18px 32px rgba(0, 0, 0, .55), inset 0 3px 8px rgba(255, 255, 255, .4);
+}
+.fair-screen .f72-actions [data-fair="roll1"]:active, .fair-screen .f72-actions [data-fair="roll10"]:active {
+  transform: translateY(3px) scale(.97);
+  box-shadow: 0 2px 0 #7c1420, 0 8px 18px rgba(0, 0, 0, .5), inset 0 3px 8px rgba(255, 255, 255, .3);
+}
+.fair-screen .f72-actions [data-fair="roll1"] small, .fair-screen .f72-actions [data-fair="roll10"] small {
+  display: block; font-size: 11px; font-weight: 700; opacity: .9;
+}
+.fair-screen .f72-actions [data-fair="roll1"]:disabled, .fair-screen .f72-actions [data-fair="roll10"]:disabled {
+  filter: grayscale(.5) brightness(.75); cursor: not-allowed; transform: none;
+}
+/* keep buttons out of the way while result / character reveals are on screen */
+.fair-screen:has(#f72-results:not([hidden])) [data-fair="roll1"],
+.fair-screen:has(#f72-results:not([hidden])) [data-fair="roll10"],
+.fair-screen:has(#f72-character:not([hidden])) [data-fair="roll1"],
+.fair-screen:has(#f72-character:not([hidden])) [data-fair="roll10"] { display: none; }
+
+@media (max-width: 640px) {
+  .fair-screen .f72-actions [data-fair="roll1"], .fair-screen .f72-actions [data-fair="roll10"] {
+    width: 66px; height: 66px; bottom: 12px; font-size: 10.5px; padding: 6px; border-width: 2px;
+  }
+  .fair-screen .f72-actions [data-fair="roll10"] { right: 12px; }
+  .fair-screen .f72-actions [data-fair="roll1"] { right: 88px; }
+  .fair-screen .f72-actions [data-fair="roll1"] small, .fair-screen .f72-actions [data-fair="roll10"] small { font-size: 8.5px; }
+  .fair-screen .fx-pop { font-size: 12px; }
+  .fair-screen .fx-pop.r-top { font-size: 15px; }
+}
+
+/* reduced motion / motion off: static diorama, no idle loops */
+@media (prefers-reduced-motion: reduce) {
+  .fair-screen .fx-cloud, .fair-screen.fx-open .f72-stage,
+  .fair-screen.fx-open .f72-tile, .fair-screen.fx-open .f72-shell > *,
+  .fair-screen:not(.fx-cine) .f72-tile, .fair-screen .f72-token,
+  .fair-screen .f72-token::after, .fair-screen .f72-die.fx-tumbling,
+  .fair-screen #cb-die.fx-tumbling, .fair-screen .fx-pop { animation: none !important; }
+}
+.fair-screen[data-motion="off"] .fx-cloud,
+.fair-screen[data-motion="off"]:not(.fx-cine) .f72-tile,
+.fair-screen[data-motion="off"] .f72-token,
+.fair-screen[data-motion="off"] .f72-token::after { animation: none !important; }
