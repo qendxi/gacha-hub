@@ -435,7 +435,7 @@ html:not([data-theme="light"]) #page-genshin{--gp-text:#f3ead2;--gp-muted:#bfae8
 #page-zzz{--gp-text:#f6f5e9;--gp-muted:#b9bfa5;--gp-panel:#1b1d1c;--gp-panel2:#141614;--gp-accent:#d7e021}
 html[data-theme="light"] #page-zzz{--gp-text:#23201a;--gp-muted:#5d5a3a;--gp-panel:#fffdf4;--gp-panel2:#f3f0dc;--gp-accent:#6b6d00}
 #page-nte{--gp-text:#e6f0ef;--gp-muted:#9fc0bb;--gp-panel:#131b22;--gp-panel2:#0e141a;--gp-accent:#46d9f2}
-html[data-theme="light"] #page-nte{--gp-text:#17323a;--gp-muted:#4d6b66;--gp-panel:#f4fbf8;--gp-panel2:#e2f0eb;--gp-accent:#0e7c86}
+html[data-theme="light"] #page-nte{--gp-text:#17323a;--gp-muted:#4d6b66;--gp-panel:#f4fbf8;--gp-panel2:#e2f0eb;--gp-accent:#0a6570}
 html:not([data-theme="light"]) #page-genshin{background:radial-gradient(ellipse at 72% -10%,#2a3560,transparent 55%),radial-gradient(circle,rgba(244,232,207,.08) 1px,transparent 1.6px),linear-gradient(180deg,#141b33,#0b0f1f)!important;background-size:auto,22px 22px,auto!important;color:#f3ead2!important}
 html[data-theme="light"] #page-zzz{background:radial-gradient(ellipse at 85% 0%,#eef3d8,#fbf7e6 55%,#f1ecd8)!important;color:#23201a!important}
 html[data-theme="light"] #page-nte{background:radial-gradient(ellipse at 80% -10%,#d9efec,#f6fbf6 60%,#e8f3ee)!important;color:#17323a!important}
@@ -650,7 +650,7 @@ html[data-theme="light"] #page-genshin .bt:not(.on){color:var(--gp-text)!importa
 :is(#page-genshin,#page-zzz,#page-nte) .pullopts-bar .btn.ghost{background:transparent!important;color:var(--gp-text)!important}
 /* --- экран поля NTE: #fair-screen живёт в body — стилизуем его, поле не трогаем --- */
 #fair-screen{--f72-acc:var(--hd-gold)}
-html[data-theme="light"] #fair-screen{--f72-acc:#0e7c86}
+html[data-theme="light"] #fair-screen{--f72-acc:#0a6570}
 #fair-screen{padding:10px 12px 26px}
 #fair-screen .f72-shell{position:relative;max-width:1120px;margin:6px auto;background:var(--hd-panel);color:var(--hd-field-text);
   border:3px solid var(--hd-line);border-radius:var(--hd-r-lg);box-shadow:var(--hd-shadow-lg);padding:clamp(16px,3vw,30px)}
@@ -1238,6 +1238,21 @@ html[data-theme="light"] #page-art{background:radial-gradient(ellipse at 80% 0%,
 body::before{mix-blend-mode:normal!important}
 html[data-theme="light"] body::before{mix-blend-mode:normal!important}
 .panel{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+/* ===== GC17-аудит: целевые правки читаемости ===== */
+/* Шапка главной на телефоне: кнопки не влезали в контейнер (аккаунт уезжал за край экрана) */
+@media(max-width:860px){
+  #page-home .hub-v2-header{gap:8px!important}
+  #page-home .hub-v2-brand{flex:1 1 auto!important;min-width:0!important}
+  #page-home .hub-v2-space{flex:0 0 auto!important;max-width:none!important}
+  .site-nav-quick{min-height:44px!important}
+  .site-nav-quick.acc-nav-link{width:44px!important;height:44px!important;min-width:44px!important}
+}
+@media(max-width:480px){ #page-home .hub-v2-brand{font-size:17px!important} }
+/* Глиф Z в Shantell Sans читается как «2» — подзаголовки с ZZZ набираем Golos */
+#sectionGamesSub,.art-kicker{font-family:"Golos Text",system-ui,sans-serif!important}
+html:not([data-theme="light"]) #page-genshin .ghead .gtitle{color:#f3ead2!important}
+#page-nte .chapter-title{color:#0f3a3f!important}
+html:not([data-theme="light"]) #page-nte .chapter-title{color:#e8f6f0!important}
 .qo-backdrop{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 .pro-planner,.bl-overlay,.ov-grid{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 @media (max-width:760px){

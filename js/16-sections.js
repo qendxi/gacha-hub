@@ -78,11 +78,11 @@ function hiResGame(game){
   return _hiP[game];
 }
 function ensureHiRes(){return Promise.all(['genshin','zzz','nte'].map(hiResGame));}
-function hiHero(c){var m=_hiMap[c.game];if(m&&m[c.en])return m[c.en].o||m[c.en].t||'';return imgOfCat(c,true);}
+function hiHero(c){var l=imgOfCat(c,true);if(l)return l;var m=_hiMap[c.game];if(m&&m[c.en])return m[c.en].o||m[c.en].t||'';return ''; /* 13а: локальная вырезка прежде всего — вики-хостлинг ломал арену/квиз при недоступности CDN */}
 function playablePool(hero){
   var key=hero?'h':'c';if(_pp[key])return _pp[key];
   _pp[key]=(async function(){
-    if(hero){try{await ensureHiRes();}catch(e){}}
+    if(hero&&CAT.some(function(c){return !imgOfCat(c,true);})){try{await ensureHiRes();}catch(e){}}
     var cands=CAT.filter(function(c){return !!(hero?hiHero(c):imgOfCat(c,false));});
     var loaded=[],B=14;
     function isStub(im){return !im||(im.naturalWidth===300&&im.naturalHeight===171);}

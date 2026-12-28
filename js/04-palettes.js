@@ -1192,6 +1192,8 @@ function renderHub() {
       <button type="button" class="st-csv" data-st="csv">${G.lang==='ru'?'Экспорт CSV':'Export CSV'}</button>
     </div>`;
   $('#sel-theme').value = G.theme; appLook();applyMotionSetting();localizeMotionSettings();backupStamp();
+  /* 13а: applyLang() целиком на загрузке не зовём (он перестраивает страницы), но статичные подписи из него нужны сразу, иначе в EN остаются русские */
+  $('#sel-look').options[0].textContent=G.lang==='ru'?'Спокойный':'Calm';$('#sel-look').options[1].textContent=G.lang==='ru'?'Аркада':'Arcade';$('#look-label').textContent=G.lang==='ru'?'Дизайн':'Design';$('#hub-tools-label').textContent=G.lang==='ru'?'Дополнительно':'Extras';$('#open-planner').textContent=G.lang==='ru'?'Планировщик':'Planner';$('#open-achievements').textContent=G.lang==='ru'?'Достижения':'Achievements';const _rc=$('#quick-overlay .qo-card');if(_rc)_rc.setAttribute('aria-label',G.lang==='ru'?'Настройки и статистика':'Settings and statistics');
   $('#sel-lang').value = G.lang;
   $('#chk-sound').checked = !!G.sound; $('#sound-volume').value=Math.round((G.volume??.45)*100);
 }

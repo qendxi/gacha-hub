@@ -560,7 +560,7 @@
     if (mode === 'nte') prefer = { top: ['Zero','Nanally','Sakiri','Hotori','Lacrimosa'], mid: ['Mint','Adler','Fadia','Skia','Haniel'], low: [] };
     var all = [];
     try {
-      Object.keys(typeof CUTOUTS !== 'undefined' ? CUTOUTS : {}).forEach(function (k) { if (k.indexOf(pref) === 0) all.push({ name: k.slice(3), art: CUTOUTS[k] }); });
+      Object.keys(typeof CUTOUTS !== 'undefined' ? CUTOUTS : {}).forEach(function (k) { if (k.indexOf(pref) === 0) all.push({ name: k.slice(k.indexOf(':') + 1), art: CUTOUTS[k] }); });
     } catch (e) { }
     var used = [];
     function pick(list) {
@@ -588,7 +588,7 @@
     try {
       Object.keys(CUTOUTS).forEach(function (k) {
         if (k.indexOf(pref) !== 0) return;
-        var nm2 = k.slice(3);
+        var nm2 = k.slice(k.indexOf(':') + 1);
         if (!usedNames[nm2] && lows.length < 7) { lows.push({ name: nm2, art: CUTOUTS[k], rarity: 'low', isNew: false, feat: false, meta: '' }); usedNames[nm2] = 1; }
       });
     } catch (e) { }

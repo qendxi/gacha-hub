@@ -972,7 +972,7 @@ const FAIR72_LEFT = [[-2,2,'hero'],[-3,2,'glider'],[-4,2,'dice5'],[-4,1,'hero'],
 const FAIR72_RIGHT = [[17,4,'charS'],[18,4,'vehicle'],[19,4,'hero'],[20,4,'chest'],[20,5,'hero'],[20,6,'chest'],[19,6,'hero'],[18,6,'chest'],[17,6,'hero']];
 const FAIR72 = {main:FAIR72_MAIN,left:FAIR72_LEFT,right:FAIR72_RIGHT};
 const FAIR72_ENTRY = {left:52,right:25}, FAIR72_EXIT={left:0,right:27};
-const FAIR72_META={chest:['▣','Сундук ученика'],hero:['◆','Сундук героя'],charA:['A','Персонаж A'],charS:['S','Персонаж S'],arc:['?','Ящик A-Arc'],dice:['⚄','1 кубик'],dice5:['⚄','5 кубиков'],lost:['◈','Lost Pieces'],glider:['✧','Планер'],vehicle:['✧','Транспорт']};
+const FAIR72_META={chest:['▣','Сундук ученика','Apprentice chest'],hero:['◆','Сундук героя','Hero chest'],charA:['A','Персонаж A','Character A'],charS:['S','Персонаж S','Character S'],arc:['?','Ящик A-Arc','A-Arc crate'],dice:['⚄','1 кубик','1 die'],dice5:['⚄','5 кубиков','5 dice'],lost:['◈','Lost Pieces','Lost Pieces'],glider:['✧','Планер','Glider'],vehicle:['✧','Транспорт','Vehicle']};
 function fairNode(root,sel){return root.querySelector(sel);}
 function fair72State(S,bn){
  const v=nteInit(S);v.boards72 ||= {};
@@ -988,23 +988,24 @@ function fair72Step(view){
 function fair72Type(route,index,mod,banner){let k=FAIR72[route][index][2];/* Standard board: exact replacement tiles unconfirmed; resources/chests are approximations. */if(banner==='std'&&k==='glider')k='hero';if(banner==='std'&&k==='vehicle')k='lost';if(mod&&k==='chest')return 'hero';if(mod&&k==='hero')return 'charS';return k;}
 function fair72Character(g,bn,index){const names=bn.id==='limited'?(bn.feat4||[]):g.items.filter(i=>i.r==='mid'&&i.t==='agent').map(i=>i.n);const a=byNames(g,names);return a[index%a.length]||nteMid(g,bn,'agent');}
 function fair72Resolve(g,bn,S,steps){
+ const _ru=G.lang==='ru';
  const v=nteInit(S),B=getB(S,bn.id),board=fair72State(S,bn),start={...board},mod=B.c5>=70,hard=B.c5>=89,frames=[];
  if(!hard)for(let i=0;i<steps;i++){fair72Step(board);frames.push({...board});}
  const route=board.route,index=board.index,type=hard?'charS':fair72Type(route,index,mod,bn.id),before=B.c5;let item,rar='low',feat=false,note='';
- const chase=v.guardian[bn.id];if(chase&&!hard){chase.distance-=steps;chase.left--;if(chase.distance<=0){S.warp=(S.warp||0)+30;note='Страж пойман: +30 Warp Pieces';delete v.guardian[bn.id];}else{chase.distance+=2;if(chase.left<=0){note='Страж скрылся';delete v.guardian[bn.id];}}}
+ const chase=v.guardian[bn.id];if(chase&&!hard){chase.distance-=steps;chase.left--;if(chase.distance<=0){S.warp=(S.warp||0)+30;note=_ru?'Страж пойман: +30 Warp Pieces':'Guardian caught: +30 Warp Pieces';delete v.guardian[bn.id];}else{chase.distance+=2;if(chase.left<=0){note=_ru?'Страж скрылся':'The Guardian slipped away';delete v.guardian[bn.id];}}}
  if(type==='charS'){item=nteTop(g,bn);rar='top';feat=bn.id==='limited';}
  else if(type==='charA'){item=fair72Character(g,bn,index);rar='mid';feat=(bn.feat4||[]).includes(item.n);}
  else if(type==='chest'||type==='hero'){
   if(type==='hero')S.warp=(S.warp||0)+2;
   if(Math.random()<(type==='hero'?.03:.002)){item=nteTop(g,bn);rar='top';feat=bn.id==='limited';}else item=pick(NTE_B_ARCS);
  }else if(type==='arc'){item=nteMid(g,bn,'arc');rar='mid';}
- else if(type==='dice'||type==='dice5'){const n=type==='dice'?1:5;v.dice[bn.id]=(v.dice[bn.id]||0)+n;item=nteItem('Кубик ×'+n);}
+ else if(type==='dice'||type==='dice5'){const n=type==='dice'?1:5;v.dice[bn.id]=(v.dice[bn.id]||0)+n;item=nteItem((_ru?'Кубик ×':'Dice ×')+n);}
  else if(type==='lost'){const n=30;v.lost+=n;item=nteItem('Lost Pieces ×'+n);}
  else if(type==='glider'||type==='vehicle'){
   const names={glider:['Glider livery','Расцветка планера'],vehicle:['Vehicle livery','Расцветка транспорта']},chosen=names[type];
-  if(S.cons[chosen[0]]){S.warp=(S.warp||0)+30;item=nteItem('Повторная косметика: Warp Pieces ×30');}
+  if(S.cons[chosen[0]]){S.warp=(S.warp||0)+30;item=nteItem(_ru?'Повторная косметика: Warp Pieces ×30':'Duplicate cosmetic: Warp Pieces ×30');}
   else {item={n:chosen[0],ru:chosen[1],r:'top',t:'skin',el:'Cosmetic',wp:'Scarborough Fair'};rar='top';}
- }else item=nteItem('Награда');
+ }else item=nteItem(_ru?'Награда':'Reward');
  if(rar==='top'&&isChar(item))B.c5=0;else B.c5++;
  B.c4=((B.c4||0)+1)%10;
  let results=[nteAdd(S,bn,item,rar,feat,rar==='top'&&isChar(item)?before+1:0,{tile:type,bm:mod})];
@@ -1017,55 +1018,56 @@ function fair72Resolve(g,bn,S,steps){
   });
  }
  // A guardian may be encountered at these two marked points (approximated).
- if(!hard && route==='main' && (index===4||index===31) && !v.guardian[bn.id]){v.guardian[bn.id]={distance:9,left:3};note+=(note?' · ':'')+'Страж впереди: догоните за 3 броска';}
+ if(!hard && route==='main' && (index===4||index===31) && !v.guardian[bn.id]){v.guardian[bn.id]={distance:9,left:3};note+=(note?' · ':'')+(_ru?'Страж впереди: догоните за 3 броска':'Guardian ahead: catch it in 3 rolls');}
  if(!hard&&route==='main'){
-  if(index===FAIR72_ENTRY.left){board.pending='left';note+=(note?' · ':'')+'Открыт левый Радужный мост';}
-  if(index===FAIR72_ENTRY.right){board.pending='right';note+=(note?' · ':'')+'Открыт правый Радужный мост';}
+  if(index===FAIR72_ENTRY.left){board.pending='left';note+=(note?' · ':'')+(_ru?'Открыт левый Радужный мост':'Left Rainbow Bridge opened');}
+  if(index===FAIR72_ENTRY.right){board.pending='right';note+=(note?' · ':'')+(_ru?'Открыт правый Радужный мост':'Right Rainbow Bridge opened');}
  }
  return {start,end:{...board},frames,steps:hard?0:steps,hard,type,results,note};
 }
 function fairShow(g,bn,S){
+ const _ru=G.lang==='ru';
  const v=nteInit(S);if(v.fair72Pending&&v.fair72Pending.banner!==bn.id){bn=bannerOf(g,v.fair72Pending.banner);ui('nte').b=bn.id;saveG();}
- const host=$('#page-nte');let root=fairNode(host,'#fair-screen');
+ const host=$('#page-nte');let root=document.getElementById('fair-screen');document.querySelectorAll('#fair-screen').forEach((x,i)=>{if(i>0)x.remove();});if(root&&!host.contains(root)&&root.parentElement!==document.body)root=null;
  if(!root){root=document.createElement('section');root.id='fair-screen';root.className='fair-screen';root.innerHTML=`
-  <div class="f72-shell"><header class="f72-header"><div><div class="f72-overline">NEVERNESS TO EVERNESS / SIMULATOR</div><h2>SCARBOROUGH <em>FAIR</em></h2><div id="f72-banner" class="f72-sub"></div></div><button class="f72-close" data-fair="close">← К баннерам</button></header>
+  <div class="f72-shell"><header class="f72-header"><div><div class="f72-overline">NEVERNESS TO EVERNESS / SIMULATOR</div><h2>SCARBOROUGH <em>FAIR</em></h2><div id="f72-banner" class="f72-sub"></div></div><button class="f72-close" data-fair="close">${_ru?'← К баннерам':'← To banners'}</button></header>
   <div id="f72-stats" class="f72-stats"></div>
-  <div id="fair-chase" class="fair-chase" role="status" hidden></div><div class="f72-viewcontrols"><button type="button" class="fair-perspective-toggle" data-diorama="perspective" aria-pressed="true">Перспектива</button><button type="button" data-view="out">−</button><button type="button" data-view="fit">${G.lang==='ru'?'Всё поле':'Fit'}</button><button type="button" data-view="in">+</button><button type="button" data-view="token">${G.lang==='ru'?'К фишке':'Find token'}</button></div><div class="f72-viewport"><div class="f72-stage"><div class="f72-label f72-label-left">✦ SECRET FAIR / КУБИКИ</div><div class="f72-label f72-label-right">SECRET FAIR / ПЕРСОНАЖ ✦</div><div id="f72-board" class="f72-board"></div><div class="fair-nanally" hidden></div><div class="f72-center"><div class="f72-center-glyph">✦</div><span>THE SCARBOROUGH</span><strong>FAIR</strong><div id="f72-die" class="f72-die">⚄</div><small id="f72-count">Ждём броска</small></div></div></div>
-  <div id="f72-message" class="f72-message"><span>✦</span><div><small>ПОСЛЕДНЯЯ НАГРАДА</small><strong id="f72-reward">Бросьте кубик, чтобы начать</strong><div id="f72-note">Позиция сохраняется · нажмите на клетку, чтобы узнать её награду</div></div></div>
-  <div class="f72-toolbar"><div class="f72-speed"><label>СКОРОСТЬ <select data-fair-speed><option value="0.5">0,5× · медленно</option><option value="0.75">0,75×</option><option value="1">1× · обычно</option><option value="1.5">1,5×</option><option value="2">2×</option><option value="4">4× · быстро</option></select></label><button data-fair="skip" hidden>Пропустить движение</button></div><div class="f72-actions"><button data-fair="last-results" disabled>Последний итог</button><button data-fair="legend">? Клетки</button><button data-fair="roll1">🎲 Бросить 1 <small>160</small></button><button class="f72-primary" data-fair="roll10">🎲 Бросить 10 <small>1 600</small></button></div></div>
-  <details class="model-note"><summary>Об этой модели</summary><p class="f72-caveat">Карта 54 + 9 + 9, переходы и вероятности приблизительны. На стандартной доске косметика заменена сундуком и ресурсами предположительно. Портреты: NTE Wiki (Fandom).</p></details>
-  <div id="f72-legend" class="f72-box" hidden><b>КЛЕТКИ ЯРМАРКИ</b><p>▣ Сундук ученика: B-Arc / S (0,2%). ◆ Сундук героя: B-Arc / S (3%) и 2 Warp. A / S: персонаж. ? Ящик: A-Arc. ⚄ Кубики. ◈ Lost Pieces. ✧ Косметика. 🌈: вход в ответвление, если остановиться на отмеченной клетке.</p></div>
+  <div id="fair-chase" class="fair-chase" role="status" hidden></div><div class="f72-viewcontrols"><button type="button" class="fair-perspective-toggle" data-diorama="perspective" aria-pressed="true">${_ru?'Перспектива':'Perspective'}</button><button type="button" data-view="out">−</button><button type="button" data-view="fit">${G.lang==='ru'?'Всё поле':'Fit'}</button><button type="button" data-view="in">+</button><button type="button" data-view="token">${G.lang==='ru'?'К фишке':'Find token'}</button></div><div class="f72-viewport"><div class="f72-stage"><div class="f72-label f72-label-left">${_ru?'✦ SECRET FAIR / КУБИКИ':'✦ SECRET FAIR / DICE'}</div><div class="f72-label f72-label-right">${_ru?'SECRET FAIR / ПЕРСОНАЖ ✦':'SECRET FAIR / CHARACTER ✦'}</div><div id="f72-board" class="f72-board"></div><div class="fair-nanally" hidden></div><div class="f72-center"><div class="f72-center-glyph">✦</div><span>THE SCARBOROUGH</span><strong>FAIR</strong><div id="f72-die" class="f72-die">⚄</div><small id="f72-count">${_ru?'Ждём броска':'Waiting for a roll'}</small></div></div></div>
+  <div id="f72-message" class="f72-message"><span>✦</span><div><small>${_ru?'ПОСЛЕДНЯЯ НАГРАДА':'LAST REWARD'}</small><strong id="f72-reward">${_ru?'Бросьте кубик, чтобы начать':'Roll the die to start'}</strong><div id="f72-note">${_ru?'Позиция сохраняется · нажмите на клетку, чтобы узнать её награду':'Position is saved · tap a tile to see its reward'}</div></div></div>
+  <div class="f72-toolbar"><div class="f72-speed"><label>${_ru?'СКОРОСТЬ':'SPEED'} <select data-fair-speed><option value="0.5">0,5× · ${_ru?'медленно':'slow'}</option><option value="0.75">0,75×</option><option value="1">1× · ${_ru?'обычно':'normal'}</option><option value="1.5">1,5×</option><option value="2">2×</option><option value="4">4× · ${_ru?'быстро':'fast'}</option></select></label><button data-fair="skip" hidden>${_ru?'Пропустить движение':'Skip movement'}</button></div><div class="f72-actions"><button data-fair="last-results" disabled>${_ru?'Последний итог':'Last result'}</button><button data-fair="legend">? ${_ru?'Клетки':'Cells'}</button><button data-fair="roll1">⚄ ${_ru?'Бросить 1':'Roll 1'} <small>160</small></button><button class="f72-primary" data-fair="roll10">⚄ ${_ru?'Бросить 10':'Roll 10'} <small>1 600</small></button></div></div>
+  <div id="f72-legend" class="f72-box" hidden><b>${_ru?'КЛЕТКИ ЯРМАРКИ':'FAIR TILES'}</b><p>${_ru?'▣ Сундук ученика: B-Arc / S (0,2%). ◆ Сундук героя: B-Arc / S (3%) и 2 Warp. A / S: персонаж. ? Ящик: A-Arc. ⚄ Кубики. ◈ Lost Pieces. ✧ Косметика. ✦: вход в ответвление, если остановиться на отмеченной клетке.':'▣ Apprentice chest: B-Arc / S (0.2%). ◆ Hero chest: B-Arc / S (3%) and 2 Warp. A / S: character. ? Crate: A-Arc. ⚄ Dice. ◈ Lost Pieces. ✧ Cosmetic. ✦: branch entry when you land on the marked tile.'}</p></div>
   <div id="f72-results" class="f72-box" hidden></div></div>
-  <div id="f72-character" class="f72-character" hidden><div class="f72-character-card"><div class="f72-rays"></div><div id="f72-char-art" class="f72-char-art"></div><div class="f72-char-text"><small>ПОЛУЧЕН ПЕРСОНАЖ</small><div id="f72-char-rank" class="f72-char-rank"></div><h2 id="f72-char-name"></h2><p id="f72-char-desc"></p><button class="f72-char-continue" data-fair="continue">Продолжить <span>→</span></button></div></div></div>`;
+  <div id="f72-character" class="f72-character" hidden><div class="f72-character-card"><div class="f72-rays"></div><div id="f72-char-art" class="f72-char-art"></div><div class="f72-char-text"><small>${_ru?'ПОЛУЧЕН ПЕРСОНАЖ':'CHARACTER OBTAINED'}</small><div id="f72-char-rank" class="f72-char-rank"></div><h2 id="f72-char-name"></h2><p id="f72-char-desc"></p><button class="f72-char-continue" data-fair="continue">${_ru?'Продолжить':'Continue'} <span>→</span></button></div></div></div>`;
  host.appendChild(root);root.addEventListener('click',fairClick);root.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-fair=tile]')){e.preventDefault();e.target.click();}});root.addEventListener('click',fairViewClick);root.addEventListener('change',e=>{if(e.target.matches('[data-fair-speed]')){G.fairSpeed=Number(e.target.value);saveG();}});}
  if(root.parentElement!==document.body)document.body.appendChild(root); /* этап 4б-фикс: fixed-экран поверх viewport, не страницы */
  root.hidden=false;root.dataset.banner=bn.id;root.dataset.skip='0';root._fairGuardView=undefined;root._fairGuardResult='';fairDioramaSetup(root);fairPeek(root,v.rolls||0);fairViewApply(root);fairNode(root,'[data-fair-speed]').value=String(G.fairSpeed||1);fairNode(root,'#f72-results').hidden=true;
  try{window.Fair72FX&&Fair72FX.open(root);}catch(e){}
  fair72Draw(root,bn,S,fair72State(S,bn));fairNode(root,'[data-fair="last-results"]').disabled=!v.fair72Last||!!v.fair72Pending;
- if(v.fair72Pending){fairNode(root,'#f72-note').textContent='Восстанавливаем незавершённые броски';fair72Run(root);}
+ if(v.fair72Pending){fairNode(root,'#f72-note').textContent=_ru?'Восстанавливаем незавершённые броски':'Restoring unfinished rolls';fair72Run(root);}
 }
 function fair72Draw(root,bn,S,view){
+ const _ru=G.lang==='ru';
  const B=getB(S,bn.id),v=nteInit(S),mod=B.c5>=70;
- fairNode(root,'#f72-banner').textContent=bn.id==='std'?'СТАНДАРТНАЯ ДОСКА · ПРИБЛИЖЕНИЕ':'ЛИМИТИРОВАННАЯ ДОСКА / '+(EVENT_CATALOG.nte.find(x=>x.n===eventRoot('nte')._eventSelected)?.banner||eventRoot('nte')._eventSelected);
+ fairNode(root,'#f72-banner').textContent=bn.id==='std'?(_ru?'СТАНДАРТНАЯ ДОСКА · ПРИБЛИЖЕНИЕ':'STANDARD BOARD · APPROXIMATE'):(_ru?'ЛИМИТИРОВАННАЯ ДОСКА / ':'LIMITED BOARD / ')+(EVENT_CATALOG.nte.find(x=>x.n===eventRoot('nte')._eventSelected)?.banner||eventRoot('nte')._eventSelected);
  const guard=root._fairGuardView===undefined?v.guardian[bn.id]:root._fairGuardView;
  const available=v.dice[bn.id]||0,firstTen=bn.id==='std'&&v.discounts<5?8:10;
- fairNode(root,'[data-fair="roll1"] small').textContent=fmt(Math.max(0,1-available)*160)+' аннул.';
- fairNode(root,'[data-fair="roll10"] small').textContent=fmt(Math.max(0,firstTen-available)*160)+' аннул.'+(firstTen===8?' · скидка':'');
- fairNode(root,'#f72-stats').innerHTML=`<div><small>S-ПЕРСОНАЖ</small><b>${B.c5}<i>/ 90</i></b></div><div><small>БОНУС A</small><b>${B.c4}<i>/ 10</i></b></div><div><small>КУБИКИ</small><b>${fmt(v.dice[bn.id]||0)}</b></div><div><small>АННУЛИТ</small><b>${fmt(S.bal)}</b></div><div><small>WARP / LOST</small><b>${fmt(S.warp||0)} <i>/ ${fmt(v.lost||0)}</i></b></div>${guard?`<div><small>СТРАЖ · ХОДОВ</small><b>${guard.left}</b></div>`:''}${mod?'<div class="f72-mod"><small>BOARD</small><b>MODIFIED</b></div>':''}`;
+ fairNode(root,'[data-fair="roll1"] small').textContent=fmt(Math.max(0,1-available)*160)+(_ru?' аннул.':' annul.');
+ fairNode(root,'[data-fair="roll10"] small').textContent=fmt(Math.max(0,firstTen-available)*160)+(_ru?' аннул.':' annul.')+(firstTen===8?(_ru?' · скидка':' · discount'):'');
+ fairNode(root,'#f72-stats').innerHTML=`<div><small>${_ru?'S-ПЕРСОНАЖ':'S CHARACTER'}</small><b>${B.c5}<i>/ 90</i></b></div><div><small>${_ru?'БОНУС A':'A BONUS'}</small><b>${B.c4}<i>/ 10</i></b></div><div><small>${_ru?'КУБИКИ':'DICE'}</small><b>${fmt(v.dice[bn.id]||0)}</b></div><div><small>${_ru?'АННУЛИТ':'ANNULITH'}</small><b>${fmt(S.bal)}</b></div><div><small>WARP / LOST</small><b>${fmt(S.warp||0)} <i>/ ${fmt(v.lost||0)}</i></b></div>${guard?`<div><small>${_ru?'СТРАЖ · ХОДОВ':'GUARDIAN · MOVES'}</small><b>${guard.left}</b></div>`:''}${mod?'<div class="f72-mod"><small>BOARD</small><b>MODIFIED</b></div>':''}`;
  const boardEl=fairNode(root,'#f72-board'),layout=bn.id+':'+(mod?'modified':'base')+(bn.id==='limited'?':'+(eventRoot('nte')._eventSelected||''):'');
  if(boardEl.dataset.layout===layout&&boardEl.children.length===74){
    const old=boardEl.querySelector('.f72-tile.is-current'),current=boardEl.querySelector(`.f72-tile[data-route="${view.route}"][data-index="${view.index}"]`);
-   if(old!==current){if(old){old.classList.remove('is-current');old.querySelector('.f72-token')?.remove();}if(current){current.classList.add('is-current');const token=document.createElement('b');token.className='f72-token';token.setAttribute('aria-label','Фишка');token.textContent='♟';current.appendChild(token);}}
+   if(old!==current){if(old){old.classList.remove('is-current');old.querySelector('.f72-token')?.remove();}if(current){current.classList.add('is-current');const token=document.createElement('b');token.className='f72-token';token.setAttribute('aria-label',_ru?'Фишка':'Token');token.textContent='♟';current.appendChild(token);}}
    boardEl.querySelector('.bridge-left').classList.toggle('is-lit',view.pending==='left');
    boardEl.querySelector('.bridge-right').classList.toggle('is-lit',view.pending==='right');
    fairGuardPaint(root,bn,guard,view);return;
  }
  let tiles='';for(const [route,list] of Object.entries(FAIR72)){for(let i=0;i<list.length;i++){
   const [x,y]=list[i],k=fair72Type(route,i,mod,bn.id),meta=FAIR72_META[k],active=view.route===route&&view.index===i,entry=route==='main'&&(i===FAIR72_ENTRY.left||i===FAIR72_ENTRY.right);
-  const label=k==='charA'?fair72Character(NT,bn,i).n:k==='charS'?fair72CharSName(bn):meta[1];
-  tiles+=`<div class="f72-tile t-${k}${active?' is-current':''}${entry?' is-entry':''}" style="--gx:${x+4};--gy:${y+1}" title="${esc(label)}${entry?' · вход по Радужному мосту':''}" role="button" tabindex="0" aria-label="${esc(label)}" data-fair="tile" data-route="${route}" data-index="${i}"><span class="f72-tile-icon">${fair72TileArt(k,label,meta[0])}</span><small>${esc(k==='charA'?label:(k==='lost'?'×30':(k==='dice5'?'×5':(k==='dice'?'×1':''))))}</small>${entry?'<b class="f72-entry-mark">↗</b>':''}${active?'<b class="f72-token" aria-label="Фишка">♟</b>':''}</div>`;
+  const label=k==='charA'?fair72Character(NT,bn,i).n:k==='charS'?fair72CharSName(bn):meta[_ru?1:2];
+  tiles+=`<div class="f72-tile t-${k}${active?' is-current':''}${entry?' is-entry':''}" style="--gx:${x+4};--gy:${y+1}" title="${esc(label)}${entry?(_ru?' · вход по Радужному мосту':' · Rainbow Bridge entry'):''}" role="button" tabindex="0" aria-label="${esc(label)}" data-fair="tile" data-route="${route}" data-index="${i}"><span class="f72-tile-icon">${fair72TileArt(k,label,meta[0])}</span><small>${esc(k==='charA'?label:(k==='lost'?'×30':(k==='dice5'?'×5':(k==='dice'?'×1':''))))}</small>${entry?'<b class="f72-entry-mark">↗</b>':''}${active?'<b class="f72-token" aria-label="'+(_ru?'Фишка':'Token')+'">♟</b>':''}</div>`;
  }}
- boardEl.innerHTML=`<div class="f72-bridge bridge-left ${view.pending==='left'?'is-lit':''}"><span>🌈</span></div><div class="f72-bridge bridge-right ${view.pending==='right'?'is-lit':''}"><span>🌈</span></div>${tiles}`;
+ boardEl.innerHTML=`<div class="f72-bridge bridge-left ${view.pending==='left'?'is-lit':''}"><span>✦</span></div><div class="f72-bridge bridge-right ${view.pending==='right'?'is-lit':''}"><span>✦</span></div>${tiles}`;
  boardEl.dataset.layout=layout;fairGuardPaint(root,bn,guard,view);
 }
 /* Visual reference: https://www.youtube.com/watch?v=b8Cgcw1mRBw (10-pull results, ~1:25). */
@@ -1098,7 +1100,7 @@ function fairResultsShow(box,results,total,game){
   const rank=rec.r==='top'?'S':rec.r==='mid'?'A':'B',rar=rec.r==='top'?'top':rec.r==='mid'?'mid':'low',name=String((ru&&rec.ru)||rec.n||rec.ru||'?');
   const resource=rec.t==='item',img=imgOf(game,rec).card||'',isBonus=!!rec.bonus;
   const symbol=/кубик|dice/i.test(name)?'⚄':/warp|lost|piece/i.test(name)?'◈':rec.t==='skin'?'✦':rec.t==='arc'?'▣':'✧';
-  const art=img?`<img src="${esc(img)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">`:`<span class="fair-card-symbol" aria-hidden="true">${symbol}</span>`;
+  const art=img?`<img src="${esc(img)}" alt="" loading="lazy" decoding="async" data-sym="${symbol}" onerror="this.remove()">`:`<span class="fair-card-symbol" aria-hidden="true">${symbol}</span>`;
   const tag=isBonus?`<span class="fair-card-tag is-bonus">${ru?'БОНУС':'BONUS'}</span>`:rec.milestone?`<span class="fair-card-tag">${ru?'НАГРАДА':'REWARD'}</span>`:rec.isNew&&isChar(rec)?`<span class="fair-card-tag is-new">${ru?'НОВЫЙ':'NEW'}</span>`:'';
   const place=canArrangeBonus?(isBonus?'6/2':`${ordinaryIndex++%5+1}/${Math.floor((ordinaryIndex-1)/5)+1}`):'';
   return `<article ${place?`style="--bonus-col:${place.split('/')[0]};--bonus-row:${place.split('/')[1]}"`:''} class="fair-reward-card r-${rar}${canArrangeBonus?' arranged':''}" role="button" tabindex="0" data-reward-index="${index}" aria-label="${esc(name)}${resource?'':', '+rank+' rank'}${isBonus?(ru?', бонус':', bonus'):''}" title="${esc(name)}">${tag}<div class="fair-card-art">${art}</div><div class="fair-card-meta"><div class="fair-card-rank">${resource?'◆':rank}<small>${resource?'ITEM':'RANK'}</small></div><div class="fair-card-name">${esc(name)}</div></div></article>`;
@@ -1106,7 +1108,8 @@ function fairResultsShow(box,results,total,game){
  const word=(n,one,few,many)=>n%10===1&&n%100!==11?one:n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?few:many;
  const rollLabel=ru?word(total,'бросок','броска','бросков'):(total===1?'roll':'rolls'),rewardLabel=ru?word(list.length,'награда','награды','наград'):(list.length===1?'reward':'rewards');
  box.classList.add('fair-reward-overlay');box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-label',ru?'Результаты бросков':'Roll results');
- box.innerHTML=`<div class="fair-reward-shell"><header class="fair-reward-head"><div><div class="fair-reward-kicker">SCARBOROUGH FAIR / ${ru?'РЕЗУЛЬТАТЫ':'RESULTS'}</div><h2>${ru?'ПОЛУЧЕНО':'OBTAINED'}</h2><p class="fair-reward-sub">${esc(String(total))} ${rollLabel} · ${list.length} ${rewardLabel}</p></div><button type="button" class="fair-reward-close">${ru?'Продолжить':'Continue'} →</button></header><div class="fair-reward-scroll" tabindex="0" role="region" aria-label="${ru?'Список наград':'Rewards list'}">${list.length?`<div class="fair-reward-cards ${canArrangeBonus?'with-bonus':''}">${list.map(card).join('')}</div>`:`<div class="fair-reward-empty">${ru?'В этой серии наград нет':'No rewards in this series'}</div>`}</div><p class="fair-reward-foot">${ru?'Нажмите на карточку для подробностей · награды сохранены':'Select a card for details · rewards saved'}</p></div>`;
+ box.innerHTML=`<div class="fair-reward-shell"><header class="fair-reward-head"><div><div class="fair-reward-kicker">SCARBOROUGH FAIR / ${ru?'РЕЗУЛЬТАТЫ':'RESULTS'}</div><h2>${ru?'ПОЛУЧЕНО':'OBTAINED'}</h2><p class="fair-reward-sub">${esc(String(total))} ${rollLabel} · ${list.length} ${rewardLabel}</p></div><button type="button" class="fair-reward-close">${ru?'Продолжить':'Continue'} →</button></header><div class="fair-reward-scroll" tabindex="0" role="region" aria-label="${ru?'Список наград':'Rewards list'}">${list.length?`<div class="fair-reward-cards ${canArrangeBonus?'with-bonus':''}${list.length===1?' few1':list.length===2?' few2':''}">${list.map(card).join('')}</div>`:`<div class="fair-reward-empty">${ru?'В этой серии наград нет':'No rewards in this series'}</div>`}</div><p class="fair-reward-foot">${ru?'Нажмите на карточку для подробностей · награды сохранены':'Select a card for details · rewards saved'}</p></div>`;
+ box.querySelectorAll('.fair-card-art img').forEach(im=>{const bad=()=>{const sp=document.createElement('span');sp.className='fair-card-symbol';sp.setAttribute('aria-hidden','true');sp.textContent=im.dataset.sym||'✧';im.replaceWith(sp);};if(im.complete&&!im.naturalWidth)bad();else im.addEventListener('error',bad);});
  box.hidden=false;
  const close=()=>{box.hidden=true;box.onkeydown=null;box.onclick=null;if(previous&&previous.isConnected&&typeof previous.focus==='function')previous.focus();};
  box.onclick=e=>{const c=e.target.closest('[data-reward-index]');if(c&&box.contains(c)){e.stopPropagation();const r=list[Number(c.dataset.rewardIndex)];if(r)fairRewardDetail(box,r,game,c);return;}if(e.target.closest('.fair-reward-close')||e.target===box){e.stopPropagation();close();}};
@@ -1114,7 +1117,7 @@ function fairResultsShow(box,results,total,game){
  box.querySelector('.fair-reward-close').focus({preventScroll:true});
 }
 
-function fair72Message(root,rec,note){let box=fairNode(root,'#f72-message');box.classList.remove('reward-flash','r-top','r-mid','r-low');void box.offsetWidth;box.classList.add('reward-flash','r-'+rec.r);const elem=fairNode(root,'#f72-reward');elem.textContent=(rec.bonus?'Бонус A · ':rec.milestone?'Награда за броски · ':'')+(rec.ru||rec.n);elem.className='r-'+rec.r;fairNode(root,'#f72-note').textContent=note||((rec.t==='arc'?'Arc · ':'')+(rec.r==='top'?'S-класс':rec.r==='mid'?'A-класс':'Получено'));}
+function fair72Message(root,rec,note){const _ru=G.lang==='ru';let box=fairNode(root,'#f72-message');box.classList.remove('reward-flash','r-top','r-mid','r-low');void box.offsetWidth;box.classList.add('reward-flash','r-'+rec.r);const elem=fairNode(root,'#f72-reward');elem.textContent=(rec.bonus?(_ru?'Бонус A · ':'A bonus · '):rec.milestone?(_ru?'Награда за броски · ':'Roll reward · '):'')+(rec.ru||rec.n);elem.className='r-'+rec.r;fairNode(root,'#f72-note').textContent=note||((rec.t==='arc'?'Arc · ':'')+(rec.r==='top'?(_ru?'S-класс':'S-class'):rec.r==='mid'?(_ru?'A-класс':'A-class'):(_ru?'Получено':'Obtained')));}
 
 /* Gameplay excerpt: Nanally acquisition. Source: https://www.youtube.com/watch?v=b8Cgcw1mRBw */
 const NANALLY_REVEAL_WEBM='vid/nanally.webm';
@@ -1129,7 +1132,7 @@ function showNanallyVideo(modal,rec,proceed){
  video.src=source;video.volume=Math.max(0,Math.min(1,Number(G.volume??.45)));video.muted=!G.sound;
  const actions=document.createElement('div');actions.className='nanally-video-actions';
  const play=document.createElement('button');play.type='button';play.textContent=G.lang==='ru'?'▶ Воспроизвести':'▶ Play';play.hidden=true;
- const sound=document.createElement('button');sound.type='button';sound.textContent=G.lang==='ru'?'🔊 Включить звук':'🔊 Enable sound';sound.hidden=true;
+ const sound=document.createElement('button');sound.type='button';sound.textContent=G.lang==='ru'?'Включить звук':'Enable sound';sound.hidden=true;
  const next=document.createElement('button');next.type='button';next.className='nanally-next';next.textContent=G.lang==='ru'?'Продолжить →':'Continue →';
  actions.append(play,sound,next);layer.append(video,actions);modal.appendChild(layer);
  let disposed=false;
@@ -1145,12 +1148,13 @@ function showNanallyVideo(modal,rec,proceed){
 function fair72Char(root,rec){return new Promise(resolve=>{
  const modal=fairNode(root,'#f72-character');modal.hidden=false;modal.classList.toggle('is-top',rec.r==='top');
  fairNode(root,'#f72-char-rank').textContent=rec.r==='top'?'S - CLASS':'A - CLASS';fairNode(root,'#f72-char-name').textContent=rec.ru||rec.n;
- fairNode(root,'#f72-char-desc').textContent=rec.bonus?'Дополнительная награда за 10 бросков':(rec.isNew?'Новый персонаж':'Дубликат персонажа');
+ fairNode(root,'#f72-char-desc').textContent=G.lang==='ru'?(rec.bonus?'Дополнительная награда за 10 бросков':(rec.isNew?'Новый персонаж':'Дубликат персонажа')):(rec.bonus?'Bonus reward for 10 rolls':(rec.isNew?'New character':'Duplicate character'));
  const art=fairNode(root,'#f72-char-art'),img=imgOf(NT,rec),picture=FAIR72_PORTRAITS[rec.n] || (img&&img.hero) || '';art.innerHTML=`<div class="f72-char-initial">${esc((rec.ru||rec.n).slice(0,1))}</div>${picture?`<img src="${esc(picture)}" alt="" onerror="this.remove()">`:''}`;
  try{window.Fair72FX&&Fair72FX.charFx(root,rec);}catch(e){}
  let cleanupVideo=()=>{};root._continueCharacter=()=>{cleanupVideo();root._continueCharacter=null;modal.hidden=true;resolve();};cleanupVideo=showNanallyVideo(modal,rec,()=>root._continueCharacter&&root._continueCharacter());
  });}
 async function fair72Run(root){
+ const _ru=G.lang==='ru';
  const g=NT,S=getS('nte'),v=nteInit(S),pending=v.fair72Pending;if(!pending||g._nteBusy)return;const bn=bannerOf(g,pending.banner);g._nteBusy=true;root.dataset.skip='0';
  root.querySelectorAll('[data-fair="roll1"],[data-fair="roll10"],[data-fair="close"],[data-fair="last-results"]').forEach(x=>x.disabled=true);fairNode(root,'[data-fair="skip"]').hidden=false;
  const pause=async ms=>{if(root.dataset.skip!=='1'&&!effectsDisabled())await sleep(ms/(Number(G.fairSpeed)||1));};
@@ -1158,9 +1162,9 @@ async function fair72Run(root){
   while(pending.remaining>0||pending.current){
    if(!pending.current){const hard=getB(S,bn.id).c5>=89,steps=hard?0:1+Math.floor(Math.random()*6);const gb=v.guardian[bn.id]?{...v.guardian[bn.id]}:null;pending.current=fair72Resolve(g,bn,S,steps);pending.current.visualGuardBefore=gb;pending.current.visualGuardAfter=v.guardian[bn.id]?{...v.guardian[bn.id]}:null;pending.remaining--;pending.currentNumber=pending.total-pending.remaining;saveS('nte');}
    const ev=pending.current;root._fairGuardResult='';root._fairGuardView=('visualGuardBefore' in ev)?ev.visualGuardBefore:undefined;
-   fair72Draw(root,bn,S,ev.start);fairFxClear(root);fairFxMark(root,ev.start);fairNode(root,'#f72-count').textContent=ev.hard?'90-й бросок · гарант':`Бросок ${pending.currentNumber} / ${pending.total}`;try{if(window.Fair72FX)Fair72FX.diceShow(root,ev.steps,ev.hard);else fairFxDie(root,ev.steps,ev.hard);}catch(e){try{fairFxDie(root,ev.steps,ev.hard);}catch(_){}}await pause(650);
+   fair72Draw(root,bn,S,ev.start);fairFxClear(root);fairFxMark(root,ev.start);fairNode(root,'#f72-count').textContent=ev.hard?(_ru?'90-й бросок · гарант':'Roll 90 · guaranteed'):`${_ru?'Бросок':'Roll'} ${pending.currentNumber} / ${pending.total}`;try{if(window.Fair72FX)Fair72FX.diceShow(root,ev.steps,ev.hard);else fairFxDie(root,ev.steps,ev.hard);}catch(e){try{fairFxDie(root,ev.steps,ev.hard);}catch(_){}}await pause(650);
    for(const frame of ev.frames){fair72Draw(root,bn,S,frame);fairFxMark(root,frame);try{window.Fair72FX&&Fair72FX.step(root,frame);}catch(e){}sfx('dice');await pause(430);}
-   root._fairGuardView=('visualGuardAfter' in ev)?ev.visualGuardAfter:undefined;root._fairGuardResult=ev.note&&(/Страж пойман|Страж скрылся/.test(ev.note))?ev.note:'';fair72Draw(root,bn,S,ev.end);fairFxMark(root,ev.end,true);fairPeek(root,pending.currentNumber+(v.rolls||0)-pending.total);
+   root._fairGuardView=('visualGuardAfter' in ev)?ev.visualGuardAfter:undefined;root._fairGuardResult=ev.note&&(/Страж|Guardian/.test(ev.note))?ev.note:'';fair72Draw(root,bn,S,ev.end);fairFxMark(root,ev.end,true);fairPeek(root,pending.currentNumber+(v.rolls||0)-pending.total);
    try{window.Fair72FX&&Fair72FX.land(root,ev.end,ev);}catch(e){}
    if(ev.type==='chest'||ev.type==='hero'||ev.results[0]?.r==='top')await fairChestReveal(root,ev.type==='chest'?'chest':'hero',ev.results[0]?.r);
    for(const rec of ev.results){
@@ -1169,7 +1173,7 @@ async function fair72Run(root){
    }
    pending.results.push(...ev.results);pending.current=null;saveS('nte');
   }
-  fairNode(root,'#f72-count').textContent='Броски завершены';fairNode(root,'#f72-note').textContent='Позиция и награды сохранены';
+  fairNode(root,'#f72-count').textContent=_ru?'Броски завершены':'Rolls finished';fairNode(root,'#f72-note').textContent=_ru?'Позиция и награды сохранены':'Position and rewards saved';
   v.fair72Last=fairSaveLast(S,pending.total,pending.results,bn.id);const box=fairNode(root,'#f72-results');fairResultsShow(box,pending.results,pending.total,NT);
   v.fair72Pending=null;root._fairGuardView=undefined;saveS('nte');
  }finally{g._nteBusy=false;root.querySelectorAll('[data-fair="roll1"],[data-fair="roll10"],[data-fair="close"]').forEach(x=>x.disabled=false);fairNode(root,'[data-fair="skip"]').hidden=true;fairNode(root,'[data-fair="last-results"]').disabled=!v.fair72Last;renderBal(NT);}
@@ -1182,7 +1186,7 @@ async function fair72Start(root,n){
  v.fair72Pending={banner:bn.id,total:n,remaining:n,results:[],current:null,currentNumber:0};saveS('nte');fairNode(root,'#f72-results').hidden=true;fair72Run(root);
 }
 function fairClick(e){const btn=e.target.closest('[data-fair]');if(!btn)return;const root=e.currentTarget,act=btn.dataset.fair;
- if(act==='tile'){fairNode(root,'#f72-note').textContent='Клетка: '+btn.title+' · нажмите «? Клетки» для легенды';return;}
+ if(act==='tile'){fairNode(root,'#f72-note').textContent=(G.lang==='ru'?'Клетка: ':'Cell: ')+btn.title+(G.lang==='ru'?' · нажмите «? Клетки» для легенды':' · press “? Cells” for the legend');return;}
  if(act==='continue'&&root._continueCharacter)root._continueCharacter();
  if(act==='close'&&!NT._nteBusy){root.hidden=true;refreshGame(NT);}
  if(act==='roll1')fair72Start(root,1);if(act==='roll10')fair72Start(root,10);if(act==='skip')root.dataset.skip='1';

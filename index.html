@@ -191,7 +191,6 @@
       <label class="qo-row"><span data-i="setBgs">Фоны страниц</span><input type="checkbox" id="tgl-bgs" checked></label>
       <label class="qo-row"><span id="motion-label">Живые эффекты</span><select id="sel-motion"><option value="off">Выключены</option><option value="soft">Мягкие</option><option value="full">Выразительные</option></select></label>
       <p class="small-note" id="motion-note">Декор можно отключить; результаты и обязательные продолжения сохраняются.</p>
-      <label class="qo-row"><span id="nte-video-label">Видео вставок при выпадении в NTE</span><input type="checkbox" id="tgl-ntevideo" checked></label>
     </div>
   </div>
   <div class="qo-spage" data-spage="sound" hidden>
@@ -202,14 +201,15 @@
       <label class="qo-row"><span data-i="setUiSound">Звук интерфейса</span><input type="checkbox" id="tgl-uisound"></label>
       <label class="qo-row"><span data-i="setSig5">Сигнал о 5★</span><input type="checkbox" id="tgl-sig5" checked></label>
       <div class="rare-audio-box"><strong id="rare-audio-heading">Звук редкой награды · TOP / S</strong><label for="rare-audio-upload" id="rare-audio-label">Выберите аудиофайл с устройства (MP3, WAV, OGG и другие)</label><input class="rare-audio-file" id="rare-audio-upload" type="file" accept="audio/*,.mp3,.wav,.ogg,.opus,.m4a,.aac,.flac" aria-label="Выбрать аудиофайл редкой награды"><div class="rare-audio-actions"><button class="btn small ghost" type="button" id="fx-audio-preview">Прослушать выбранный звук</button><button class="btn small ghost" type="button" id="rare-audio-reset">Вернуть стандартный</button></div><div id="rare-audio-status" class="rare-audio-status" role="status"></div><label><span id="fx-audio-label">Стандартный акцент игры</span> <select id="fx-audio-game"><option value="genshin">Genshin Impact</option><option value="zzz">Zenless Zone Zero</option><option value="nte">Neverness to Everness</option></select></label><p id="rare-audio-note" class="extra-note">Без JSON: аудиофайл сохраняется в этом браузере отдельно от резервной копии. До 10 МБ.</p></div>
-      <details class="audio-settings"><summary id="audio-settings-summary">Свои звуки</summary><p class="extra-note" id="audio-settings-note">До 10 МБ на событие. Аудиофайлы сохраняются в браузере отдельно от резервной копии.</p><select id="audio-event" aria-label="Событие звука"><option value="dice">Кубик / Dice</option><option value="low">Обычная / Low</option><option value="mid">Редкая / Mid</option><option value="top">TOP</option></select> <input type="file" accept="audio/*" id="audio-upload" aria-label="Загрузить звук"> <button class="btn small ghost" id="audio-clear">Сбросить / Reset</button><p class="extra-note" id="audio-status"></p></details>
+      <details class="audio-settings"><summary id="audio-settings-summary">Свои звуки</summary><p class="extra-note" id="audio-settings-note">До 10 МБ на событие. Аудиофайлы сохраняются в браузере отдельно от резервной копии.</p><select id="audio-event" aria-label="Событие звука"><option value="dice">Кубик / Dice</option><option value="low">Обычная / Low</option><option value="mid">Редкая / Mid</option><option value="top">TOP</option></select> <input type="file" accept="audio/*" id="audio-upload" aria-label="Загрузить звук"> <button class="btn small ghost" id="audio-clear">Сбросить</button><p class="extra-note" id="audio-status"></p></details>
     </div>
   </div>
   <div class="qo-spage" data-spage="pulls" hidden>
     <div class="qo-rows">
       <label class="qo-row"><span data-i="setFast">Показывать результат сразу</span><input type="checkbox" id="tgl-fastresult"></label>
-      <label class="qo-row"><span data-i="setCine">Кинематографичные крутки (3D)</span><input type="checkbox" id="tgl-cine" checked></label>
       <p class="small-note" data-i="setFastNote">Без пошагового раскрытия: сетка наград появляется мгновенно.</p>
+      <label class="qo-row"><span data-i="setCine">Кинематографичные крутки (3D)</span><input type="checkbox" id="tgl-cine" checked></label>
+      <label class="qo-row"><span id="nte-video-label">Видео вставок при выпадении в NTE</span><input type="checkbox" id="tgl-ntevideo" checked></label>
     </div>
   </div>
   <div class="qo-spage" data-spage="data" hidden>

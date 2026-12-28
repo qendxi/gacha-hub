@@ -100,11 +100,11 @@
 .gc-card .cbody{position:relative;padding:8px 10px 10px;background:linear-gradient(180deg,rgba(10,6,20,.25),rgba(10,6,20,.9))}
 .gc-card .cname{font-weight:700;font-size:16px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gc-card .cmeta{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;opacity:.7}
-.gc-card .cbadges{position:absolute;top:8px;left:8px;display:flex;gap:6px;z-index:3}
+.gc-card .cbadges{position:absolute;top:8px;left:8px;display:flex;gap:6px;z-index:3;background:rgba(10,8,20,.55);border-radius:9px;padding:3px}/* gc17: подложка читаемости поверх арта */
 .gc-card .rar{font-size:12px;font-weight:900;font-style:italic;color:#16101f;background:var(--rc,#4DA6FF);
   border:2px solid #000;border-radius:7px;padding:2px 8px;box-shadow:2px 2px 0 #000}
 .gc-card .up{background:#2ec4b6;color:#16101f;font-size:11px;font-weight:900;border:2px solid #000;border-radius:7px;padding:2px 7px;box-shadow:2px 2px 0 #000}
-.gc-card .cnew{position:absolute;top:8px;right:8px;z-index:3;background:#ff4757;color:#fff;font-size:11px;font-weight:700;letter-spacing:.14em;
+.gc-card .cnew{position:absolute;top:8px;right:8px;z-index:3;background:#ff4757;color:#fff;font-size:11px;font-weight:700;letter-spacing:.14em;text-shadow:0 1px 2px rgba(0,0,0,.45);
   border:2px solid #000;border-radius:7px;padding:2px 8px;box-shadow:2px 2px 0 #000;transform:rotate(3deg)}
 .gc-card.r-low{--rc:#4DA6FF;--rc2:#33507e}.gc-card.r-mid{--rc:#A259FF;--rc2:#4b2a75}.gc-card.r-top{--rc:#FFB800;--rc2:#7a5a12}
 .gcine[data-mode="zzz"] .gc-card{border-radius:4px;box-shadow:4px 4px 0 #000}
