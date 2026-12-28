@@ -926,6 +926,7 @@ async function doNTEv2(g,n,bn,S) {
   try {
     const ov=$('#ov-nte'),stage=$('#st-nte'),grid=$('#gr-nte'),ok=$('#ok-nte');
     ovPortal(ov);ov.classList.add('show');ov.dataset.skip=(ui('nte').quick||G.fastResult)?'1':'0';
+    ov.classList.add('nte-cine');try{window.NteBoardFX&&NteBoardFX.cineOn(ov);}catch(e){}
     grid.className='ov-grid nte-grid';grid.classList.remove('show');grid.dataset.cards='0';g._gridRes=null;ok.hidden=true;
     const hint=ov.querySelector('.ov-hint');if(hint)hint.style.display='none';
     if(bn.id!=='arc'){
@@ -938,6 +939,7 @@ async function doNTEv2(g,n,bn,S) {
         if(isChar(ev.roll.rec) && ev.roll.rec.r==='top' && ov.dataset.skip!=='1')await nteCharDrop(g,ev.roll.rec,ov,stage);
       }
     }
+    try{window.NteBoardFX&&NteBoardFX.cineOff(ov);}catch(e){}
     stage.innerHTML='';await showGrid(g,results,grid);ok.hidden=false;
   } finally {g._nteBusy=false;}
 }
@@ -1515,12 +1517,14 @@ function renderBoard(stage, board, modified) {
     <div class="board-center"><div class="bstatus" id="nte-status">${secret ? t('secretFair') : (modified ? 'BOARD MODIFICATION' : 'SCARBOROUGH FAIR')}</div><div class="dice" id="nte-dice">?</div><div class="bcount" id="nte-count"></div></div>
     <div class="chuppa" id="nte-chuppa" style="left:${((path[pos][0] - .5) / 7 * 100).toFixed(2)}%;top:${((path[pos][1] - .5) / 5 * 100).toFixed(2)}%">C</div>
   </div>`;
+  try { if (window.NteBoardFX) NteBoardFX.decorate(stage); } catch (e) { }
 }
 async function animateRoll(stage, board, roll, modified, idx, total) {
   const ov = stage.closest('.ov');
   const path = board.inSecret ? NT_SPATH : NT_PATH;
   const dice = $('#nte-dice', stage), status = $('#nte-status', stage), count = $('#nte-count', stage), ch = $('#nte-chuppa', stage);
   if (!dice) return;
+  try{window.NteBoardFX&&NteBoardFX.wipe(ov,stage,idx);}catch(e){}
   if (roll.auto) {
     status.textContent = t('hardAuto');
     dice.textContent = 'S'; sfx('top');
@@ -1530,7 +1534,9 @@ async function animateRoll(stage, board, roll, modified, idx, total) {
   dice.classList.add('roll');
   for (let k = 0; k < 7; k++) { dice.textContent = String(1 + Math.floor(Math.random() * 6)); sfx('dice'); await wait(ov, 46); }
   dice.classList.remove('roll'); dice.textContent = String(roll.steps);
+  try{window.NteBoardFX&&NteBoardFX.diceLand(dice,roll.rec&&roll.rec.r);}catch(e){}
   if (count) count.textContent = 'ROLL ' + idx + ' / ' + total;
+  try{window.NteBoardFX&&NteBoardFX.popEl(count);}catch(e){}
   const len = path.length;
   let cur = (roll.pos - roll.steps + len) % len;
   for (let s = 0; s < roll.steps; s++) {
@@ -1538,11 +1544,13 @@ async function animateRoll(stage, board, roll, modified, idx, total) {
     ch.style.left = ((path[cur][0] - .5) / 7 * 100).toFixed(2) + '%';
     ch.style.top = ((path[cur][1] - .5) / 5 * 100).toFixed(2) + '%';
     sfx('dice');
+    try{window.NteBoardFX&&NteBoardFX.step(ch,stage,cur);}catch(e){}
     await wait(ov, 108);
     if (ov.dataset.skip === '1') break;
   }
   const tile = stage.querySelector('.btile[data-t="' + roll.pos + '"]');
   if (tile) { tile.classList.add(roll.rec.t === 'skin' ? 'hit-skin' : 'hit-' + roll.rec.r); await wait(ov, 380); }
+  try{window.NteBoardFX&&NteBoardFX.land(stage,tile,roll);}catch(e){}
   sfx(roll.rec.r === 'top' ? 'top' : roll.rec.r === 'mid' ? 'mid' : 'low');
   if (roll.rec.r === 'top') addFlash(ov, '#ffe600', 600);
   await wait(ov, 200);
@@ -1609,6 +1617,7 @@ async function nteCharDrop(g, rec, ov, stage) {
   sfx(rec.r);
   if (rec.r === 'top') addFlash(ov, g.rc.top, 700);
   stage.innerHTML = heroHTML(g, rec);
+  try{window.NteBoardFX&&NteBoardFX.dropFx(ov,stage,rec);}catch(e){}
   if (rec.t === 'skin') { const el = stage.querySelector('.hero-rar'); if (el) el.textContent = t('skin'); }
   await wait(ov, 1500);
   if(g.key==='custom') await new Promise(resolve=>{const b=document.createElement('button');b.className='btn cont-btn';b.textContent=t('cont');b.style.pointerEvents='auto';b.onclick=()=>{b.remove();resolve()};stage.appendChild(b)});
@@ -1619,6 +1628,7 @@ async function doPullNTE(g, n, bn, S) {
   const k = g.key, ov = $('#ov-' + k), stage = $('#st-' + k), grid = $('#gr-' + k), ok = $('#ok-' + k);
   const board = getBoard(S, bn.id);
   ovPortal(ov);ov.classList.add('show'); ov.dataset.skip = '0';ov.dataset.fast='0';
+  ov.classList.add('nte-cine');try{window.NteBoardFX&&NteBoardFX.cineOn(ov);}catch(e){}
   grid.className = 'ov-grid nte-grid'; grid.classList.remove('show'); grid.dataset.cards = '0'; g._gridRes = null;
   ok.hidden = true;
   const oldHint = ov.querySelector('.ov-hint'); if (oldHint) oldHint.style.display = 'none';
@@ -1647,6 +1657,7 @@ async function doPullNTE(g, n, bn, S) {
       renderBoard(stage, board, getB(S, bn.id).c5 >= bn.soft);
     }
   }
+  try{window.NteBoardFX&&NteBoardFX.cineOff(ov);}catch(e){}
   stage.innerHTML = '';
   showGrid(g, results, grid);
   ok.hidden = false;
