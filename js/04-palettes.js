@@ -771,6 +771,7 @@ async function doPullCustom(bn, n) {
     if (bn.tpl === 'nte') {
       const results = await doPullNTE(cg, n, rt, S);
       saveCUState(); refreshCustom();
+      try{ if(typeof window.__fieldOnPull==='function') window.__fieldOnPull(cg,results); }catch(e){}
       if (results.some(r => r.bo)) toast(t('bonus'));
       return;
     }
