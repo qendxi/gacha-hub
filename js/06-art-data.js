@@ -45,8 +45,8 @@ function renderLegal(){
     : `<h1>Terms of Use</h1><p class="legal-upd">${upd}</p><h2>Project status</h2><p>Gacha Hub is a non-commercial fan project. All characters and trademarks belong to their respective owners (in particular HoYoverse). The site is not affiliated with the rights holders.</p><h2>Guest mode</h2><p>Without an account, progress is stored only on your device and may be lost when browser data is cleared or when you switch device.</p><h2>Publishing banners</h2><p>By uploading an image, you confirm that you have the right to publish it. Moderation may reject or remove any banner without explanation.</p><h2>Liability</h2><p>The site is provided "as is", without guarantees of availability or data safety. The developer is not responsible for the loss of guest progress.</p>`;
 }
 function hubRouteLabels(){return G.lang==='ru'
- ?{home:'Главная',games:'Игры',cards:'Карточки',custom:'Мастерская',account:'Аккаунт',genshin:'Genshin Impact',zzz:'Zenless Zone Zero',nte:'Neverness to Everness',art:'Special Arts',privacy:'Конфиденциальность',terms:'Условия использования',field:'Поле'}
- :{home:'Home',games:'Games',cards:'Cards',custom:'Workshop',account:'Account',genshin:'Genshin Impact',zzz:'Zenless Zone Zero',nte:'Neverness to Everness',art:'Special Arts',privacy:'Privacy',terms:'Terms of Use',field:'Field'};}
+ ?{home:'Главная',games:'Игры',cards:'Карточки',custom:'Мастерская',account:'Аккаунт',genshin:'Genshin Impact',zzz:'Zenless Zone Zero',nte:'Neverness to Everness',art:'Special Arts',privacy:'Конфиденциальность',terms:'Условия использования'}
+ :{home:'Home',games:'Games',cards:'Cards',custom:'Workshop',account:'Account',genshin:'Genshin Impact',zzz:'Zenless Zone Zero',nte:'Neverness to Everness',art:'Special Arts',privacy:'Privacy',terms:'Terms of Use'};}
 function hubNavSync(route){
  const nav=document.getElementById('site-nav');if(!nav)return;
  const isHome=route==='home';nav.hidden=isHome;document.body.dataset.hubRoute=route;
@@ -77,7 +77,7 @@ document.getElementById('site-nav').addEventListener('click',hubNavGoGuard);
 document.addEventListener('click',e=>{const d=document.getElementById('site-nav-switch');if(d?.open&&!d.contains(e.target))d.open=false;});
 document.addEventListener('keydown',e=>{const d=document.getElementById('site-nav-switch');if(e.key==='Escape'&&d?.open){d.open=false;d.querySelector('summary')?.focus();}});
 
-const ROUTES = ['home', 'genshin', 'zzz', 'nte', 'custom', 'art', 'games', 'cards', 'account', 'privacy', 'terms', 'play', 'tiers', 'arena', 'wallpapers', 'field'];
+const ROUTES = ['home', 'genshin', 'zzz', 'nte', 'custom', 'art', 'games', 'cards', 'account', 'privacy', 'terms', 'play', 'tiers', 'arena', 'wallpapers'];
 function route() {
   let h = (location.hash || '#/home').replace(/^#\/?/, '') || 'home';
   let pubToken = null;
@@ -90,7 +90,6 @@ function route() {
     toast(G.lang==='ru'?'Сначала завершите текущую серию круток':'Finish the current pull sequence first');return;
   }
   /* Этап 4б-фикс: оверлеи круток живут на body — при уходе с страницы закрываем и возвращаем их на место. */
-  if(previous==='field'&&h!=='field'&&window.FieldPage)FieldPage.onRoute(false);
   $$('body > .ov.show').forEach(ov=>{ov.classList.remove('show');ov.dataset.skip='0';if(typeof ovUnportal==='function')ovUnportal(ov);});
   const fairRoot=document.getElementById('fair-screen');if(fairRoot&&fairRoot.parentElement===document.body&&h!=='nte')fairRoot.hidden=true;
   $$('.page').forEach(p => p.classList.remove('active'));
@@ -104,7 +103,6 @@ function route() {
   else if (h === 'privacy' || h === 'terms') renderLegal();
   else if (h === 'account') { /* отдельная страница аккаунта: разметка статична, вид обновляет 11-account.js */ }
   else if (h==='play'||h==='tiers'||h==='arena'||h==='wallpapers') { /* разделы без круток: рендер в js/16-sections.js */ }
-  else if (h === 'field') { if (window.FieldPage) FieldPage.onRoute(true); }
   else { const g = GAMES[h]; ui(h); refreshGame(g); ensureImages(g); }
   hubCurrentRoute=h;hubNavSync(h);
   if(changed){pg.tabIndex=-1;try{pg.focus({preventScroll:true})}catch(_){ /* фокус на страницу не встал — не критично */ }}

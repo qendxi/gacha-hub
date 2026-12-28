@@ -1657,7 +1657,6 @@ async function doPullNTE(g, n, bn, S) {
    9. PULL ACTION (Genshin / ZZZ)
    ===================================================================== */
 async function playOverlay(g, res, quick) {
-  try{ if(typeof window.__fieldOnPull==='function') window.__fieldOnPull(g,res); }catch(e){}
   const k = g.key, ov = $('#ov-' + k), stage = $('#st-' + k), grid = $('#gr-' + k), ok = $('#ok-' + k), cv = $('#cv-' + k);
   ovPortal(ov);ov.classList.add('show'); ov.dataset.skip = '0';
   stage.innerHTML = ''; grid.innerHTML = '';
@@ -1690,7 +1689,6 @@ async function doPull(g, n) {
     const results = await doPullNTE(g, n, bn, S);
     if (bn.id === 'std') S.sel50 = (S.sel50 || 0) + results.length;
     saveS(g.key); refreshGame(g);
-    try{ if(typeof window.__fieldOnPull==='function') window.__fieldOnPull(g,results); }catch(e){}
     if (results.some(r => r.bo)) toast(t('bonus'));
     return;
   }
