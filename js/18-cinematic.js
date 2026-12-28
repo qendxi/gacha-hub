@@ -79,7 +79,7 @@
   ParticlePool.prototype.dispose = function () { try { this.geo.dispose(); this.mat.dispose(); } catch (e) { } };
 
   function Cine(opts) {
-    this.mode = opts.mode === 'zzz' ? 'zzz' : 'genshin';
+    this.mode = opts.mode === 'zzz' ? 'zzz' : (opts.mode === 'nte' ? 'nte' : 'genshin');
     this.rewards = (opts.rewards || []).map(function (r) {
       return { name: r.name || r.n || '?', art: r.art || '', rarity: normRar(r.rarity || r.r), isNew: !!r.isNew, feat: !!r.feat, meta: r.meta || '' };
     });
@@ -104,7 +104,11 @@
       golden: { ru: 'ЗОЛОТОЙ СИГНАЛ!', en: 'GOLDEN SIGNAL!' },
       srank: { ru: 'S-РАНГ!', en: 'S-RANK!' },
       freq: { ru: 'ЧАСТОТА', en: 'FREQUENCY' },
-      master: { ru: 'МАСТЕР-КАССЕТА', en: 'MASTER TAPE' }
+      master: { ru: 'МАСТЕР-КАССЕТА', en: 'MASTER TAPE' },
+      field: { ru: 'АНОМАЛИЯ ВСКРЫТА', en: 'ANOMALY BREACHED' },
+      anomaly: { ru: 'АНОМАЛИЯ!', en: 'ANOMALY!' },
+      surge: { ru: 'ВСПЛЕСК АНОМАЛИИ', en: 'ANOMALY SURGE' },
+      scan: { ru: 'СКАНИРОВАНИЕ ПОЛЯ', en: 'SCANNING FIELD' }
     };
     return (d[key] && d[key][this.lang]) || key;
   };
@@ -135,12 +139,12 @@
     var best = bestOf(this.rewards);
     var root = document.createElement('div');
     root.className = 'gcine'; root.dataset.mode = this.mode; root.dataset.best = normRar(best.rarity);
-    root.setAttribute('aria-label', this.mode === 'zzz' ? 'Signal Search' : 'Celestial Wish');
+    root.setAttribute('aria-label', this.mode === 'zzz' ? 'Signal Search' : (this.mode === 'nte' ? 'Anomaly Field' : 'Celestial Wish'));
     root.innerHTML =
       '<div class="gc-gl"></div>' +
       '<div class="gc-portal-ring" hidden></div><div class="gc-rays"></div>' +
       '<div class="gcine-vig"></div><div class="gcine-flash"></div>' +
-      '<div class="gcine-title">' + (this.mode === 'zzz' ? 'SIGNAL SEARCH' : 'CELESTIAL WISH') + '</div>' +
+      '<div class="gcine-title">' + (this.mode === 'zzz' ? 'SIGNAL SEARCH' : (this.mode === 'nte' ? 'ANOMALY FIELD' : 'CELESTIAL WISH')) + '</div>' +
       '<button type="button" class="gcine-skip">' + this._t('skip') + ' »<small>Space / Esc</small></button>' +
       '<div class="gcine-hint"></div>';
     document.body.appendChild(root);
@@ -233,11 +237,11 @@
     var wrap = document.createElement('div');
     wrap.className = 'gc-sumwrap';
     var fresh = this.rewards.filter(function (r) { return r.isNew; }).length;
-    var title = this.mode === 'zzz' ? this._t('signal') : this._t('wish');
+    var title = this.mode === 'zzz' ? this._t('signal') : (this.mode === 'nte' ? this._t('field') : this._t('wish'));
     var cards = this.rewards.map(function (r) {
       var R = RAR[r.rarity];
-      var badge = self.mode === 'zzz' ? R.letter + '-РАНГ' : '★'.repeat(R.stars);
-      var badgeEn = self.mode === 'zzz' ? R.letter + '-RANK' : '★'.repeat(R.stars);
+      var badge = self.mode === 'zzz' ? R.letter + '-РАНГ' : (self.mode === 'nte' ? R.letter + '-КЛАСС' : '★'.repeat(R.stars));
+      var badgeEn = self.mode === 'zzz' ? R.letter + '-RANK' : (self.mode === 'nte' ? R.letter + '-CLASS' : '★'.repeat(R.stars));
       return '<div class="gc-card r-' + r.rarity + (r.rarity === 'top' ? ' holo' : '') + '">' +
         '<div class="cart">' + (r.art ? '<img src="' + esc(r.art) + '" alt="" onerror="this.remove()">' : '<div class="cph">✦</div>') + '</div>' +
         '<div class="cbadges"><span class="rar">' + esc(self.lang === 'ru' ? badge : badgeEn) + '</span>' + (r.feat ? '<span class="up">UP</span>' : '') + '</div>' +
@@ -472,6 +476,7 @@
       this.buildDOM();
       this.initGL();
       if (this.mode === 'zzz' && window.__gcineZZZ) window.__gcineZZZ.build(this);
+      else if (this.mode === 'nte' && window.__gcineNTE) window.__gcineNTE.build(this);
       else this.buildGenshin();
     } catch (e) { try { this.dispose(); } catch (e2) { } return false; }
     this.handled = true;
@@ -484,6 +489,7 @@
     this.startLoop();
     try {
       if (this.mode === 'zzz' && window.__gcineZZZ) await window.__gcineZZZ.play(this);
+      else if (this.mode === 'nte' && window.__gcineNTE) await window.__gcineNTE.play(this);
       else await this.playGenshin();
     } catch (e) { /* ошибка хореографии не должна ломать крутку */ }
     await this.wait(180);
@@ -541,16 +547,17 @@
   window.playCinematicPull = async function (g, res) {
     if (!cineAvailable()) return false;
     var mode = (g && (g.tpl || g.key)) || '';
-    if (mode !== 'genshin' && mode !== 'zzz') return false;
+    if (mode !== 'genshin' && mode !== 'zzz' && mode !== 'nte') return false;
     var eng = new Cine({ mode: mode, rewards: rewardsFromSite(g, res), lang: (typeof G !== 'undefined' && G ? G.lang : 'ru') });
     return eng.play();
   };
   /* --- демо-данные из настоящих вырезок сайта --- */
   function demoPool(mode, rarKey) {
-    var pref = (mode === 'genshin' ? 'GI:' : 'ZZ:');
+    var pref = (mode === 'genshin' ? 'GI:' : (mode === 'nte' ? 'NTE:' : 'ZZ:'));
     var prefer = mode === 'genshin'
       ? { top: ['Furina', 'Nahida', 'Mavuika', 'Xiao', 'Venti', 'Zhongli', 'Yelan', 'Citlali'], mid: ['Mona', 'Jean', 'Keqing', 'Diluc', 'Tighnari', 'Dehya', 'Mizuki'], low: [] }
       : { top: ['Ellen Joe', 'Von Lycaon', 'Miyabi', 'Yixuan', 'Yanagi', 'Trigger', 'Jane Doe'], mid: ['Anby Demara', 'Soukaku', 'Grace Howard', 'Anton Ivanov', 'Koleda Belobog', 'Nekomata'], low: [] };
+    if (mode === 'nte') prefer = { top: ['Zero','Nanally','Sakiri','Hotori','Lacrimosa'], mid: ['Mint','Adler','Fadia','Skia','Haniel'], low: [] };
     var all = [];
     try {
       Object.keys(typeof CUTOUTS !== 'undefined' ? CUTOUTS : {}).forEach(function (k) { if (k.indexOf(pref) === 0) all.push({ name: k.slice(3), art: CUTOUTS[k] }); });
@@ -577,7 +584,7 @@
     if (kind === 'one5') { var c = demoPool(mode, 'top')[0]; c.isNew = true; return [c]; }
     var top = demoPool(mode, 'top')[0], mids = demoPool(mode, 'mid'), lows = [];
     var usedNames = {}; usedNames[top.name] = 1; mids.forEach(function (m) { usedNames[m.name] = 1; });
-    var pref = (mode === 'genshin' ? 'GI:' : 'ZZ:'), li = 0;
+    var pref = (mode === 'genshin' ? 'GI:' : (mode === 'nte' ? 'NTE:' : 'ZZ:')), li = 0;
     try {
       Object.keys(CUTOUTS).forEach(function (k) {
         if (k.indexOf(pref) !== 0) return;

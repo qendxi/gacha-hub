@@ -140,6 +140,9 @@
   AudioEngine.prototype.dangerDown = function () { this._tone({ type: 'sawtooth', f0: 320, f1: 80, dur: 0.55, peak: 0.16, a: 0.03 }); this._noise({ ftype: 'lowpass', f0: 900, dur: 0.5, peak: 0.12, a: 0.03 }); };
   AudioEngine.prototype.goldShine = function () { var self = this; [1046, 1318, 1568, 2093, 2637, 3136].forEach(function (f, i) { self._tone({ type: 'sine', f0: f, dur: 0.9, peak: 0.09, delay: i * 0.06 }); }); this._noise({ f0: 2000, f1: 8000, dur: 0.9, peak: 0.08, q: 0.8, a: 0.2 }); };
   AudioEngine.prototype.skipBlip = function () { this._tone({ type: 'sine', f0: 900, f1: 1400, dur: 0.1, peak: 0.08 }); };
+  AudioEngine.prototype.ntePortal = function (dur) { dur = dur || 1.1; this._noise({ ftype: 'bandpass', f0: 220, f1: 1900, dur: dur, peak: 0.26, q: 2.2, a: 0.12 }); this._tone({ type: 'sine', f0: 98, f1: 392, dur: dur, peak: 0.13, a: 0.25 }); this._tone({ type: 'triangle', f0: 587, f1: 1175, dur: dur * 0.8, peak: 0.07, delay: 0.08 }); };
+  AudioEngine.prototype.nteGlitch = function () { var self = this; [0, 0.07, 0.16].forEach(function (d, i) { self._tone({ type: 'square', f0: 1400 - i * 320, f1: 300, dur: 0.07, peak: 0.09, delay: d }); self._noise({ ftype: 'highpass', f0: 2600, dur: 0.05, peak: 0.07, delay: d }); }); };
+  AudioEngine.prototype.nteSteps = function (n) { for (var i = 0; i < (n || 6); i++) this._tone({ type: 'triangle', f0: 520 + i * 70, dur: 0.08, peak: 0.06, delay: i * 0.11 }); };
   window.GachaAudio = new AudioEngine();
   window.GachaAudioEngine = AudioEngine;
 })();

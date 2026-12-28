@@ -923,6 +923,12 @@ async function doNTEv2(g,n,bn,S) {
   if(bn.id==='arc')results.push(...nteArcMulti(g,bn,S));
   else for(let i=0;i<n;i++){const ev=nteBoardRoll(g,bn,S);events.push(ev);results.push(...ev.result);}
   saveS('nte');refreshGame(g);
+  try{
+    if(bn.id!=='arc'&&G.cine!==false&&typeof playCinematicPull==='function'&&!effectsDisabled()&&!(ui('nte').quick||G.fastResult)){
+      const _cineOk=await playCinematicPull(g,results);
+      if(_cineOk){g._nteBusy=false;return;}
+    }
+  }catch(e){}
   try {
     const ov=$('#ov-nte'),stage=$('#st-nte'),grid=$('#gr-nte'),ok=$('#ok-nte');
     ovPortal(ov);ov.classList.add('show');ov.dataset.skip=(ui('nte').quick||G.fastResult)?'1':'0';
@@ -1158,7 +1164,7 @@ async function fair72Run(root){
    if(ev.type==='chest'||ev.type==='hero'||ev.results[0]?.r==='top')await fairChestReveal(root,ev.type==='chest'?'chest':'hero',ev.results[0]?.r);
    for(const rec of ev.results){
     fair72Message(root,rec,ev.note);sfx(rec.r==='top'?'top':rec.r==='mid'?'mid':'low');
-    if(isChar(rec)) await fair72Char(root,rec); else await pause(1250);
+    if(isChar(rec)){let _d=false;try{if(window.__nteCineReveal&&G.cine!==false&&!effectsDisabled()&&root.dataset.skip!=='1'&&(Number(G.fairSpeed)||1)<4)_d=await window.__nteCineReveal(rec);}catch(e){}if(!_d)await fair72Char(root,rec);}else await pause(1250);
    }
    pending.results.push(...ev.results);pending.current=null;saveS('nte');
   }
