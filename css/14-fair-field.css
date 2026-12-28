@@ -16,16 +16,17 @@
 .fair-screen .f72-stage {
   background:
     radial-gradient(ellipse 85% 72% at 50% 46%, rgba(255, 176, 66, .17), rgba(255, 176, 66, 0) 62%),
-    repeating-linear-gradient(0deg, rgba(18, 7, 3, .24) 0 2px, transparent 2px 24px),
-    repeating-linear-gradient(90deg, rgba(18, 7, 3, .20) 0 2px, transparent 2px 44px),
+    url('../img/tex/brick.jpg'),
     linear-gradient(180deg, #55331e, #3f2515 55%, #2f1b0f);
-  background-position: 0 0, 0 0, 22px 12px, 0 0;
+  background-size: auto, 512px 512px, auto;
   box-shadow: inset 0 0 64px rgba(12, 5, 2, .55), 0 14px 36px rgba(0, 0, 0, .5);
   border-color: #c9963f;
 }
 .fair-screen .f72-board { top: 4%; bottom: 4.5%; left: 2%; right: 2%; }
 /* board layer above medallion/stall (z1) but below coins/lamps (z6) */
 .fair-screen .f72-viewport { position: relative; z-index: 2; }
+.fair-screen .f72-label { display: none; }
+.fair-screen .f72-center-glyph, .fair-screen .f72-center > span, .fair-screen .f72-center > strong { display: none; }
 
 /* --- HUD cards: warm charcoal + gold like the release UI --- */
 .fair-screen .f72-stats > div {
@@ -73,6 +74,8 @@
   color: #9c6a14; text-shadow: 0 1px 0 rgba(255, 240, 200, .7);
 }
 .fair-screen .fx-coin::after { content: '★'; font-size: .62em; line-height: 1; }
+/* coins/lamps peek from behind the board — never over tiles */
+.fair-screen .fx-coin, .fair-screen .fx-lamp { z-index: 1; }
 .fair-screen .fx-lamp { width: 30px; height: 48px; margin-left: -15px; margin-top: -20px; }
 .fair-screen .fx-lamp::before {
   content: ''; position: absolute; left: 50%; top: 0; width: 16px; height: 16px; margin-left: -8px;
@@ -164,7 +167,7 @@
 
 /* --- release Roll buttons: dark pills, fixed bottom-right --- */
 .fair-screen .f72-actions [data-fair="roll1"], .fair-screen .f72-actions [data-fair="roll10"] {
-  position: fixed; bottom: 20px; width: 176px; height: 58px;
+  width: 176px; height: 58px; flex: 0 0 auto;
   box-sizing: border-box; border-radius: 15px !important; z-index: 120;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0;
   padding: 6px 12px; text-align: center; line-height: 1.2; cursor: pointer;
@@ -175,8 +178,6 @@
   text-shadow: 0 1px 3px rgba(0, 0, 0, .6);
   transition: transform .12s ease, box-shadow .12s ease, filter .12s ease;
 }
-.fair-screen .f72-actions [data-fair="roll10"] { right: 18px; }
-.fair-screen .f72-actions [data-fair="roll1"] { right: 206px; }
 .fair-screen .f72-actions [data-fair="roll1"]:hover, .fair-screen .f72-actions [data-fair="roll10"]:hover {
   transform: translateY(-2px); filter: brightness(1.18);
   box-shadow: 0 6px 0 rgba(0, 0, 0, .55), 0 16px 30px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 255, 255, .22);
@@ -199,14 +200,26 @@
 
 @media (max-width: 640px) {
   .fair-screen .f72-actions [data-fair="roll1"], .fair-screen .f72-actions [data-fair="roll10"] {
-    width: 126px; height: 50px; bottom: 12px; font-size: 13px; border-radius: 12px !important; padding: 4px 8px;
+    width: 132px; height: 50px; font-size: 13px; border-radius: 12px !important; padding: 4px 8px;
   }
-  .fair-screen .f72-actions [data-fair="roll10"] { right: 12px; }
-  .fair-screen .f72-actions [data-fair="roll1"] { right: 148px; }
   .fair-screen .f72-actions [data-fair="roll1"] small, .fair-screen .f72-actions [data-fair="roll10"] small { font-size: 9px; }
   .fair-screen .fx-pop { font-size: 12px; }
   .fair-screen .fx-pop.r-top { font-size: 15px; }
 }
+
+/* --- dice roll overlay: scene dims, big 3D die tumbles over it --- */
+.fair-screen .fx-diceroll {
+  position: fixed; inset: 0; z-index: 80; display: none;
+  align-items: center; justify-content: center;
+  background: radial-gradient(ellipse at 50% 45%, rgba(26, 13, 5, .62), rgba(8, 4, 2, .88) 78%);
+}
+.fair-screen .fx-diceroll.on { display: flex; }
+.fair-screen .fx-diceroll img {
+  width: min(44vw, 320px); height: auto; pointer-events: none;
+  filter: drop-shadow(0 20px 36px rgba(0, 0, 0, .65));
+}
+.fair-screen .fx-diceroll.is-top img { filter: sepia(.5) saturate(2.4) hue-rotate(-12deg) drop-shadow(0 0 26px rgba(255, 170, 0, .55)) drop-shadow(0 20px 36px rgba(0, 0, 0, .65)); }
+@media (max-width: 640px) { .fair-screen .fx-diceroll img { width: min(62vw, 240px); } }
 
 /* reduced motion / motion off: static fairground, no idle loops */
 @media (prefers-reduced-motion: reduce) {

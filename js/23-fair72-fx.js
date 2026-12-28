@@ -72,11 +72,33 @@
     root.appendChild(d);
     setTimeout(function () { d.remove(); }, 1200);
   }
+  function rollOverlay(root, hard) {
+    if (!root || root.classList.contains('fx-cine')) return null;
+    var ov = root.querySelector('.fx-diceroll');
+    if (!ov) {
+      ov = document.createElement('div');
+      ov.className = 'fx-diceroll';
+      ov.setAttribute('aria-hidden', 'true');
+      root.appendChild(ov);
+    }
+    var im = document.createElement('img');
+    im.src = 'img/dice-roll.gif';
+    im.alt = '';
+    ov.replaceChildren(im);
+    ov.classList.toggle('is-top', !!hard);
+    ov.classList.add('on');
+    return ov;
+  }
+  function hideRollOverlay(root) {
+    var ov = root && root.querySelector('.fx-diceroll');
+    if (ov) ov.classList.remove('on');
+  }
   var FX = {
     diceShow: function (root, steps, hard) {
       var die = root && (root.querySelector('#f72-die') || root.querySelector('#cb-die'));
       if (!die) return;
       function finalize(animate) {
+        hideRollOverlay(root);
         die.textContent = hard ? 'S' : (FACES[steps - 1] || '⚄');
         die.setAttribute('aria-label', hard ? 'Гарант' : ('Кубик: ' + steps));
         die.classList.remove('fair-rolling', 'fx-tumbling');
@@ -89,6 +111,7 @@
       var dur = 620 / speed();
       die.classList.add('fair-rolling', 'fx-tumbling');
       die.classList.remove('fx-die-top');
+      rollOverlay(root, hard);
       if (dur < 170) { setTimeout(function () { finalize(true); }, Math.max(60, dur)); return; }
       var iv = setInterval(function () {
         if (root.dataset.skip === '1') { clearInterval(iv); finalize(false); return; }
