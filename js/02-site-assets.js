@@ -1165,7 +1165,7 @@ async function fair72Run(root){
    if(ev.type==='chest'||ev.type==='hero'||ev.results[0]?.r==='top')await fairChestReveal(root,ev.type==='chest'?'chest':'hero',ev.results[0]?.r);
    for(const rec of ev.results){
     fair72Message(root,rec,ev.note);sfx(rec.r==='top'?'top':rec.r==='mid'?'mid':'low');
-    if(isChar(rec)){let _d=false;try{if(window.__nteCineReveal&&G.cine!==false&&!effectsDisabled()&&root.dataset.skip!=='1'&&(Number(G.fairSpeed)||1)<4)_d=await window.__nteCineReveal(rec);}catch(e){}if(!_d)await fair72Char(root,rec);}else await pause(1250);
+    if(isChar(rec)){let _d=false;try{if(window.__nteCineReveal&&G.cine!==false&&(G.nteVideo===false||!nteRevealFor(rec))&&!effectsDisabled()&&root.dataset.skip!=='1'&&(Number(G.fairSpeed)||1)<4)_d=await window.__nteCineReveal(rec);}catch(e){}if(!_d)await fair72Char(root,rec);}else await pause(1250);
    }
    pending.results.push(...ev.results);pending.current=null;saveS('nte');
   }

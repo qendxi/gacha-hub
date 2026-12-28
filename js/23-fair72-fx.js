@@ -62,18 +62,18 @@
     try { vp.scrollTo({ left: vp.scrollLeft + diff, behavior: (speed() <= 1.5 && !force) ? 'smooth' : 'auto' }); } catch (e) { }
   }
   function popAt(root, tile, text, rar) {
-    if (!root || !tile || !text || !root.getBoundingClientRect) return;
+    if (!root || !tile || !text || !root.getBoundingClientRect || !root.classList.contains('fx-field-on')) return;
     var sr = root.getBoundingClientRect(), r = tile.getBoundingClientRect();
     var d = document.createElement('div');
     d.className = 'fx-pop r-' + rar;
     d.textContent = text;
-    d.style.left = (r.left + r.width / 2 - sr.left) + 'px';
+    d.style.left = Math.max(54, Math.min(Math.max(54, sr.width - 54), r.left + r.width / 2 - sr.left)) + 'px';
     d.style.top = (r.top - sr.top + (root.scrollTop || 0)) + 'px';
     root.appendChild(d);
     setTimeout(function () { d.remove(); }, 1200);
   }
   function rollOverlay(root, hard) {
-    if (!root || root.classList.contains('fx-cine')) return null;
+    if (!root || root.classList.contains('fx-cine') || !root.classList.contains('fx-field-on')) return null;
     var ov = root.querySelector('.fx-diceroll');
     if (!ov) {
       ov = document.createElement('div');
@@ -91,14 +91,30 @@
   }
   function hideRollOverlay(root) {
     var ov = root && root.querySelector('.fx-diceroll');
-    if (ov) ov.classList.remove('on');
+    if (!ov) return;
+    clearTimeout(root._fxDiceTimer);
+    ov.classList.remove('on', 'landed', 'is-top');
+  }
+  function showFace(root, steps, hard) {
+    var ov = root && root.querySelector('.fx-diceroll');
+    if (!ov || !ov.classList.contains('on')) return;
+    var n = hard ? 6 : (steps >= 1 && steps <= 6 ? steps : 6);
+    var im = document.createElement('img');
+    im.src = 'img/dice-face-' + n + '.png';
+    im.alt = '';
+    ov.replaceChildren(im);
+    ov.classList.toggle('is-top', !!hard);
+    ov.classList.add('landed');
+    clearTimeout(root._fxDiceTimer);
+    root._fxDiceTimer = setTimeout(function () { hideRollOverlay(root); }, 560);
   }
   var FX = {
     diceShow: function (root, steps, hard) {
       var die = root && (root.querySelector('#f72-die') || root.querySelector('#cb-die'));
       if (!die) return;
       function finalize(animate) {
-        hideRollOverlay(root);
+        if (animate && root.classList.contains('fx-field-on') && root.querySelector('.fx-diceroll.on')) showFace(root, steps, hard);
+        else hideRollOverlay(root);
         die.textContent = hard ? 'S' : (FACES[steps - 1] || '⚄');
         die.setAttribute('aria-label', hard ? 'Гарант' : ('Кубик: ' + steps));
         die.classList.remove('fair-rolling', 'fx-tumbling');
@@ -111,6 +127,7 @@
       var dur = 620 / speed();
       die.classList.add('fair-rolling', 'fx-tumbling');
       die.classList.remove('fx-die-top');
+      root.classList.remove('fx-cine');
       rollOverlay(root, hard);
       if (dur < 170) { setTimeout(function () { finalize(true); }, Math.max(60, dur)); return; }
       var iv = setInterval(function () {
@@ -121,14 +138,19 @@
     },
     open: function (root) {
       if (!root) return;
+      var cineOn = true;
+      try { cineOn = (typeof G !== 'undefined') ? G.cine !== false : true; } catch (e) { }
+      root.classList.toggle('fx-field-on', cineOn);
+      root._fairFollow = true;
       root.classList.remove('fx-cine', 'fx-open');
       void root.offsetWidth;
       root.classList.add('fx-open');
+      if (window.fairViewApply) { try { window.fairViewApply(root); } catch (e) { } }
       clearTimeout(root._fxOpenTimer);
       root._fxOpenTimer = setTimeout(function () { root.classList.remove('fx-open'); }, 1800);
       if (reduced()) return;
       var stage = root.querySelector('.f72-stage');
-      if (stage && !stage.querySelector('.fx-medallion')) {
+      if (cineOn && stage && !stage.querySelector('.fx-medallion')) {
         var med = document.createElement('div');
         med.className = 'fx-medallion';
         med.setAttribute('aria-hidden', 'true');
@@ -137,30 +159,16 @@
         stall.className = 'fx-stall';
         stall.setAttribute('aria-hidden', 'true');
         stage.appendChild(stall);
-        var coins = [['3.5%', '9%', 46], ['93%', '11%', 42], ['3.5%', '82%', 48], ['93%', '80%', 44], ['88%', '36%', 36]];
-        coins.forEach(function (cn) {
-          var c = document.createElement('div');
-          c.className = 'fx-coin fx-decor';
-          c.setAttribute('aria-hidden', 'true');
-          c.style.left = cn[0]; c.style.top = cn[1];
-          c.style.width = cn[2] + 'px'; c.style.height = cn[2] + 'px';
-          c.style.fontSize = Math.round(cn[2] * 0.62) + 'px';
-          stage.appendChild(c);
-        });
-        [[5, 17], [95, 15], [3, 64], [97, 62], [32, 16], [68, 17]].forEach(function (p) {
-          var l = document.createElement('div');
-          l.className = 'fx-lamp fx-decor';
-          l.setAttribute('aria-hidden', 'true');
-          l.style.left = p[0] + '%'; l.style.top = p[1] + '%';
-          stage.appendChild(l);
-        });
       }
     },
     step: function (root, frame) {
       if (!root) return;
       root.classList.add('fx-cine');
       if (!enabled(root)) return;
-      if (speed() <= 2) follow(root, false);
+      if (speed() <= 2) {
+        if (root.classList.contains('fx-field-on')) { try { if (window.fairCamFollowToken) window.fairCamFollowToken(root, true); } catch (e) { } }
+        else follow(root, false);
+      }
     },
     land: function (root, view, ev) {
       if (!root || !view) return;
@@ -188,7 +196,12 @@
         if (lbl) popAt(root, tile, lbl, (rec0.t === 'skin' ? 'skin' : rec0.r) || 'low');
       }
       if (type === 'charS' || type === 'chest' || type === 'hero') flash(root, color);
-      if (speed() <= 2) follow(root, true);
+      clearTimeout(root._fxCineTimer);
+      root._fxCineTimer = setTimeout(function () { root.classList.remove('fx-cine'); }, 1500);
+      if (speed() <= 2) {
+        if (root.classList.contains('fx-field-on')) { try { if (window.fairCamFollowToken) window.fairCamFollowToken(root, true); } catch (e) { } }
+        else follow(root, true);
+      }
     },
     charFx: function (root, rec) {
       if (!root) return;

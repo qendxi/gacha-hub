@@ -267,8 +267,50 @@ $('#rare-audio-upload').addEventListener('change',e=>uploadAudio('top',e.target)
 $('#rare-audio-reset').addEventListener('click',async()=>{try{await audioSet('top',null);toast(G.lang==='ru'?'Стандартный звук восстановлен':'Default sound restored')}catch(e){audioStatus(true);toast(t('err'))}});
 $('#audio-clear').addEventListener('click',async()=>{try{await audioSet($('#audio-event').value,null);toast(G.lang==='ru'?'Возвращён синтезированный звук':'Default sound restored')}catch(err){toast(t('err'))}});
 audioReadAll();
-function fairViewApply(root){let stage=root.querySelector('.f72-stage');if(stage)stage.style.width=(Math.max(1,Math.min(3,Number(G.fairZoom)||1))*100)+'%';}
-function fairViewClick(e){const b=e.target.closest('[data-view]');if(!b)return;let root=e.currentTarget,view=root.querySelector('.f72-viewport'),mode=b.dataset.view;if(mode==='fit')G.fairZoom=1;else if(mode==='in')G.fairZoom=Math.min(3,(+G.fairZoom||1)+.5);else if(mode==='out')G.fairZoom=Math.max(1,(+G.fairZoom||1)-.5);fairViewApply(root);saveG();if(mode==='token'){let token=root.querySelector('.f72-tile.is-current');if(token){const tr=token.getBoundingClientRect(),vr=view.getBoundingClientRect();view.scrollLeft+=tr.left-vr.left-vr.width/2+tr.width/2;}}}
+function fairCamOn(root){return !!(root&&root.classList.contains('fx-field-on'));}
+function fairCamApply(root,animate){
+  let stage=root&&root.querySelector('.f72-stage'),vp=root&&root.querySelector('.f72-viewport');if(!stage||!vp)return;
+  let z=Math.max(1,Math.min(3,Number(G.fairZoom)||1));
+  if(!fairCamOn(root)){stage.style.transform='';stage.style.transition='';stage.style.width=(z*100)+'%';root.classList.remove('fx-zoomed');return;}
+  stage.style.width='';
+  root.classList.toggle('fx-zoomed',z>1.02);
+  stage.style.transformOrigin='0 0';
+  let smooth='transform .5s cubic-bezier(.22,.9,.3,1)';
+  if(z<=1.02){stage.style.transition=animate?smooth:'';stage.style.transform='';root._fairCenter={x:.5,y:.5};return;}
+  let W=vp.clientWidth,H=stage.clientHeight;if(!W||!H)return;
+  let c=root._fairCenter||{x:.5,y:.5};
+  let tx=Math.max(W*(1-z),Math.min(0,W*(.5-z*c.x))),ty=Math.max(H*(1-z),Math.min(0,H*(.5-z*c.y)));
+  stage.style.transition=(animate&&!(typeof effectsDisabled==='function'&&effectsDisabled()))?smooth:'';
+  stage.style.transform='translate('+tx+'px,'+ty+'px) scale('+z+')';
+}
+function fairCamTokenCenter(root){
+  let stage=root.querySelector('.f72-stage'),token=root.querySelector('.f72-tile.is-current .f72-token')||root.querySelector('.f72-token');if(!stage||!token)return null;
+  let sr=stage.getBoundingClientRect(),tr=token.getBoundingClientRect();if(!sr.width)return null;
+  return {x:Math.max(.04,Math.min(.96,(tr.left+tr.width/2-sr.left)/sr.width)),y:Math.max(.06,Math.min(.94,(tr.top+tr.height/2-sr.top)/sr.height))};
+}
+function fairCamFollowToken(root,animate){
+  if(!fairCamOn(root)||root._fairFollow===false)return false;
+  if((Number(G.fairZoom)||1)<=1.02)return false;
+  let c=fairCamTokenCenter(root);if(!c)return false;
+  root._fairCenter=c;fairCamApply(root,animate);return true;
+}
+function fairViewApply(root){fairCamApply(root,false);}
+function fairViewClick(e){
+  const b=e.target.closest('[data-view]');if(!b)return;let root=e.currentTarget,view=root.querySelector('.f72-viewport'),mode=b.dataset.view;
+  if(!fairCamOn(root)){
+    if(mode==='fit')G.fairZoom=1;else if(mode==='in')G.fairZoom=Math.min(3,(+G.fairZoom||1)+.5);else if(mode==='out')G.fairZoom=Math.max(1,(+G.fairZoom||1)-.5);
+    fairViewApply(root);saveG();
+    if(mode==='token'){let token=root.querySelector('.f72-tile.is-current');if(token){const tr=token.getBoundingClientRect(),vr=view.getBoundingClientRect();view.scrollLeft+=tr.left-vr.left-vr.width/2+tr.width/2;}}
+    return;
+  }
+  if(mode==='fit'){G.fairZoom=1;root._fairFollow=true;root._fairCenter={x:.5,y:.5};}
+  else if(mode==='in')G.fairZoom=Math.min(3,(+G.fairZoom||1)*1.35);
+  else if(mode==='out')G.fairZoom=Math.max(1,(+G.fairZoom||1)/1.35);
+  else if(mode==='token')root._fairFollow=true;
+  saveG();
+  if((mode==='in'||mode==='token')&&root._fairFollow!==false){let c=fairCamTokenCenter(root);if(c)root._fairCenter=c;}
+  fairCamApply(root,true);
+}
 function exportHistoryCSV(k,S){const cols=['i','ts','b','n','r','t','p','f','tile'];const cell=v=>{let s=String(v??'');if(/^[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};const value=(r,c)=>{if(c!=='ts')return r[c];const d=new Date(Number(r.ts));return Number.isFinite(d.getTime())?d.toISOString():''};let rows=[cols.join(','),...S.hist.map(r=>cols.map(c=>cell(value(r,c))).join(','))];offerFile('gacha_'+k+'_history.csv','\ufeff'+rows.join('\r\n'),'text/csv;charset=utf-8');}
 
 
@@ -372,6 +414,11 @@ function fairDioramaSetup(root){
  if(!root)return;root.classList.toggle('fair-perspective',G.fairPerspective!==false);
  let b=root.querySelector('[data-diorama=perspective]');if(b){b.setAttribute('aria-pressed',String(G.fairPerspective!==false));b.textContent=G.lang==='ru'?(G.fairPerspective!==false?'Перспектива: вкл.':'Перспектива: выкл.'):(G.fairPerspective!==false?'Perspective: on':'Perspective: off');}
  if(!root._dioramaBound){root._dioramaBound=true;root.addEventListener('click',e=>{if(!e.target.closest('[data-diorama=perspective]'))return;G.fairPerspective=G.fairPerspective===false;saveG();fairDioramaSetup(root);});}
+ if(!root._fairCamBound){root._fairCamBound=true;let vp0=root.querySelector('.f72-viewport');if(vp0){let drag=null;
+  vp0.addEventListener('pointerdown',e=>{if(!fairCamOn(root)||(Number(G.fairZoom)||1)<=1.02)return;if(e.pointerType==='mouse'&&e.button!==0)return;let c=root._fairCenter||{x:.5,y:.5};drag={x:e.clientX,y:e.clientY,cx:c.x,cy:c.y,moved:false};try{vp0.setPointerCapture(e.pointerId);}catch(_){}});
+  vp0.addEventListener('pointermove',e=>{if(!drag)return;let dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!drag.moved&&Math.hypot(dx,dy)<4)return;if(!drag.moved){drag.moved=true;root._fairFollow=false;vp0.classList.add('fx-grabbing');}let z=Math.max(1.02,Number(G.fairZoom)||1),W=vp0.clientWidth||1,H=vp0.clientHeight||1;root._fairCenter={x:Math.max(.02,Math.min(.98,drag.cx-dx/(z*W))),y:Math.max(.02,Math.min(.98,drag.cy-dy/(z*H)))};fairCamApply(root,false);});
+  let camEnd=()=>{drag=null;vp0.classList.remove('fx-grabbing');};
+  vp0.addEventListener('pointerup',camEnd);vp0.addEventListener('pointercancel',camEnd);}}
 }
 function fairGuardPaint(root,bn,guard,view){
  const panel=root.querySelector('#fair-chase');if(!panel)return;
@@ -382,7 +429,7 @@ function fairGuardPaint(root,bn,guard,view){
  panel.hidden=false;const ru=G.lang==='ru';const routes=ru?{main:'основная',left:'левая ветка',right:'правая ветка'}:{main:'main',left:'left branch',right:'right branch'};
  panel.innerHTML=(root._fairGuardResult?'<span>'+esc(root._fairGuardResult)+'</span>':'')+`<b>✦ NACUPEDA</b><span>${ru?'Впереди':'Ahead'}: <b>${guard.distance}</b> ${ru?'клеток':'tiles'} · ${ru?'осталось бросков':'rolls left'}: <b>${guard.left}</b></span><small>${ru?'Позиция ✦ условная':'✦ projected position'}: ${routes[p.route]} ${p.index+1} · ${ru?'будущие развилки неизвестны':'future branches unknown'}</small>`;
 }
-function fairPeek(root,n){const p=root.querySelector('.fair-nanally');if(!p)return;const show=n>0&&n%7===0;p.hidden=!show;if(show)p.textContent=G.lang==='ru'?'Nanally: «Чуппа, ты ничего не пропустила?»':'Nanally: “Chuppa, did we miss anything?”';}
+function fairPeek(root,n){const p=root.querySelector('.fair-nanally');if(p)p.hidden=true;}
 async function fairChestReveal(root,type,rank){
  if(root.dataset.skip==='1'||effectsDisabled())return;
  let stage=root.querySelector('.f72-stage,.cb-grid-wrap,.arc-shell');if(!stage)return;

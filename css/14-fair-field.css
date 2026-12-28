@@ -4,7 +4,7 @@
    Presentation only; board mechanics untouched. */
 
 /* --- screen backdrop: warm night fairground glow --- */
-.fair-screen {
+.fair-screen.fx-field-on {
   background:
     radial-gradient(ellipse 75% 52% at 50% 36%, rgba(255, 176, 66, .16), rgba(255, 176, 66, 0) 62%),
     radial-gradient(ellipse 90% 60% at 50% 100%, rgba(120, 60, 20, .25), rgba(120, 60, 20, 0) 70%),
@@ -12,8 +12,8 @@
 }
 
 /* --- stage: dark brick pavement, warm centre glow --- */
-.fair-screen .f72-stage::before { display: none; } /* kill base graph-paper hatch */
-.fair-screen .f72-stage {
+.fair-screen.fx-field-on .f72-stage::before { display: none; } /* kill base graph-paper hatch */
+.fair-screen.fx-field-on .f72-stage {
   background:
     radial-gradient(ellipse 85% 72% at 50% 46%, rgba(255, 176, 66, .17), rgba(255, 176, 66, 0) 62%),
     url('../img/tex/brick.jpg'),
@@ -22,70 +22,52 @@
   box-shadow: inset 0 0 64px rgba(12, 5, 2, .55), 0 14px 36px rgba(0, 0, 0, .5);
   border-color: #c9963f;
 }
-.fair-screen .f72-board { top: 4%; bottom: 4.5%; left: 2%; right: 2%; }
+.fair-screen.fx-field-on .f72-board { top: 4%; bottom: 4.5%; left: 2%; right: 2%; }
 /* board layer above medallion/stall (z1) but below coins/lamps (z6) */
-.fair-screen .f72-viewport { position: relative; z-index: 2; }
-.fair-screen .f72-label { display: none; }
-.fair-screen .f72-center-glyph, .fair-screen .f72-center > span, .fair-screen .f72-center > strong { display: none; }
+.fair-screen.fx-field-on .f72-viewport { position: relative; z-index: 2; }
+.fair-screen.fx-field-on .f72-label { display: none; }
+.fair-screen.fx-field-on .f72-center-glyph, .fair-screen.fx-field-on .f72-center > span, .fair-screen.fx-field-on .f72-center > strong { display: none; }
 
 /* --- HUD cards: warm charcoal + gold like the release UI --- */
-.fair-screen .f72-stats > div {
+.fair-screen.fx-field-on .f72-stats > div {
   background: linear-gradient(180deg, #3d2c1b, #261910);
   border-color: rgba(232, 170, 80, .42);
   border-radius: 10px;
 }
-.fair-screen .f72-stats small { font-style: italic; color: #eec27f; }
+.fair-screen.fx-field-on .f72-stats small { font-style: italic; color: #eec27f; }
 
-/* --- decor: centre medallion machine, stall canopy, coins, red lamps --- */
-.fair-screen .fx-medallion {
+/* --- decor: rotating centre carousel medallion + stall canopy --- */
+.fair-screen.fx-field-on .fx-medallion {
   position: absolute; left: 50%; top: 55%; width: 40%; aspect-ratio: 1.55 / 1;
-  transform: translate(-50%, -50%); z-index: 1; border-radius: 50%; pointer-events: none;
+  transform: translate(-50%, -50%); z-index: 1; border-radius: 50%; pointer-events: none; overflow: hidden;
   background:
     radial-gradient(ellipse at 50% 50%, rgba(255, 214, 130, .22) 0 30%, rgba(255, 214, 130, 0) 46%),
     radial-gradient(ellipse at 50% 50%, #34b96b 0 10%, #e3ac2a 11% 23%, #a06a16 24% 34%, rgba(90, 57, 13, .55) 35% 43%, rgba(40, 24, 6, 0) 44%);
   box-shadow: inset 0 0 34px rgba(0, 0, 0, .4), 0 0 46px rgba(255, 180, 60, .16);
 }
-.fair-screen .fx-medallion::before {
-  content: ''; position: absolute; inset: 4%; border-radius: 50%;
+.fair-screen.fx-field-on .fx-medallion::before {
+  content: ''; position: absolute; left: 50%; top: 50%; width: 150%; aspect-ratio: 1; border-radius: 50%;
   background: repeating-conic-gradient(from 0deg at 50% 50%, rgba(255, 224, 150, .22) 0 5deg, transparent 5deg 16deg);
-  -webkit-mask: radial-gradient(ellipse at 50% 50%, transparent 60%, #000 61%, #000 80%, transparent 81%);
-  mask: radial-gradient(ellipse at 50% 50%, transparent 60%, #000 61%, #000 80%, transparent 81%);
+  -webkit-mask: radial-gradient(circle, transparent 57%, #000 58%, #000 76%, transparent 77%);
+  mask: radial-gradient(circle, transparent 57%, #000 58%, #000 76%, transparent 77%);
+  animation: fxMedSpin 26s linear infinite;
 }
-.fair-screen .fx-medallion::after {
+@keyframes fxMedSpin { from { transform: translate(-50%, -50%) rotate(0deg); } to { transform: translate(-50%, -50%) rotate(360deg); } }
+@keyframes fxMedSpinR { from { transform: translate(-50%, -50%) rotate(0deg); } to { transform: translate(-50%, -50%) rotate(-360deg); } }
+.fair-screen.fx-field-on .fx-medallion::after {
   content: ''; position: absolute; left: 50%; top: 50%; width: 12.5%; aspect-ratio: 1;
   transform: translate(-50%, -50%);
   background: linear-gradient(160deg, #55e894, #22a355);
   filter: drop-shadow(0 2px 5px rgba(0, 0, 0, .45));
+  animation: fxMedSpinR 38s linear infinite;
   clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
 }
-.fair-screen .fx-stall {
+.fair-screen.fx-field-on .fx-stall {
   position: absolute; left: 0; right: 0; top: 0; height: 34px; z-index: 1; pointer-events: none;
   background:
     linear-gradient(180deg, rgba(0, 0, 0, .28), rgba(0, 0, 0, 0) 22px),
     repeating-linear-gradient(90deg, #b23a2a 0 26px, #f4e7c8 26px 52px);
   box-shadow: 0 10px 18px rgba(0, 0, 0, .35);
-}
-.fair-screen .fx-decor { position: absolute; z-index: 6; pointer-events: none; }
-.fair-screen .fx-coin {
-  border-radius: 50%; display: flex; align-items: center; justify-content: center;
-  background: radial-gradient(circle at 34% 30%, #ffe9a8, #f2b63c 55%, #b57e16 100%);
-  border: 2px solid #8a5f10;
-  box-shadow: inset 0 -4px 8px rgba(120, 70, 0, .45), inset 0 3px 6px rgba(255, 255, 255, .5), 0 6px 14px rgba(0, 0, 0, .45);
-  color: #9c6a14; text-shadow: 0 1px 0 rgba(255, 240, 200, .7);
-}
-.fair-screen .fx-coin::after { content: '★'; font-size: .62em; line-height: 1; }
-/* coins/lamps peek from behind the board — never over tiles */
-.fair-screen .fx-coin, .fair-screen .fx-lamp { z-index: 1; }
-.fair-screen .fx-lamp { width: 30px; height: 48px; margin-left: -15px; margin-top: -20px; }
-.fair-screen .fx-lamp::before {
-  content: ''; position: absolute; left: 50%; top: 0; width: 16px; height: 16px; margin-left: -8px;
-  border-radius: 50%; background: radial-gradient(circle at 38% 32%, #ffb3a0, #f0552f 58%, #b81f16);
-  box-shadow: 0 0 18px 7px rgba(255, 96, 48, .5);
-}
-.fair-screen .fx-lamp::after {
-  content: ''; position: absolute; left: 50%; top: 14px; width: 3px; height: 34px; margin-left: -1.5px;
-  border-radius: 2px; background: linear-gradient(180deg, #3a2a1c, #1d120a);
-  box-shadow: 2px 0 3px rgba(0, 0, 0, .45);
 }
 
 /* --- opening: camera fly-in + tile cascade + UI rise --- */
@@ -94,44 +76,37 @@
   55% { filter: brightness(1.08); }
   100% { transform: scale(1) translateY(0); filter: brightness(1); }
 }
-.fair-screen.fx-open .f72-stage { animation: fxOpenStage 1.15s cubic-bezier(.22, .9, .3, 1) both; }
+.fair-screen.fx-field-on.fx-open .f72-stage { animation: fxOpenStage 1.15s cubic-bezier(.22, .9, .3, 1) both; }
 @keyframes fxTileIn { from { opacity: 0; transform: translateY(16px) scale(.82); } to { opacity: 1; transform: translateY(0) scale(1); } }
-.fair-screen.fx-open .f72-tile {
+.fair-screen.fx-field-on.fx-open .f72-tile {
   animation: fxTileIn .5s cubic-bezier(.2, .9, .3, 1.35) both;
   animation-delay: calc(var(--gx, 0) * 28ms + var(--gy, 0) * 42ms);
 }
 @keyframes fxUiRise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
-.fair-screen.fx-open .f72-shell > * { animation: fxUiRise .6s cubic-bezier(.22, .9, .3, 1) both; }
-.fair-screen.fx-open .f72-shell > *:nth-child(2) { animation-delay: .08s; }
-.fair-screen.fx-open .f72-shell > *:nth-child(3) { animation-delay: .16s; }
-.fair-screen.fx-open .f72-shell > *:nth-child(4) { animation-delay: .24s; }
+.fair-screen.fx-field-on.fx-open .f72-shell > * { animation: fxUiRise .6s cubic-bezier(.22, .9, .3, 1) both; }
+.fair-screen.fx-field-on.fx-open .f72-shell > *:nth-child(2) { animation-delay: .08s; }
+.fair-screen.fx-field-on.fx-open .f72-shell > *:nth-child(3) { animation-delay: .16s; }
+.fair-screen.fx-field-on.fx-open .f72-shell > *:nth-child(4) { animation-delay: .24s; }
 
 /* idle life: gentle wave over tiles when no cinematic sequence is running */
 @keyframes fxTileWave { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2.5px); } }
-.fair-screen:not(.fx-cine) .f72-tile {
+.fair-screen.fx-field-on:not(.fx-cine) .f72-tile {
   animation: fxTileWave 3.4s ease-in-out infinite;
   animation-delay: calc(((var(--gx, 0) + var(--gy, 0)) % 9) * -0.34s);
 }
-.fair-screen:not(.fx-cine) .f72-tile:hover { animation-play-state: paused; }
+.fair-screen.fx-field-on:not(.fx-cine) .f72-tile:hover { animation-play-state: paused; }
 
-/* token: contact shadow that shrinks as the token hops */
-.fair-screen .f72-token { animation: fxTokenHop 1.15s ease-in-out infinite; }
-.fair-screen .f72-token::after {
-  content: ''; position: absolute; left: 12%; right: 12%; bottom: -9%; height: 22%;
-  border-radius: 50%; background: rgba(20, 10, 4, .5); filter: blur(2px);
-  animation: fxTokenShadow 1.15s ease-in-out infinite;
-}
 @keyframes fxTokenHop { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-13%); } }
 @keyframes fxTokenShadow { 0%, 100% { transform: scaleX(1); opacity: .8; } 50% { transform: scaleX(.62); opacity: .4; } }
 
 /* --- dice: red gem that BOUNCES while rolling (fx-tumbling from Fair72FX) --- */
-.fair-screen .f72-die, .fair-screen #cb-die {
+.fair-screen.fx-field-on .f72-die, .fair-screen.fx-field-on #cb-die {
   background: linear-gradient(145deg, #ff7a3c, #e8423a 52%, #b51f2d);
   border: 2px solid #ffd9a8; color: #fff7e8;
   box-shadow: 0 4px 0 #7c1420, 0 8px 16px rgba(0, 0, 0, .45), inset 0 2px 6px rgba(255, 255, 255, .35);
   text-shadow: 0 1px 2px rgba(0, 0, 0, .5);
 }
-.fair-screen .f72-die.fx-tumbling, .fair-screen #cb-die.fx-tumbling {
+.fair-screen.fx-field-on .f72-die.fx-tumbling, .fair-screen.fx-field-on #cb-die.fx-tumbling {
   animation: fxDiceBounce .34s cubic-bezier(.36, 0, .64, 1) infinite;
 }
 @keyframes fxDiceBounce {
@@ -140,23 +115,23 @@
   62% { transform: translateY(3%) rotate(-9deg) scale(.94, .88); }
   80% { transform: translateY(-16%) rotate(3deg) scale(1.02); }
 }
-.fair-screen .f72-die.fx-die-top, .fair-screen #cb-die.fx-die-top {
+.fair-screen.fx-field-on .f72-die.fx-die-top, .fair-screen.fx-field-on #cb-die.fx-die-top {
   background: linear-gradient(145deg, #ffe9a8, #ffb800 55%, #e07f00);
   border-color: #fff3cf; color: #5a3600;
   box-shadow: 0 4px 0 #9a5b00, 0 10px 22px rgba(255, 170, 0, .5), inset 0 2px 6px rgba(255, 255, 255, .6);
 }
 
 /* reward pop text floating off the landed tile */
-.fair-screen .fx-pop {
+.fair-screen.fx-field-on .fx-pop {
   position: absolute; z-index: 30; transform: translate(-50%, -130%);
   font-weight: 800; font-size: 15px; letter-spacing: .02em; white-space: nowrap;
   color: #fff; text-shadow: 0 2px 8px rgba(0, 0, 0, .75), 0 0 14px currentColor;
   animation: fxPopFloat 1.2s ease-out both; pointer-events: none;
 }
-.fair-screen .fx-pop.r-top { color: #ffd75e; font-size: 19px; }
-.fair-screen .fx-pop.r-mid { color: #e6b8ff; }
-.fair-screen .fx-pop.r-low { color: #a8e1ff; }
-.fair-screen .fx-pop.r-skin { color: #ff9ecb; }
+.fair-screen.fx-field-on .fx-pop.r-top { color: #ffd75e; font-size: 19px; }
+.fair-screen.fx-field-on .fx-pop.r-mid { color: #e6b8ff; }
+.fair-screen.fx-field-on .fx-pop.r-low { color: #a8e1ff; }
+.fair-screen.fx-field-on .fx-pop.r-skin { color: #ff9ecb; }
 @keyframes fxPopFloat {
   0% { opacity: 0; transform: translate(-50%, -60%) scale(.7); }
   16% { opacity: 1; transform: translate(-50%, -118%) scale(1.12); }
@@ -166,7 +141,7 @@
 }
 
 /* --- release Roll buttons: dark pills, fixed bottom-right --- */
-.fair-screen .f72-actions [data-fair="roll1"], .fair-screen .f72-actions [data-fair="roll10"] {
+.fair-screen.fx-field-on .f72-actions [data-fair="roll1"], .fair-screen.fx-field-on .f72-actions [data-fair="roll10"] {
   width: 176px; height: 58px; flex: 0 0 auto;
   box-sizing: border-box; border-radius: 15px !important; z-index: 120;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0;
@@ -178,57 +153,68 @@
   text-shadow: 0 1px 3px rgba(0, 0, 0, .6);
   transition: transform .12s ease, box-shadow .12s ease, filter .12s ease;
 }
-.fair-screen .f72-actions [data-fair="roll1"]:hover, .fair-screen .f72-actions [data-fair="roll10"]:hover {
+.fair-screen.fx-field-on .f72-actions [data-fair="roll1"]:hover, .fair-screen.fx-field-on .f72-actions [data-fair="roll10"]:hover {
   transform: translateY(-2px); filter: brightness(1.18);
   box-shadow: 0 6px 0 rgba(0, 0, 0, .55), 0 16px 30px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 255, 255, .22);
 }
-.fair-screen .f72-actions [data-fair="roll1"]:active, .fair-screen .f72-actions [data-fair="roll10"]:active {
+.fair-screen.fx-field-on .f72-actions [data-fair="roll1"]:active, .fair-screen.fx-field-on .f72-actions [data-fair="roll10"]:active {
   transform: translateY(2px);
   box-shadow: 0 1px 0 rgba(0, 0, 0, .55), 0 7px 16px rgba(0, 0, 0, .5), inset 0 1px 0 rgba(255, 255, 255, .12);
 }
-.fair-screen .f72-actions [data-fair="roll1"] small, .fair-screen .f72-actions [data-fair="roll10"] small {
+.fair-screen.fx-field-on .f72-actions [data-fair="roll1"] small, .fair-screen.fx-field-on .f72-actions [data-fair="roll10"] small {
   display: block; font-size: 11px; font-weight: 700; font-style: normal; color: #9fd8ff; opacity: .95;
 }
-.fair-screen .f72-actions [data-fair="roll1"]:disabled, .fair-screen .f72-actions [data-fair="roll10"]:disabled {
+.fair-screen.fx-field-on .f72-actions [data-fair="roll1"]:disabled, .fair-screen.fx-field-on .f72-actions [data-fair="roll10"]:disabled {
   filter: grayscale(.5) brightness(.75); cursor: not-allowed; transform: none;
 }
 /* keep buttons out of the way while result / character reveals are on screen */
-.fair-screen:has(#f72-results:not([hidden])) .f72-actions [data-fair="roll1"],
-.fair-screen:has(#f72-results:not([hidden])) .f72-actions [data-fair="roll10"],
-.fair-screen:has(#f72-character:not([hidden])) .f72-actions [data-fair="roll1"],
-.fair-screen:has(#f72-character:not([hidden])) .f72-actions [data-fair="roll10"] { display: none; }
+.fair-screen.fx-field-on:has(#f72-results:not([hidden])) .f72-actions [data-fair="roll1"],
+.fair-screen.fx-field-on:has(#f72-results:not([hidden])) .f72-actions [data-fair="roll10"],
+.fair-screen.fx-field-on:has(#f72-character:not([hidden])) .f72-actions [data-fair="roll1"],
+.fair-screen.fx-field-on:has(#f72-character:not([hidden])) .f72-actions [data-fair="roll10"] { display: none; }
 
 @media (max-width: 640px) {
-  .fair-screen .f72-actions [data-fair="roll1"], .fair-screen .f72-actions [data-fair="roll10"] {
+  .fair-screen.fx-field-on .f72-actions [data-fair="roll1"], .fair-screen.fx-field-on .f72-actions [data-fair="roll10"] {
     width: 132px; height: 50px; font-size: 13px; border-radius: 12px !important; padding: 4px 8px;
   }
-  .fair-screen .f72-actions [data-fair="roll1"] small, .fair-screen .f72-actions [data-fair="roll10"] small { font-size: 9px; }
-  .fair-screen .fx-pop { font-size: 12px; }
-  .fair-screen .fx-pop.r-top { font-size: 15px; }
+  .fair-screen.fx-field-on .f72-actions [data-fair="roll1"] small, .fair-screen.fx-field-on .f72-actions [data-fair="roll10"] small { font-size: 9px; }
+  .fair-screen.fx-field-on .fx-pop { font-size: 12px; }
+  .fair-screen.fx-field-on .fx-pop.r-top { font-size: 15px; }
 }
 
 /* --- dice roll overlay: scene dims, big 3D die tumbles over it --- */
-.fair-screen .fx-diceroll {
+.fair-screen.fx-field-on .fx-diceroll {
   position: fixed; inset: 0; z-index: 80; display: none;
   align-items: center; justify-content: center;
   background: radial-gradient(ellipse at 50% 45%, rgba(26, 13, 5, .62), rgba(8, 4, 2, .88) 78%);
 }
-.fair-screen .fx-diceroll.on { display: flex; }
-.fair-screen .fx-diceroll img {
+.fair-screen.fx-field-on .fx-diceroll.on { display: flex; }
+.fair-screen.fx-field-on .fx-diceroll img {
   width: min(44vw, 320px); height: auto; pointer-events: none;
   filter: drop-shadow(0 20px 36px rgba(0, 0, 0, .65));
 }
-.fair-screen .fx-diceroll.is-top img { filter: sepia(.5) saturate(2.4) hue-rotate(-12deg) drop-shadow(0 0 26px rgba(255, 170, 0, .55)) drop-shadow(0 20px 36px rgba(0, 0, 0, .65)); }
-@media (max-width: 640px) { .fair-screen .fx-diceroll img { width: min(62vw, 240px); } }
+.fair-screen.fx-field-on .fx-diceroll.landed img { animation: fxDieLand .34s cubic-bezier(.2, .9, .3, 1.45) both; }
+@keyframes fxDieLand { 0% { transform: scale(1.3) rotate(-7deg); } 60% { transform: scale(.95) rotate(2deg); } 100% { transform: scale(1) rotate(0deg); } }
+.fair-screen.fx-field-on .fx-diceroll.is-top img { filter: sepia(.5) saturate(2.4) hue-rotate(-12deg) drop-shadow(0 0 26px rgba(255, 170, 0, .55)) drop-shadow(0 20px 36px rgba(0, 0, 0, .65)); }
+@media (max-width: 640px) { .fair-screen.fx-field-on .fx-diceroll img { width: min(62vw, 240px); } }
 
 /* reduced motion / motion off: static fairground, no idle loops */
 @media (prefers-reduced-motion: reduce) {
-  .fair-screen.fx-open .f72-stage,
-  .fair-screen.fx-open .f72-tile, .fair-screen.fx-open .f72-shell > *,
-  .fair-screen:not(.fx-cine) .f72-tile, .fair-screen .f72-token,
-  .fair-screen .f72-token::after, .fair-screen .f72-die.fx-tumbling,
-  .fair-screen #cb-die.fx-tumbling, .fair-screen .fx-pop { animation: none !important; }
+  .fair-screen.fx-field-on.fx-open .f72-stage,
+  .fair-screen.fx-field-on.fx-open .f72-tile, .fair-screen.fx-field-on.fx-open .f72-shell > *,
+  .fair-screen.fx-field-on:not(.fx-cine) .f72-tile, .fair-screen.fx-field-on .f72-token,
+  .fair-screen.fx-field-on .f72-token::after, .fair-screen.fx-field-on .f72-die.fx-tumbling,
+  .fair-screen.fx-field-on #cb-die.fx-tumbling, .fair-screen.fx-field-on .fx-pop { animation: none !important; }
 }
-.fair-screen[data-motion="off"]:not(.fx-cine) .f72-tile,
-.fair-screen[data-motion="off"] .f72-token,
-.fair-screen[data-motion="off"] .f72-token::after { animation: none !important; }
+.fair-screen.fx-field-on[data-motion="off"]:not(.fx-cine) .f72-tile,
+.fair-screen.fx-field-on[data-motion="off"] .f72-token,
+.fair-screen.fx-field-on[data-motion="off"] .f72-token::after { animation: none !important; }
+
+/* ungated safety — also applies to the classic field (3D rolls off) */
+.fair-screen { overflow-x: hidden; }
+.fair-screen .fx-diceroll { display: none; }
+.fair-screen .model-note { display: none; }
+.fair-screen .fair-nanally { display: none !important; }
+.fair-screen.fx-field-on .f72-viewport { overflow: hidden; }
+.fair-screen.fx-field-on.fx-zoomed .f72-viewport { touch-action: none; cursor: grab; }
+.fair-screen.fx-field-on .f72-viewport.fx-grabbing { cursor: grabbing; }
