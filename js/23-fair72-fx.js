@@ -104,42 +104,30 @@
       clearTimeout(root._fxOpenTimer);
       root._fxOpenTimer = setTimeout(function () { root.classList.remove('fx-open'); }, 1800);
       if (reduced()) return;
-      if (!root.querySelector('.fx-water')) {
-        var water = document.createElement('div');
-        water.className = 'fx-water';
-        water.setAttribute('aria-hidden', 'true');
-        root.appendChild(water);
-      }
-      var stage0 = root.querySelector('.f72-stage');
-      if (stage0 && !stage0.querySelector('.fx-clouds')) {
-        var layer = document.createElement('div');
-        layer.className = 'fx-clouds';
-        layer.setAttribute('aria-hidden', 'true');
-        for (var i = 0; i < 4; i++) {
-          var cl = document.createElement('div');
-          cl.className = 'fx-cloud';
-          cl.style.top = (1 + i * 5) + '%';
-          cl.style.animationDuration = (64 + i * 18) + 's';
-          cl.style.animationDelay = (-(i * 26)) + 's';
-          cl.style.width = Math.round(240 + (i % 3) * 110) + 'px';
-          layer.appendChild(cl);
-        }
-        stage0.appendChild(layer);
-      }
       var stage = root.querySelector('.f72-stage');
-      if (stage && !stage.querySelector('.fx-bush')) {
-        var spots = [['1.5%', '0%'], ['92%', '1%'], ['1%', '82%'], ['91%', '80%'], ['44%', '90%']];
-        spots.forEach(function (sp, i) {
-          var b = document.createElement('div');
-          b.className = 'fx-bush fx-decor';
-          b.style.left = sp[0]; b.style.top = sp[1];
-          b.style.width = (78 + (i % 3) * 34) + 'px';
-          b.style.height = (42 + (i % 2) * 14) + 'px';
-          stage.appendChild(b);
+      if (stage && !stage.querySelector('.fx-medallion')) {
+        var med = document.createElement('div');
+        med.className = 'fx-medallion';
+        med.setAttribute('aria-hidden', 'true');
+        stage.appendChild(med);
+        var stall = document.createElement('div');
+        stall.className = 'fx-stall';
+        stall.setAttribute('aria-hidden', 'true');
+        stage.appendChild(stall);
+        var coins = [['3.5%', '9%', 46], ['93%', '11%', 42], ['3.5%', '82%', 48], ['93%', '80%', 44], ['88%', '36%', 36]];
+        coins.forEach(function (cn) {
+          var c = document.createElement('div');
+          c.className = 'fx-coin fx-decor';
+          c.setAttribute('aria-hidden', 'true');
+          c.style.left = cn[0]; c.style.top = cn[1];
+          c.style.width = cn[2] + 'px'; c.style.height = cn[2] + 'px';
+          c.style.fontSize = Math.round(cn[2] * 0.62) + 'px';
+          stage.appendChild(c);
         });
-        [[5, 7], [95, 6], [3, 64], [97, 62]].forEach(function (p) {
+        [[5, 17], [95, 15], [3, 64], [97, 62], [32, 16], [68, 17]].forEach(function (p) {
           var l = document.createElement('div');
           l.className = 'fx-lamp fx-decor';
+          l.setAttribute('aria-hidden', 'true');
           l.style.left = p[0] + '%'; l.style.top = p[1] + '%';
           stage.appendChild(l);
         });
