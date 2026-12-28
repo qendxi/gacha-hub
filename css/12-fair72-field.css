@@ -1,0 +1,78 @@
+/* GACHA-HUB-FILE: Экран поля NTE (доска Scarborough Fair 72) — кинематографичная подача броска.
+   Только презентация: фишка с дугой, тамбл кубика, лендинг клетки, фоллоу-камера, сплеш персонажа.
+   Механика (fair72Resolve/Run) — в js02/js06, здесь только оформление. */
+
+/* ===== фишка: дуга с двойным подскоком ===== */
+html .fair-screen.fx-cine .f72-tile.is-current .f72-token{animation:fxFairHop .48s cubic-bezier(.22,1,.36,1) both}
+@keyframes fxFairHop{0%{transform:translateY(0) scale(1)}
+  28%{transform:translateY(-36%) scale(1.07)}
+  52%{transform:translateY(0) scale(.93,1.05)}
+  74%{transform:translateY(-15%) scale(1.03)}
+  100%{transform:translateY(0) scale(1)}}
+html .fair-screen.fx-cine .f72-tile.is-current{animation:fxCurrentPulse 1.05s ease-in-out infinite}
+@keyframes fxCurrentPulse{0%,100%{transform:translateY(-3px);filter:brightness(1.3)}
+  50%{transform:translateY(-4px);filter:brightness(1.48)}}
+.f72-tile:hover{filter:brightness(1.18)}
+html:not([data-motion="off"]) .f72-tile.is-current .f72-token{animation:fxTokenIdle 2.6s ease-in-out infinite}
+@keyframes fxTokenIdle{0%,100%{transform:translateY(0)}50%{transform:translateY(-7%)}}
+
+/* ===== кубик: лендинг ===== */
+.f72-die.fx-dice-land{animation:fxDiceLand .4s cubic-bezier(.22,1,.36,1) both}
+@keyframes fxDiceLand{0%{transform:scale(1.3) rotate(-9deg)}45%{transform:scale(.9) rotate(4deg)}
+  72%{transform:scale(1.08) rotate(-2deg)}100%{transform:scale(1) rotate(0)}}
+
+/* ===== лендинг клетки ===== */
+.f72-tile.fx-land{animation:fxFairLand .6s ease-out both}
+@keyframes fxFairLand{0%{filter:brightness(2.3);box-shadow:0 0 30px var(--fxc,#ffd93d),inset 0 0 18px #fff8}
+  100%{filter:brightness(1.25);box-shadow:0 0 12px var(--fxc,#ffd93d)}}
+
+/* ===== панель награды ===== */
+.fair-screen .f72-message.reward-flash{animation:fxMsgPop .6s cubic-bezier(.22,1,.36,1) both}
+@keyframes fxMsgPop{0%{transform:scale(1.035);filter:brightness(1.65)}100%{transform:scale(1);filter:none}}
+
+/* ===== флэш по краям экрана ===== */
+.fx-flash{position:fixed;inset:0;z-index:390;pointer-events:none;opacity:0;
+  background:radial-gradient(circle at 50% 45%,transparent 42%,var(--fxc,#ffd93d) 135%);
+  animation:fxFlash .55s ease-out both}
+@keyframes fxFlash{0%{opacity:0}22%{opacity:.5}100%{opacity:0}}
+
+/* ===== сплеш персонажа (модалка #f72-character) ===== */
+.f72-character.fx-char .f72-character-card{animation:fxCharCard .45s cubic-bezier(.22,1,.36,1) both}
+@keyframes fxCharCard{from{transform:scale(.94);opacity:.35}to{transform:scale(1);opacity:1}}
+.f72-character.fx-char .f72-char-art img{animation:fxCharIn .85s cubic-bezier(.22,1,.36,1) both}
+@keyframes fxCharIn{0%{transform:scale(.85) translateY(16px);filter:blur(14px) brightness(1.7)}
+  60%{transform:scale(1.02) translateY(-3px);filter:blur(0) brightness(1.1)}
+  100%{transform:scale(1) translateY(0);filter:none}}
+.f72-character.fx-char .f72-char-initial{animation:fxCharIn .85s cubic-bezier(.22,1,.36,1) both}
+.f72-character.fx-char .f72-char-art::after{content:'';position:absolute;inset:0;margin:auto;width:min(430px,86%);aspect-ratio:1;
+  border-radius:50%;border:2px dashed rgba(255,217,61,.55);pointer-events:none;
+  animation:fxRingSpin 18s linear infinite}
+@keyframes fxRingSpin{to{transform:rotate(360deg)}}
+.f72-character.fx-char .f72-char-text{animation:fxCharText .5s .14s cubic-bezier(.22,1,.36,1) both}
+@keyframes fxCharText{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
+.f72-character.is-top.fx-char .f72-rays{animation-duration:9s;filter:saturate(1.7) brightness(1.3)}
+.f72-character.is-top.fx-char .f72-char-art img{animation:fxCharIn .85s cubic-bezier(.22,1,.36,1) both,fxRgbMild 2.8s steps(1) 1s infinite}
+@keyframes fxRgbMild{0%,88%,100%{filter:none}
+  90%{filter:drop-shadow(5px 0 rgba(255,43,90,.8)) drop-shadow(-5px 0 rgba(53,230,255,.8))}
+  94%{filter:drop-shadow(-4px 0 rgba(255,43,90,.7)) drop-shadow(4px 0 rgba(53,230,255,.7))}}
+
+@media (max-width:720px){
+  .f72-character.fx-char .f72-char-art::after{width:72%}
+}
+@media (prefers-reduced-motion: reduce){
+  html .fair-screen.fx-cine .f72-tile.is-current .f72-token,
+  html .fair-screen.fx-cine .f72-tile.is-current,
+  .f72-die.fx-dice-land,.f72-tile.fx-land,
+  .fair-screen .f72-message.reward-flash,
+  .f72-character.fx-char .f72-character-card,
+  .f72-character.fx-char .f72-char-art img,
+  .f72-character.fx-char .f72-char-initial,
+  .f72-character.fx-char .f72-char-art::after,
+  .f72-character.fx-char .f72-char-text,
+  .f72-character.is-top.fx-char .f72-char-art img,
+  .fx-flash{animation:none!important}
+}
+html[data-motion="off"] .fair-screen.fx-cine .f72-tile.is-current .f72-token,
+html[data-motion="off"] .f72-die.fx-dice-land,
+html[data-motion="off"] .fair-screen .f72-message.reward-flash,
+html[data-motion="off"] .f72-character.fx-char .f72-char-art img{animation:none!important}

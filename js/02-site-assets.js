@@ -1140,6 +1140,7 @@ function fair72Char(root,rec){return new Promise(resolve=>{
  fairNode(root,'#f72-char-rank').textContent=rec.r==='top'?'S - CLASS':'A - CLASS';fairNode(root,'#f72-char-name').textContent=rec.ru||rec.n;
  fairNode(root,'#f72-char-desc').textContent=rec.bonus?'Дополнительная награда за 10 бросков':(rec.isNew?'Новый персонаж':'Дубликат персонажа');
  const art=fairNode(root,'#f72-char-art'),img=imgOf(NT,rec),picture=FAIR72_PORTRAITS[rec.n] || (img&&img.hero) || '';art.innerHTML=`<div class="f72-char-initial">${esc((rec.ru||rec.n).slice(0,1))}</div>${picture?`<img src="${esc(picture)}" alt="" onerror="this.remove()">`:''}`;
+ try{window.Fair72FX&&Fair72FX.charFx(root,rec);}catch(e){}
  let cleanupVideo=()=>{};root._continueCharacter=()=>{cleanupVideo();root._continueCharacter=null;modal.hidden=true;resolve();};cleanupVideo=showNanallyVideo(modal,rec,()=>root._continueCharacter&&root._continueCharacter());
  });}
 async function fair72Run(root){
@@ -1150,9 +1151,10 @@ async function fair72Run(root){
   while(pending.remaining>0||pending.current){
    if(!pending.current){const hard=getB(S,bn.id).c5>=89,steps=hard?0:1+Math.floor(Math.random()*6);const gb=v.guardian[bn.id]?{...v.guardian[bn.id]}:null;pending.current=fair72Resolve(g,bn,S,steps);pending.current.visualGuardBefore=gb;pending.current.visualGuardAfter=v.guardian[bn.id]?{...v.guardian[bn.id]}:null;pending.remaining--;pending.currentNumber=pending.total-pending.remaining;saveS('nte');}
    const ev=pending.current;root._fairGuardResult='';root._fairGuardView=('visualGuardBefore' in ev)?ev.visualGuardBefore:undefined;
-   fair72Draw(root,bn,S,ev.start);fairFxClear(root);fairFxMark(root,ev.start);fairNode(root,'#f72-count').textContent=ev.hard?'90-й бросок · гарант':`Бросок ${pending.currentNumber} / ${pending.total}`;fairFxDie(root,ev.steps,ev.hard);await pause(650);
-   for(const frame of ev.frames){fair72Draw(root,bn,S,frame);fairFxMark(root,frame);sfx('dice');await pause(430);}
+   fair72Draw(root,bn,S,ev.start);fairFxClear(root);fairFxMark(root,ev.start);fairNode(root,'#f72-count').textContent=ev.hard?'90-й бросок · гарант':`Бросок ${pending.currentNumber} / ${pending.total}`;try{if(window.Fair72FX)Fair72FX.diceShow(root,ev.steps,ev.hard);else fairFxDie(root,ev.steps,ev.hard);}catch(e){try{fairFxDie(root,ev.steps,ev.hard);}catch(_){}}await pause(650);
+   for(const frame of ev.frames){fair72Draw(root,bn,S,frame);fairFxMark(root,frame);try{window.Fair72FX&&Fair72FX.step(root,frame);}catch(e){}sfx('dice');await pause(430);}
    root._fairGuardView=('visualGuardAfter' in ev)?ev.visualGuardAfter:undefined;root._fairGuardResult=ev.note&&(/Страж пойман|Страж скрылся/.test(ev.note))?ev.note:'';fair72Draw(root,bn,S,ev.end);fairFxMark(root,ev.end,true);fairPeek(root,pending.currentNumber+(v.rolls||0)-pending.total);
+   try{window.Fair72FX&&Fair72FX.land(root,ev.end,ev);}catch(e){}
    if(ev.type==='chest'||ev.type==='hero'||ev.results[0]?.r==='top')await fairChestReveal(root,ev.type==='chest'?'chest':'hero',ev.results[0]?.r);
    for(const rec of ev.results){
     fair72Message(root,rec,ev.note);sfx(rec.r==='top'?'top':rec.r==='mid'?'mid':'low');
